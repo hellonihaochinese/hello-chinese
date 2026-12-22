@@ -214,13 +214,13 @@ def send_private_lessons_email(payload):
 def send_sunday_program_email(payload):
     """Expected payload:
     {
-      "term": "Fall 2026",
+      "term": "Spring Term 2027",
       "parent": {"name","email","phone"},
       "children": [
         {"student": {"name","age"}, "levelName", "placementStatus",
          "enrollmentLabel" (or "planName"),
          "schedule": [{"time","label"}],
-         "sessionDates": ["2026-09-06", ...],
+         "sessionDates": ["2027-01-24", ...],
          "pricing": {"total": 520}}
       ],
       "standardTuition" (or "householdSubtotal"),
@@ -229,7 +229,7 @@ def send_sunday_program_email(payload):
       "householdTotal", "householdSavings",
       "payment": {"method": "plan"|"full", "planName",
                   "installments": [{"due","amount"}], "amount"},
-      "yct": {"title","date","note"},
+      "eventRsvp": {"eventDate","attending","adults","children","total"},
       "policyAcknowledged": bool, "privacy": {"mediaConsent": bool},
       "submittedAt": ISO string
     }
@@ -294,7 +294,7 @@ def send_sunday_program_email(payload):
 </td>
 </tr>"""
 
-    yct_block = """
+    event_block = """
 <tr>
 <td class="bg-card fluid-pad" style="background-color:#fffdf8; padding: 8px 34px 0 34px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="border-line bg-tint" style="border: 1px solid #efe3cf; border-radius: 12px; background-color:#fdf6ec;">
@@ -358,16 +358,19 @@ def send_sunday_program_email(payload):
     else:
         plan_line = payment.get("planName") or "You selected to pay in full."
         installment_rows = installment_row.format(
-            due="Paid in full", amount=_money(payment.get("amount") or payload.get("householdTotal"))
+            due="Payment in full selected", amount=_money(payment.get("amount") or payload.get("householdTotal"))
         )
 
-    yct = payload.get("yct")
-    yct_html = ""
-    if yct:
-        yct_html = yct_block.format(
-            title=yct.get("title") or "YCT Exam Day",
-            note=yct.get("note") or "",
-        )
+    event = payload.get("eventRsvp") or {}
+    event_html = ""
+    if event:
+        if event.get("attending"):
+            note = (f"Your household plans to attend: {event['adults']} adult(s), "
+                    f"{event['children']} child(ren), {event['total']} total attendees. "
+                    "Free; not counted toward class sessions or tuition.")
+        else:
+            note = "Your household has not selected attendance. No charge and no effect on class sessions."
+        event_html = event_block.format(title="February 7, 2027 — Free Chinese New Year Celebration", note=note)
 
     savings_total = payload.get("householdSavings")
     if savings_total in (None, ""):
@@ -378,7 +381,7 @@ def send_sunday_program_email(payload):
 
     fields = {
         "{{children_cards}}": cards,
-        "{{term}}": payload.get("term") or "Fall 2026",
+        "{{term}}": payload.get("term") or "Spring Term 2027",
         "{{standardTuition}}": _money(payload.get("standardTuition") or payload.get("householdSubtotal")),
         "{{packageSavingsRow}}": _savings_row("Package Savings", package_savings),
         "{{siblingDiscountRow}}": _savings_row("Sibling Discount", sibling_discount),
@@ -386,7 +389,7 @@ def send_sunday_program_email(payload):
         "{{couponRow}}": coupon_row,
         "{{paymentPlanLine}}": plan_line,
         "{{installment_rows}}": installment_rows,
-        "{{yctBlock}}": yct_html,
+        "{{eventRsvpBlock}}": event_html,
         "{{householdTotal}}": _money(payload.get("householdTotal")),
         "{{householdSavings}}": _money(savings_total) or "$0",
         "{{parentName}}": parent.get("name") or "",

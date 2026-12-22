@@ -15,6 +15,9 @@ SUNDAY_TAB = "Sunday Enrollment"
 SATURDAY_TAB = "Saturday Interest List"
 PRIVATE_TAB = "Private Lessons Inquiries"
 FREE_TRIAL_TAB = "Free Trial Requests"
+EVENT_TAB = "Spring 2027 Event RSVP"
+EVENT_HEADERS = ["Submitted At", "Term", "Parent Name", "Parent Email", "Event Date",
+                 "Attending", "Adults", "Children", "Total Attendees"]
 
 SUNDAY_HEADERS = [
     "Submitted At", "Language",
@@ -137,12 +140,35 @@ def _append(sheets, tab, headers, rows):
     ).execute()
 
 
+def _append_sunday_and_event(sheets, rows, event_row):
+    """Append both sets of rows in one atomic Sheets batch, rather than risk
+    recording tuition but losing the accompanying family RSVP."""
+    for tab, headers in ((SUNDAY_TAB, SUNDAY_HEADERS), (EVENT_TAB, EVENT_HEADERS)):
+        _ensure_tab(sheets, tab)
+        _ensure_headers(sheets, tab, headers)
+    meta = sheets.get(spreadsheetId=SHEET_ID,
+                      fields="sheets.properties(sheetId,title)").execute()
+    ids = {sheet["properties"]["title"]: sheet["properties"]["sheetId"]
+           for sheet in meta.get("sheets", [])}
+    def cell(value):
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return {"userEnteredValue": {"numberValue": value}}
+        return {"userEnteredValue": {"stringValue": "" if value is None else str(value)}}
+    requests = [
+        {"appendCells": {"sheetId": ids[tab],
+                         "rows": [{"values": [cell(v) for v in row]} for row in tab_rows],
+                         "fields": "userEnteredValue"}}
+        for tab, tab_rows in ((SUNDAY_TAB, rows), (EVENT_TAB, [event_row]))
+    ]
+    sheets.batchUpdate(spreadsheetId=SHEET_ID, body={"requests": requests}).execute()
+
+
 def append_sunday_registration(payload):
     """One row per child; parent, household and payment repeat on every row so
     a single row reads on its own."""
     sheets = _sheets()
     if not sheets:
-        return
+        raise RuntimeError("Google Sheets credentials or spreadsheet ID missing.")
 
     parent = payload.get("parent") or {}
     coupon = payload.get("coupon") or {}
@@ -165,7 +191,7 @@ def append_sunday_registration(payload):
         _installments(payment),
         "Yes" if privacy.get("mediaConsent") else "No",
         "Yes" if payload.get("termsAccepted") else "No",
-        _text(payload.get("termsVersion")),
+        payload.get("termsVersion") or "",
     ]
 
     rows = []
@@ -198,7 +224,12 @@ def append_sunday_registration(payload):
             _num(pricing.get("total")),
         ] + household)
 
-    _append(sheets, SUNDAY_TAB, SUNDAY_HEADERS, rows)
+    event = payload["eventRsvp"]
+    event_row = [payload.get("submittedAt", ""), payload.get("term", ""),
+                 parent.get("name", ""), parent.get("email", ""),
+                 event["eventDate"], "Yes" if event["attending"] else "No",
+                 event["adults"], event["children"], event["total"]]
+    _append_sunday_and_event(sheets, rows, event_row)
     logger.info("Sheets: appended %s row(s) for %s", len(rows), parent.get("email"))
 
 

@@ -10,6 +10,7 @@ import {
   paymentSchedule,
   priceQuote,
   extraBonusFor,
+  MIN_SESSION_DATES, TERMS, festivalOpen, eventRsvpPayload, validateDateSelectionInfo, planConflict,
 } from "../data/enrollment";
 
 import {
@@ -42,6 +43,7 @@ export default function EnrollRegistration({ onSubmit }) {
   const { t, lang, locale } = useLanguage();
   const initial = useMemo(() => readDraft(), []);
 
+  const [eventRsvp, setEventRsvp] = useState(initial.eventRsvp);
   const [parent, setParent] = useState(initial.parent);
   const [enrollments, setEnrollments] = useState(initial.enrollments);
   const [childIndex, setChildIndex] = useState(() => {
@@ -65,7 +67,11 @@ export default function EnrollRegistration({ onSubmit }) {
   // null when closed, otherwise the tab the parent asked for.
   const [legalTab, setLegalTab] = useState(null);
   const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState(null);
+  const [appliedCoupon, setCoupon] = useState(null);
+  const couponAllowed = enrollments.length > 0 && enrollments.every(
+    (e) => (e.dates || []).length >= MIN_SESSION_DATES
+  );
+  const coupon = couponAllowed ? appliedCoupon : null;
   // Warnings and the coupon error are held as { code, vars } so they re-render
   // in the active language if a parent switches mid-form.
   const [couponError, setCouponError] = useState(null);
@@ -89,8 +95,15 @@ export default function EnrollRegistration({ onSubmit }) {
     );
   };
 
-  const persist = (nextParent = parent, nextEnrollments = enrollments) =>
-    writeDraft({ parent: nextParent, enrollments: nextEnrollments });
+  const persist = (nextParent = parent, nextEnrollments = enrollments, nextRsvp = eventRsvp) =>
+    writeDraft({ parent: nextParent, enrollments: nextEnrollments, eventRsvp: nextRsvp });
+  const updateEvent = (fields) => {
+    const next = { ...eventRsvp, ...fields };
+    setEventRsvp(next);
+    setWarning(null);
+    persist(parent, enrollments, next);
+  };
+  const rsvp = eventRsvpPayload(eventRsvp);
 
   const updateParent = (field) => (event) => {
     const next = { ...parent, [field]: event.target.value };
@@ -163,6 +176,7 @@ export default function EnrollRegistration({ onSubmit }) {
   );
 
   const applyCoupon = () => {
+    if (!couponAllowed) return;
     const found = lookupCoupon(couponInput);
     if (!found) {
       setCoupon(null);
@@ -274,6 +288,15 @@ export default function EnrollRegistration({ onSubmit }) {
       : "#";
 
   const submit = async (e) => {
+    if (enrollments.some((entry) => planConflict(entry.levelKey, entry.planId) ||
+        validateDateSelectionInfo(entry.dates, TERMS[0]))) {
+      setWarning({ code: "warnInvalidDates", vars: {} });
+      return;
+    }
+    if (!rsvp) {
+      setWarning({ code: "warnEventCount", vars: {} });
+      return;
+    }
     const missing = enrollments.find(
       (e) => !e.student?.name || !e.student?.dob || !e.student?.grade,
     );
@@ -291,6 +314,8 @@ export default function EnrollRegistration({ onSubmit }) {
     }
     const payload = {
       type: "enrollment",
+      term: TERMS[0].label,
+      eventRsvp: rsvp,
       submittedAt: new Date().toISOString(),
       // Recorded so the confirmation email can be sent in the language the
       // family actually enrolled in.
@@ -730,6 +755,38 @@ export default function EnrollRegistration({ onSubmit }) {
               </section>
             ))}
 
+            {festivalOpen() && (
+              <section className="card">
+                <h2 className="card__title">{t("enrollReg.festivalTitle")}</h2>
+                <p className="card__text">{t("enrollReg.festivalDesc")}</p>
+                <label className="policy">
+                  <input type="checkbox" checked={eventRsvp.attending}
+                    onChange={(ev) => updateEvent({ attending: ev.target.checked })} />
+                  <span>{t("enrollReg.festivalAttend")}</span>
+                </label>
+                {eventRsvp.attending && (
+                  <>
+                    <div className="field-grid field--full">
+                      <label className="field">
+                        <span>{t("enrollReg.festivalAdults")}</span>
+                        <input type="number" min="0" step="1" inputMode="numeric"
+                          value={eventRsvp.adults}
+                          onChange={(ev) => updateEvent({ adults: ev.target.value })} />
+                      </label>
+                      <label className="field">
+                        <span>{t("enrollReg.festivalChildren")}</span>
+                        <input type="number" min="0" step="1" inputMode="numeric"
+                          value={eventRsvp.children}
+                          onChange={(ev) => updateEvent({ children: ev.target.value })} />
+                      </label>
+                    </div>
+                    {rsvp && <p className="reg__hint">{t("enrollReg.festivalTotal", { n: rsvp.total })}</p>}
+                    {!rsvp && <p className="reg__hint">{t("enrollReg.warnEventCount")}</p>}
+                  </>
+                )}
+              </section>
+            )}
+
             <section className="household">
               <div className="household__eyebrow">
                 {t("enrollReg.householdEyebrow")}
@@ -742,7 +799,7 @@ export default function EnrollRegistration({ onSubmit }) {
                   </div>
                 ))}
               </dl>
-              <div className="coupon">
+              {couponAllowed ? <div className="coupon">
                 <input
                   type="text"
                   className="coupon__input"
@@ -766,7 +823,7 @@ export default function EnrollRegistration({ onSubmit }) {
                 >
                   {t("enrollReg.couponApply")}
                 </button>
-              </div>
+              </div> : <p className="coupon__applied">{t("enrollReg.couponUnavailableLate")}</p>}
               {coupon && (
                 <p className="coupon__applied">
                   {t("enrollReg.couponAppliedLine", {
@@ -784,7 +841,7 @@ export default function EnrollRegistration({ onSubmit }) {
                   </button>
                 </p>
               )}
-              {couponError && (
+              {couponAllowed && couponError && (
                 <p className="coupon__error">{msg(couponError)}</p>
               )}
               {(coupon || sibling > 0 || consistency > 0) && (

@@ -95,7 +95,8 @@
   .pay__opt{grid-template-columns:auto 1fr;row-gap:8px}
   .pay__amount{grid-column:2}
   .split li{grid-template-columns:1fr auto}
-  .split__due{display:none}
+  .split__due{display:block;grid-column:1;grid-row:2}
+  .split li strong{grid-column:2;grid-row:1 / span 2}
 }
 .policy{display:flex;align-items:flex-start;gap:11px;cursor:pointer;font-size:14px;line-height:1.55;color:#20201f}
 .policy input{margin-top:3px;width:17px;height:17px;accent-color:#a72620;cursor:pointer}

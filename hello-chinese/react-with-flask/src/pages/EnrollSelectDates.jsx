@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   LEVELS, PLANS, TERMS, MIN_SESSION_DATES, BONUS_SESSIONS, isBonusPlan, minimumDatesFor, planConflictInfo, planTitle, priceQuote, scheduleFor,
-  sundaysByMonth, eligibleSundays, validateDateSelectionInfo, formatDateShort,
+  sundaysByMonth, eligibleSundays, validateDateSelectionInfo, festivalOpen,
 } from "../data/enrollment";
 import { readDraft, saveEnrollment, nextOpenIndex, money } from "../data/enrollmentDraft";
 import NavBar from "../components/NavBar";
@@ -32,7 +32,7 @@ export default function EnrollSelectDates() {
   // Warning is held as a code + values so it re-renders in the active language.
   const [warning, setWarning] = useState(null);
 
-  const termLabel = t("enrollDates.termFall2026");
+  const termLabel = t("enrollDates.termSpring2027");
   const planLabel = (id) =>
     t("enrollDates.planTitle", { order: PLANS[id].order, name: t(`enrollData.planName.${id}`) });
   const messageFor = (info) => {
@@ -156,7 +156,9 @@ export default function EnrollSelectDates() {
               </span>
             </div>
             <p className="picker__hint">
-              {minimumReduced
+              {minimum === 0
+                ? t("enrollDates.noDates")
+                : minimumReduced
                 ? t(minimum === 1 ? "enrollDates.hintReducedOne" : "enrollDates.hintReduced", {
                     term: termLabel,
                     minimum,
@@ -168,6 +170,7 @@ export default function EnrollSelectDates() {
                   })}
             </p>
 
+            {minimumReduced && minimum > 0 && <p className="picker__hint">{t("enrollDates.lateStandardPrice")}</p>}
             <div className="picker__quick">
               <button type="button" onClick={() => { setWarning(null); setSelected(eligibleSundays(term).map((s) => s.iso)); }}>
                 {t("enrollDates.selectAll")}
@@ -223,18 +226,13 @@ export default function EnrollSelectDates() {
               </div>
             ))}
 
-            <aside className="yct">
+            {festivalOpen() && <aside className="yct">
               <span className="yct__icon" aria-hidden="true">i</span>
               <div>
-                <h3 className="yct__title">{t("enrollDates.yctTitle")}</h3>
-                <p>{t("enrollDates.yctBody")}</p>
-                <p>
-                  {t("enrollDates.yctAskPre")}{" "}
-                  <a href="mailto:hello.nihao.chinese@gmail.com">{t("enrollDates.yctAskLink")}</a>{" "}
-                  {t("enrollDates.yctAskPost")}
-                </p>
+                <h3 className="yct__title">{t("enrollDates.festivalTitle")}</h3>
+                <p>{t("enrollDates.festivalBody")}</p>
               </div>
-            </aside>
+            </aside>}
           </section>
 
           <section className="summary">
@@ -305,7 +303,7 @@ export default function EnrollSelectDates() {
             {selected.length
               ? t("enrollDates.recapDates", {
                   dates: selected
-                    .map((iso) => formatDateShort(iso, locale).replace(", 2026", "").replace("2026年", ""))
+                    .map((iso) => new Date(iso + "T00:00:00").toLocaleDateString(locale, { month: "short", day: "numeric" }))
                     .join(" · "),
                 })
               : t("enrollDates.recapNone")}

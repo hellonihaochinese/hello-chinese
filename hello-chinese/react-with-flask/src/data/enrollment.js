@@ -22,7 +22,7 @@ export const RATES = {
 
 // Cheapest way to buy `qty` units of one component: package tiers where they
 // help, single units for the remainder.
-export function componentPrice(kind, qty) {
+export function componentPrice(kind, qty, allowPackage = true) {
   const rate = RATES[kind];
   const n = Math.max(0, Math.floor(Number(qty) || 0));
   if (!rate || n === 0) {
@@ -31,7 +31,7 @@ export function componentPrice(kind, qty) {
   const cost = [0];
   for (let q = 1; q <= n; q++) {
     let best = cost[q - 1] + rate.single;
-    rate.tiers.forEach((t) => {
+    (allowPackage ? rate.tiers : []).forEach((t) => {
       if (q >= t.qty) best = Math.min(best, cost[q - t.qty] + t.price);
     });
     cost[q] = best;
@@ -117,7 +117,7 @@ export function planNumber(planId) {
 export function planConflict(levelKey, planId) {
   const level = LEVELS[levelKey];
   const plan = PLANS[planId];
-  if (!level || !plan) return "Unknown level or plan.";
+  if (!level || !plan || (levelKey === "math") !== (Number(planId) === 6)) return "Unknown level or plan.";
   if (plan.chinese && plan.math && level.math === level.chinese) {
     return `${level.name} Chinese and Math Enrichment both run ${level.chinese}, so they cannot be combined.`;
   }
@@ -130,7 +130,7 @@ export function planConflict(levelKey, planId) {
 export function planConflictInfo(levelKey, planId) {
   const level = LEVELS[levelKey];
   const plan = PLANS[planId];
-  if (!level || !plan) return { code: "conflictUnknown", vars: {} };
+  if (!level || !plan || (levelKey === "math") !== (Number(planId) === 6)) return { code: "conflictUnknown", vars: {} };
   if (plan.chinese && plan.math && level.math === level.chinese) {
     return { code: "conflictMathClash", vars: { levelKey, time: level.chinese } };
   }
@@ -170,9 +170,10 @@ export function priceQuote(planId, sundayCount) {
   if (!plan) return null;
   const sundays = Math.max(0, Math.floor(Number(sundayCount) || 0));
   const components = [];
-  if (plan.chinese) components.push(componentPrice("chinese", sundays));
-  if (plan.tutoringHours > 0) components.push(componentPrice("tutoring", sundays * plan.tutoringHours));
-  if (plan.math) components.push(componentPrice("math", sundays));
+  const allowPackage = sundays >= MIN_SESSION_DATES;
+  if (plan.chinese) components.push(componentPrice("chinese", sundays, allowPackage));
+  if (plan.tutoringHours > 0) components.push(componentPrice("tutoring", sundays * plan.tutoringHours, allowPackage));
+  if (plan.math) components.push(componentPrice("math", sundays, allowPackage));
   const regularTotal = components.reduce((s, c) => s + c.regular, 0);
   const total = components.reduce((s, c) => s + c.price, 0);
   return {
@@ -229,45 +230,40 @@ export function planTitleParts(planId) {
 // ---------------------------------------------------------------------------
 // Sunday scheduling
 //
-// The 10-Session Full-Term Package price is FIXED (see PLANS). The date picker
-// is scheduling only: families choose which Sundays they attend, and one of the
-// selected Sundays is held as their make-up date.
-// ---------------------------------------------------------------------------
-
-export const MIN_SESSION_DATES = 6;
+// Spring attendance is charged only for the 12 formal class dates.
+// The free celebration is a separate household RSVP, never a session.
+export const MIN_SESSION_DATES = 8;
 export const MAX_SESSION_DATES = 12;
-
-// The Fall 2026 term runs on these Sundays only (published calendar). Sep 6 is
-// the first class date. Families may select any combination of the open dates.
-export const TERMS = [
-  {
-    key: "fall-2026",
-    label: "Fall Term 2026",
-    labelKey: "fall2026",
-    dates: [
-      "2026-09-06", "2026-09-13", "2026-09-20", "2026-09-27",
-      "2026-10-04", "2026-10-18", "2026-10-25",
-      "2026-11-08", "2026-11-15", "2026-11-22",
-      "2026-12-06", "2026-12-13",
-    ],
-  },
-];
-
-// Sundays whose groups have reached the student cap. Supplied by the backend.
+export const FESTIVAL_DATE = "2027-02-07";
+export const TERMS = [{
+  key: "spring-2027",
+  label: "Spring Term 2027",
+  labelKey: "spring2027",
+  dates: [
+    "2027-01-24", "2027-01-31", "2027-02-21", "2027-02-28",
+    "2027-03-07", "2027-03-14", "2027-04-04", "2027-04-11",
+    "2027-04-25", "2027-05-02", "2027-05-16", "2027-05-23",
+  ],
+}];
 export const FULL_DATES = [];
+export const NOTED_DATES = {};
+export const NOTED_DATE_CODES = {};
 
-// Term Sundays that carry a badge on the date tile. These remain fully
-// selectable — the note is informational only and adds no cost, since the YCT
-// exam registration is already included in the normal session fee.
-export const NOTED_DATES = {
-  "2026-11-22": "YCT Exam Day",
-};
-
-// Same notes as translation codes — the UI renders these, NOTED_DATES stays
-// English for logs and the backend.
-export const NOTED_DATE_CODES = {
-  "2026-11-22": "yctExamDay",
-};
+export const emptyEventRsvp = () => ({ attending: false, adults: "0", children: "0" });
+export function festivalOpen(today = new Date()) {
+  return toISODate(today) <= FESTIVAL_DATE;
+}
+export function eventRsvpPayload(rsvp, today = new Date()) {
+  const attending = festivalOpen(today) && rsvp.attending === true;
+  const adults = attending ? Number(rsvp.adults) : 0;
+  const children = attending ? Number(rsvp.children) : 0;
+  if (attending && (
+      String(rsvp.adults).trim() === "" || String(rsvp.children).trim() === "" ||
+      !Number.isSafeInteger(adults) || !Number.isSafeInteger(children) ||
+      adults < 0 || children < 0 || !Number.isSafeInteger(adults + children) ||
+      adults + children < 1)) return null;
+  return { eventDate: FESTIVAL_DATE, attending, adults, children, total: adults + children };
+}
 
 export function toISODate(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -328,7 +324,7 @@ export function validateDateSelection(selected, term, today = new Date()) {
   const eligible = new Set(eligibleSundays(term, today).map((s) => s.iso));
   const list = selected || [];
   if ([...new Set(list)].length !== list.length) return "Please remove duplicate dates.";
-  const minimum = minimumDatesFor(term, today);
+  const minimum = Math.max(1, minimumDatesFor(term, today));
   if (list.length < minimum) {
     return minimum === 1
       ? "Please select at least 1 Sunday to enroll."
@@ -346,8 +342,8 @@ export function validateDateSelectionInfo(selected, term, today = new Date()) {
   const eligible = new Set(eligibleSundays(term, today).map((s) => s.iso));
   const list = selected || [];
   if ([...new Set(list)].length !== list.length) return { code: "duplicateDates", vars: {} };
-  const minimum = minimumDatesFor(term, today);
-  if (list.length < minimum) return { code: "tooFewDates", vars: { minimum } };
+  const minimum = Math.max(1, minimumDatesFor(term, today));
+  if (list.length < minimum) return { code: "tooFewDates", vars: { minimum: Math.max(1, minimum) } };
   if (list.length > MAX_SESSION_DATES) return { code: "tooManyDates", vars: { maximum: MAX_SESSION_DATES } };
   if (list.find((iso) => !eligible.has(iso))) return { code: "dateUnavailable", vars: {} };
   return null;
@@ -369,25 +365,25 @@ export const LOCATION = {
 };
 
 export const POLICY_SUMMARY =
-  "You pay only for the Sundays you select, at the standard weekly rate per student. Package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.";
+  "You pay only for the Sundays you select, at the standard weekly rate per student. For enrollments of at least eight Sundays, package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. If fewer than eight Sundays remain, enroll in all remaining dates at standard rates; sibling discounts still apply, but package discounts and coupons do not. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.";
 
 // ---------------------------------------------------------------------------
 // Payment options
 // ---------------------------------------------------------------------------
 
 // Families may pay the full balance up front or spread it across monthly
-// installments, each due on a class date: Sep 6, Oct 4, Nov 8.
+// installments, each due on a class date: Jan 24, Mar 7, Apr 11.
 //
 // Two date rules apply to late enrollers:
 //   1. If an installment's class date has already passed but that month still
 //      has a term Sunday left, the payment moves to the next remaining Sunday
-//      in the same month (e.g. Sep 6 -> Sep 13).
+//      in the same month (e.g. Jan 24 -> Jan 31).
 //   2. If a month has no remaining Sundays, that installment is dropped.
 // Fewer than two remaining installments is not a plan — paymentSchedule()
 // reports available: false and the UI shows the option disabled.
 //
 // Installments are whole dollars; any remainder is added to the first payment.
-export const PAYMENT_DUE_DATES = ["2026-09-06", "2026-10-04", "2026-11-08"];
+export const PAYMENT_DUE_DATES = ["2027-01-24", "2027-03-07", "2027-04-11"];
 
 export const MIN_PLAN_INSTALLMENTS = 2;
 

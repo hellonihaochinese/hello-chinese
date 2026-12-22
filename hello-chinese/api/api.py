@@ -1,6 +1,7 @@
 from flask import Flask, request, Response, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
+from services.spring_registration import validate_registration, validate_trial_date
 from services.email_service import (
     send_saturday_interest_email,
     send_free_trial_email,
@@ -36,6 +37,9 @@ def send_trial_email():
     parent = data.get("parent") or {}
     if not parent.get("email") or not parent.get("name"):
         return jsonify({"error": "Parent name and email are required"}), 400
+
+    if not validate_trial_date(data.get("trialDate")):
+        return jsonify({"error": "Please select an available Spring 2027 class date."}), 400
 
     try:
         send_free_trial_email(data)
@@ -112,6 +116,11 @@ def sunday_registration_email():
         return jsonify({"error" : "Parent name and email are required"}), 400
 
     try:
+        data["eventRsvp"] = validate_registration(data)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    try:
         send_sunday_program_email(data)
     except Exception:
         app.logger.exception("Sunday Registration email failed")
@@ -121,6 +130,7 @@ def sunday_registration_email():
         append_sunday_registration(data)
     except Exception:
         app.logger.exception("Sunday Registration sheet append failed")
+        return jsonify({"error": "Registration could not be saved. Please contact Hello Chinese."}), 500
 
     return jsonify({"message": "OK"}), 200
 

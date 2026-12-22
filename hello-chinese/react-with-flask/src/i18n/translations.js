@@ -76,13 +76,13 @@ export const translations = {
   },
 
   enrollOverview: {
-    eyebrow: { en: "Fall Enrollment", zh: "秋季招生" },
+    eyebrow: { en: "Spring Enrollment", zh: "春季招生" },
     titleLine1: { en: "Find the Right", zh: "为您的孩子" },
     titleAccent: { en: "Program", zh: "选择合适的课程" },
     titleLine2: { en: "for Your Child", zh: "" },
     desc: {
-      en: "Explore our Sunday Chinese programs, free trial options, and flexible learning opportunities for Fall 2026.",
-      zh: "了解我们的周日中文课程、免费试听，以及2026年秋季的灵活学习选择。",
+      en: "Explore our Sunday Chinese programs, free trial options, and flexible learning opportunities for Spring 2027.",
+      zh: "了解我们的周日中文课程、免费试听，以及2027年春季的灵活学习选择。",
     },
     ctaSunday: { en: "View Sunday Programs", zh: "查看周日课程" },
     ctaTrial: { en: "Book a Free Trial", zh: "预约免费试听" },
@@ -93,8 +93,8 @@ export const translations = {
     },
     trialCta: { en: "Book a Free Trial Class", zh: "预约免费试听课" },
     divider: {
-      en: "Already learning with us? Explore our fall programs below.",
-      zh: "已在我们这里学习？请查看下方的秋季课程。",
+      en: "Already learning with us? Explore our spring programs below.",
+      zh: "已在我们这里学习？请查看下方的春季课程。",
     },
     sundayTitle: { en: "Sunday Programs", zh: "周日课程" },
     sundayBullets: {
@@ -357,7 +357,7 @@ export const translations = {
   },
 
   enrollDates: {
-    termFall2026: { en: "Fall Term 2026", zh: "2026年秋季学期" },
+    termSpring2027: { en: "Spring Term 2027", zh: "2027年春季学期" },
     lostPlanTitle: { en: "We lost track of your plan", zh: "未能找到您的课程方案" },
     backToSunday: { en: "Back to Sunday Programs", zh: "返回周日课程" },
     backToPlans: { en: "← Back to plans", zh: "← 返回课程方案" },
@@ -377,6 +377,7 @@ export const translations = {
     },
     perStudentNote: { en: "Standard weekly rates shown are per student.", zh: "所示标准周单价为每位学生的价格。" },
     pickerTitle: { en: "Select Your Sundays", zh: "选择上课的周日" },
+    noDates: { en: "No class dates remain available for this term.", zh: "本学期已没有可报名的上课日期。" },
     bonusTitle: { en: "Extra Bonus — all 12 sessions", zh: "额外优惠——全部12次课" },
     bonusBody: {
       en: "Select all 12 sessions for this package and we will take an extra $30 off when we collect payment. Each sibling on this package earns their own $30.",
@@ -387,6 +388,10 @@ export const translations = {
       zh: "已选择全部12次课——收取费用时将为您减免 $30 额外优惠。",
     },
     counter: { en: "{selected} of {total} Sundays selected", zh: "已选择 {selected} / {total} 个周日" },
+    lateStandardPrice: {
+      en: "When fewer than eight class dates remain, all remaining dates must be selected at standard tuition rates. Sibling discounts still apply; package discounts and coupons do not.",
+      zh: "剩余正式课不足8次时，需报名全部剩余课次，按每节课原价计算。多孩优惠仍适用，不享受套餐折扣或优惠码。",
+    },
     hintReduced: {
       en: "Some Sundays in {term} have already passed. Choose at least {minimum} of the remaining Sundays to enroll.",
       zh: "{term}的部分周日已经过去。请至少选择剩余周日中的 {minimum} 个才能报名。",
@@ -404,14 +409,11 @@ export const translations = {
     daySelected: { en: "Selected", zh: "已选择" },
     dayAvailable: { en: "Available", zh: "可选择" },
 
-    yctTitle: { en: "YCT Level 1 Exam Day — November 22", zh: "YCT一级考试日——11月22日" },
-    yctBody: {
-      en: "If your child plans to take the YCT Level 1 exam, please select this date. The exam lasts approximately 40 minutes, and all other scheduled classes continue as usual afterward. The $15 YCT exam registration fee is already included in the November 22 session fee — there is nothing extra to pay.",
-      zh: "如果孩子计划参加YCT一级考试，请选择这一天。考试约40分钟，考试结束后其余课程照常进行。15美元的YCT考试报名费已包含在11月22日的课程费用中，无需额外支付。",
+    festivalTitle: { en: "February 7 — Free Chinese New Year Celebration", zh: "2月7日——免费春节庆祝活动" },
+    festivalBody: {
+      en: "This is an optional family event, not one of the 12 paid class dates. RSVP once for your entire household at the final review. It does not count toward the minimum enrollment or change tuition.",
+      zh: "这是自愿参加的家庭活动，不计入12次正式课，也不计入最低报名次数或学费。请在最后确认报名时为全家登记到场人数。",
     },
-    yctAskPre: { en: "Not sure if your child is ready for the YCT Level 1 exam?", zh: "不确定孩子是否已准备好参加YCT一级考试？" },
-    yctAskLink: { en: "Email us", zh: "请发邮件给我们" },
-    yctAskPost: { en: "in advance to confirm with your child's teacher.", zh: "，我们会提前与老师确认。" },
 
     summaryTitle: { en: "Pricing Summary", zh: "费用明细" },
     savingsBadge: { en: "✓ Package Savings Applied", zh: "✓ 已享套餐优惠" },
@@ -526,6 +528,14 @@ enrollReg: {
     enrolledSoFar: { en: "Enrolled so far: {names} · Household total {amount}", zh: "已报名：{names} · 家庭合计 {amount}" },
     childFallback: { en: "Child {n}", zh: "第{n}个孩子" },
 
+    festivalTitle: { en: "February 7 — Free Chinese New Year Celebration", zh: "2月7日——免费春节庆祝活动" },
+    festivalDesc: { en: "Optional family RSVP: free of charge, separate from the 12 class dates. Please include everyone in your household who will attend.", zh: "活动免费，自愿参加，不计入12次正式课。请填写全家实际计划到场的成人和儿童人数。" },
+    festivalAttend: { en: "Our family will attend the celebration.", zh: "我们全家计划参加春节活动。" },
+    festivalAdults: { en: "Number of adults", zh: "到场成人（人数）" },
+    festivalChildren: { en: "Number of children", zh: "到场儿童（人数）" },
+    festivalTotal: { en: "Total attendees: {n} · $0", zh: "预计到场总人数：{n} 人 · 免费" },
+    warnEventCount: { en: "Please enter nonnegative whole numbers for adults and children, with at least one attendee.", zh: "请输入成人和儿童人数（非负整数），至少有一人参加。" },
+    warnInvalidDates: { en: "A child's plan or class dates are no longer valid. Return to the date selection and review your choices.", zh: "有孩子的课程方案或日期已不可用，请返回日期选择页面重新确认。" },
     reviewTitle: { en: "Final Review & Submit", zh: "最终确认并提交" },
     reviewLede: {
       en: "Check every detail below, then submit your household registration.",
@@ -549,6 +559,10 @@ enrollReg: {
     fieldSubtotal: { en: "Subtotal", zh: "小计" },
 
     householdEyebrow: { en: "Household total", zh: "家庭合计" },
+    couponUnavailableLate: {
+      en: "For enrollments of fewer than eight class dates, standard rates apply. Sibling discounts still apply; coupons are unavailable.",
+      zh: "不足8次正式课按原价收费，多孩优惠仍适用，不接受优惠码。",
+    },
     couponPlaceholder: { en: "Coupon code", zh: "优惠码" },
     couponApply: { en: "Apply", zh: "使用" },
     couponAppliedLine: { en: "{code} applied — {label}", zh: "已使用 {code} — {label}" },
@@ -588,28 +602,28 @@ enrollReg: {
     payFullMeta: { en: "One payment before the first Sunday", zh: "首次上课前一次性付款" },
     payPlanUnavailable: { en: "Payment plan — unavailable", zh: "分期付款——暂不可用" },
     payPlan: { en: "Payment plan — {months}", zh: "分期付款——{months}" },
-    payMonthsOne: { en: "1 month", zh: "1个月" },
-    payMonthsMany: { en: "{n} months", zh: "{n}个月" },
+    payMonthsOne: { en: "1 payment", zh: "1期" },
+    payMonthsMany: { en: "{n} payments", zh: "{n}期" },
     payPlanClosedMeta: {
       en: "Too few payment dates remain this term",
       zh: "本学期剩余的付款日期过少",
     },
     payPlanMeta: { en: "{months} · no fees", zh: "{months} · 无手续费" },
-    perMonth: { en: "/mo", zh: "／月" },
+    perMonth: { en: "/payment", zh: "／期" },
     dueOn: { en: "Due {date}", zh: "{date}到期" },
     payHelp: {
       en: "Need more time to pay? Let our team know and we will work out a schedule that fits your family.",
       zh: "需要更长的付款时间？请告知我们的团队，我们会安排适合您家庭的付款计划。",
     },
     payClosedNote: {
-      en: "The monthly plan is no longer available for this term — too few payment dates remain. Pay in full to enroll, or contact us to arrange a schedule.",
+      en: "The installment plan is no longer available for this term — too few payment dates remain. Pay in full to enroll, or contact us to arrange a schedule.",
       zh: "本学期已无法使用分期付款——剩余付款日期过少。请一次付清以完成报名，或联系我们另行安排。",
     },
 
     policyTitle: { en: "Enrollment, Make-Up & Refund Policy", zh: "报名、补课与退费政策" },
     policySummary: {
-      en: "You pay only for the Sundays you select, at the standard weekly rate per student. Package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.",
-      zh: "您只需为所选择的周日付费，按每位学生的标准周单价计算。当某一项课程达到优惠数量时，套餐优惠将自动生效——中文课、数学课与辅导课时各自独立计算。无需长期承诺。退费将按实际已付学费计算，并以书面形式逐项列明。",
+      en: "You pay only for the Sundays you select, at the standard weekly rate per student. For enrollments of at least eight Sundays, package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. If fewer than eight dates remain, standard rates apply; sibling discounts remain available but package discounts and coupons do not. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.",
+      zh: "您只需为所选择的周日付费，按每位学生的标准周单价计算。报名至少8次时，某一项课程达到优惠数量，套餐优惠将自动生效——中文课、数学课与辅导课时各自独立计算。剩余不足8次时，需报名全部剩余课次，按原价收费，保留多孩优惠，不适用套餐优惠及优惠码。无需长期承诺。退费将按实际已付学费计算，并以书面形式逐项列明。",
     },
     policyMakeupFirst: {
       en: "If your child misses a class, we will first offer a make-up class on another available date.",
