@@ -95,28 +95,71 @@
 .enroll-hero__cta--secondary:hover { background: #fff; border-color: #8f1d18; color: #8f1d18; }
 .enroll-programs__grid { scroll-margin-top: 90px; }
 
+/* Mobile keeps the desktop's single hero composition: copy at left,
+   calligraphy and Great Wall at right, landscape flowing underneath. */
 @media (max-width: 760px) {
   .enroll-hero {
-    --mobile-art-height: clamp(210px, 57vw, 390px);
     min-height: 0;
   }
-  /* Keep the original calligraphy, seal, Capitol and Great Wall visible.
-     Reserve a full-width artwork area below the CTAs instead of cropping the
-     wide image behind the mobile headline and hiding it with an opaque scrim. */
-  .enroll-hero__art,
-  .enroll-hero__scrim {
-    inset: auto 0 0;
-    height: var(--mobile-art-height);
-  }
   .enroll-hero__art {
-    background-position: right bottom;
+    background-size: cover;
+    background-position: right clamp(-60px, -13vw, -36px) bottom;
     background-repeat: no-repeat;
   }
   .enroll-hero__scrim {
-    background: linear-gradient(180deg, #f8f2e6 0%, rgba(248,242,230,0) 24%);
+    background: linear-gradient(90deg,
+      rgba(248,242,230,.96) 0%,
+      rgba(248,242,230,.90) 40%,
+      rgba(248,242,230,.72) 58%,
+      rgba(248,242,230,.25) 76%,
+      rgba(248,242,230,.04) 100%);
   }
   .enroll-hero__inner {
-    padding-top: clamp(36px, 7vw, 56px);
-    padding-bottom: calc(var(--mobile-art-height) + 12px);
+    padding: clamp(28px, 6vw, 48px) clamp(18px, 5vw, 38px) clamp(64px, 10vw, 82px);
+  }
+  .enroll-hero__copy { width: 76%; max-width: 470px; }
+  .enroll-hero__eyebrow { font-size: 12px; letter-spacing: 2.5px; margin-bottom: 14px; }
+  .enroll-hero__title {
+    font-size: clamp(31px, 9vw, 50px);
+    line-height: 1.08;
+    margin-bottom: 16px;
+    text-wrap: wrap;
+  }
+  .enroll-hero__desc {
+    font-size: clamp(15.5px, 4vw, 18px);
+    line-height: 1.5;
+    margin: 0 0 22px;
+  }
+  .enroll-hero__actions { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .enroll-hero__cta {
+    min-height: 44px;
+    max-width: 100%;
+    gap: 8px;
+    font-size: clamp(15px, 4.3vw, 19px);
+    padding: 12px 14px;
+  }
+}
+
+/* Recover the left-hand Capitol from the exact same original illustration
+   on narrow screens, where the right-aligned background necessarily crops
+   it out. Blend it under the copy rather than adding a separate image band. */
+@media (max-width: 520px) {
+  .enroll-hero__scrim::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 49%;
+    height: clamp(75px, 25vw, 130px);
+    background-image:
+      linear-gradient(180deg, #f8f2e6 0%, rgba(248,242,230,.08) 48%, rgba(248,242,230,0) 100%),
+      url("../assets/enroll-hero.png");
+    background-size: 100% 100%, calc(100vw * 1.2) auto;
+    background-position: center, left bottom;
+    background-repeat: no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, #000 58%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 58%, transparent 100%);
+    pointer-events: none;
+    opacity: .85;
   }
 }
