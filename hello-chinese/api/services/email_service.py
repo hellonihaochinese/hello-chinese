@@ -103,11 +103,38 @@ def _format_timestamp(value):
     except (AttributeError, ValueError):
         return value or ""
 
-def send_email(recipients, html_content, subject):    
+def _email_delivery(recipients, subject):
+    """Keep test sends confined to a single authorized test inbox.
+    Fail closed for the known staging frontend even if APP_ENV was omitted.
+    Production recipients and subjects remain unchanged.
+    """
+    app_env = os.getenv("APP_ENV", "").strip().lower()
+    frontend = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+    staging = (app_env == "staging" or
+               frontend == "https://hello-chinese-staging-frontend.onrender.com")
+    if not staging:
+        return recipients, [NOTIFY], subject
+
+    if os.getenv("STAGING_EMAIL_ENABLED", "").strip().lower() != "true":
+        raise RuntimeError("Staging email is disabled.")
+    test_email = os.getenv("STAGING_TEST_EMAIL", "").strip()
+    test_sheet = os.getenv("STAGING_TEST_SHEET_ID", "").strip()
+    current_sheet = os.getenv("SHEET_ID", "").strip()
+    if not test_sheet or test_sheet != current_sheet:
+        raise RuntimeError("Staging test spreadsheet ID is missing or does not match SHEET_ID.")
+    if (not test_email or not recipients or not isinstance(recipients[0], str) or
+            recipients[0].strip().casefold() != test_email.casefold()):
+        raise RuntimeError("Staging registration is restricted to the configured test email.")
+    # Do not include the real notification address in a staging send or reply-to.
+    return [test_email], [test_email], "[STAGING TEST] " + subject
+
+
+def send_email(recipients, html_content, subject):
+    recipients, reply_to, subject = _email_delivery(recipients, subject)
     params: resend.Emails.SendParams = {
     "from": "HelloChinese <hello@hellochinese.info>",
     "to": recipients,
-    "reply_to": [NOTIFY],
+    "reply_to": reply_to,
     "subject": subject,
     "html": html_content,
     }
