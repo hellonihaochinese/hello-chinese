@@ -18,8 +18,8 @@ const EMPTY_FORM = {
   enrolled: "",
   currentClass: "",
   lessonType: "",
-  lessonLength: "",
-  format: "",
+  lessonLength: "60 Minutes",
+  format: "In person",
   preferredTime: "",
   specificTimes: "",
   experience: "",
@@ -56,9 +56,7 @@ const CURRENT_CLASSES = [
 ];
 
 const LENGTHS = [
-  { value: "30 Minutes", key: "length30" },
   { value: "60 Minutes", key: "length60" },
-  { value: "Not Sure - Please Recommend", key: "lengthUnsure" },
 ];
 
 function ageFrom(dob) {
@@ -538,10 +536,6 @@ function EnrollPrivate() {
                   onChange={onField}
                   className="field__input"
                 >
-                  <option value="">{t("enrollPrivate.formatNone")}</option>
-                  <option value="Online">
-                    {t("enrollPrivate.formatOnline")}
-                  </option>
                   <option value="In person">
                     {t("enrollPrivate.formatInPerson")}
                   </option>
