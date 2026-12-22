@@ -7,8 +7,8 @@
 // than UI copy. pick() also accepts a plain string, so a new item may be added
 // in English first and translated later.
 
-export const LEGAL_VERSION = "2026-08-16";
-export const LEGAL_EFFECTIVE_DATE = "08/16/2026";
+export const LEGAL_VERSION = "2026-12-22";
+export const LEGAL_EFFECTIVE_DATE = "12/22/2026";
 
 export const pick = (value, lang) =>
   typeof value === "string" ? value : (value[lang] ?? value.en);
@@ -21,6 +21,31 @@ export const LEGAL_SCOPE = {
 export const LEGAL_AGREEMENT = {
   en: "By registering for a Hello Chinese weekend language learning program, the parent or legal guardian confirms that they have reviewed and agree to the Terms of Service and acknowledge the Privacy Policy below.",
   zh: "为孩子报名 Hello Chinese 周末中文课程时，家长或法定监护人确认已阅读并同意以下《服务条款》，并已知悉《隐私政策》。",
+};
+
+// Media consent is voluntary and is recorded once per household.
+// Keep both the enrollment screen and legacy enrollment exports in sync.
+export const CHILD_PRIVACY_COPY = {
+  privacyTitle: { en: "Student Privacy & Media Consent", zh: "学生隐私与肖像授权" },
+  privacySummary: {
+    en: "We use student and family information to administer enrollment, arrange classes, support learning and safety, and communicate with families. We use trusted service providers to support registration management and family communications.",
+    zh: "我们使用学生及家庭信息进行报名管理、分班安排、学习支持、安全保障和家校沟通，并使用可信赖的服务提供商支持报名管理与家校沟通。",
+  },
+  privacyPromise: {
+    en: "We never sell personal information or share it outside the Hello Chinese team.",
+    zh: "我们绝不会出售个人信息，也不会将个人信息分享给 Hello Chinese 团队以外的其他人员或机构。",
+  },
+  privacyConsent: {
+    en: "As a parent or legal guardian, I authorize Hello Chinese to photograph and record the children listed in this registration during classes, cultural events, and related program activities, and to use their photographs, videos, and recorded voices for Hello Chinese educational and promotional purposes. This includes our official website, social media, brochures, flyers, and other printed or digital program marketing materials.",
+    zh: "作为家长或法定监护人，我授权 Hello Chinese 在课堂、文化活动及其他相关项目活动中为本次报名的孩子拍摄照片、录制视频，并将其照片、视频及录制的声音用于 Hello Chinese 的教育展示与项目宣传，包括官方网站、社交媒体、宣传册、宣传海报及其他印刷或数字宣传材料。",
+  },
+  privacyQuestion: { en: "Do you grant the media permission described above?", zh: "您是否同意上述肖像授权？" },
+  privacyYes: { en: "Yes — I give permission", zh: "是 — 我同意授权" },
+  privacyNo: { en: "No — I do not give permission", zh: "否 — 我不同意授权" },
+  privacyHint: {
+    en: "Optional — your decision will not affect enrollment. If you select No, we will not intentionally photograph or record your children during program activities or publish identifiable media of them without separate permission. You may withdraw permission for future use by contacting Hello Chinese. If your children have different consent preferences, please select No and contact us.",
+    zh: "自愿授权，不影响报名。若选择“否”，我们不会在项目活动中主动拍摄或录制您的孩子，也不会未经另行授权发布可识别其身份的影像。您可联系 Hello Chinese 撤回今后的使用授权。若多个孩子的授权意愿不同，请选择“否”并联系我们。",
+  },
 };
 
 export const TERMS_SECTIONS = [
@@ -99,19 +124,27 @@ export const TERMS_SECTIONS = [
     ],
   },
   {
-    title: { en: "5. Photos & Videos", zh: "五、照片与视频" },
+    title: { en: "5. Photos, Videos & Media Consent", zh: "五、照片、视频与肖像授权" },
     items: [
       {
-        en: "Photos and videos may be taken during classes, events, study tours, or other program activities.",
-        zh: "我们可能在课堂、活动、游学或其他项目活动中拍摄照片与视频。",
+        en: "With voluntary permission from a parent or legal guardian, Hello Chinese may photograph and record enrolled children during classes, cultural events, and related program activities. Permission applies to the children listed in the registration and is not a condition of enrollment.",
+        zh: "在取得家长或法定监护人的自愿授权后，Hello Chinese 可在课堂、文化活动及其他相关项目活动中为报名儿童拍摄照片、录制视频。授权适用于本次报名中列出的孩子，并非报名的必要条件。",
       },
       {
-        en: "Identifiable student photos or videos will be used for public-facing purposes in accordance with the media consent provided by the parent or guardian.",
-        zh: "可识别学生身份的照片或视频，将按家长或监护人所提供的媒体授权，用于对外公开用途。",
+        en: "Authorized photographs, videos, and recorded voices may be reproduced, edited for presentation, and published for Hello Chinese educational and promotional purposes, including on its official website, social media, brochures, flyers, and other printed or digital program marketing materials. Some of these materials may be publicly accessible.",
+        zh: "经授权的照片、视频及录制的声音，可为 Hello Chinese 的教育展示与项目宣传进行复制、适当编辑和发布，包括官方网站、社交媒体、宣传册、宣传海报及其他印刷或数字宣传材料。部分材料可能对公众开放。",
       },
       {
-        en: "Families may contact Hello Chinese to update their preferences regarding future use.",
-        zh: "家庭可联系 Hello Chinese，更新今后使用方面的意愿。",
+        en: "Hello Chinese will not publish a child's full name, school, contact details, or other private registration information alongside media without separate permission, and will not sell the child's media or authorize unrelated third-party advertising.",
+        zh: "未经另行授权，Hello Chinese 不会随影像公开孩子的全名、就读学校、联系方式或其他私人报名信息，也不会出售孩子的影像或授权无关第三方用于广告。",
+      },
+      {
+        en: "If permission is not granted, we will not intentionally photograph or record the child during program activities or publish identifiable media of the child without separate permission. Incidental appearances will be omitted, cropped, or obscured before publication.",
+        zh: "若未获授权，我们不会在项目活动中主动拍摄或录制该孩子，也不会未经另行授权发布可识别其身份的影像。若孩子意外出现在画面中，将在发布前删除、裁去或遮挡相关部分。",
+      },
+      {
+        en: "Parents or legal guardians may withdraw media consent for future use by contacting hello.nihao.chinese@gmail.com. We will stop new uses and take reasonable steps to remove identifiable media from channels we control upon request; previously distributed printed materials or independent third-party copies may not be retrievable.",
+        zh: "家长或法定监护人可通过 hello.nihao.chinese@gmail.com 撤回今后的媒体使用授权。收到请求后，我们将停止新的使用，并采取合理措施移除我们所控制渠道中的可识别影像；已经发放的印刷材料或第三方独立留存的副本可能无法收回。",
       },
     ],
   },
@@ -182,8 +215,8 @@ export const PRIVACY_SECTIONS = [
         zh: "通过报名提供的信息，用于 Hello Chinese 的内部项目用途，包括报名、班级组织、学生分班、家庭沟通、教学、排课、出勤、学生支持与安全。",
       },
       {
-        en: "Personal information is not sold or used for unrelated commercial purposes.",
-        zh: "个人信息不会被出售，也不会用于无关的商业用途。",
+        en: "Personal information is not sold or used for unrelated commercial purposes. With separate, optional media consent, Hello Chinese may use student photographs, videos, and recorded voices for its educational and promotional purposes as described in Section 5 of the Terms of Service.",
+        zh: "个人信息不会被出售，也不会用于无关的商业用途。在取得独立、自愿的媒体授权后，Hello Chinese 可按照《服务条款》第五条，将学生照片、视频及录制的声音用于本机构的教育展示与项目宣传。",
       },
     ],
   },
@@ -212,8 +245,8 @@ export const PRIVACY_SECTIONS = [
         zh: "报名信息因内部项目与行政管理目的而保存。",
       },
       {
-        en: "Access to student and family information is limited to Hello Chinese team members who reasonably need the information for program operations.",
-        zh: "学生与家庭信息的访问权限，仅限于因项目运营而合理需要了解这些信息的 Hello Chinese 团队成员。",
+        en: "Access to private student and family records is restricted to team members with a program-related need and service providers processing necessary information to support website hosting, registration records, or email communications.",
+        zh: "学生及家庭私人记录仅限因项目运营而需要了解相关信息的团队成员，以及为网站托管、报名记录管理或邮件沟通处理必要信息的服务提供商访问。",
       },
       {
         en: "We take reasonable measures to protect personal information from unauthorized access, use, or disclosure.",

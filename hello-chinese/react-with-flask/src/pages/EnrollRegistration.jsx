@@ -998,18 +998,29 @@ export default function EnrollRegistration({ onSubmit }) {
 
             <section className="card">
               <h2 className="card__title">{t("enrollReg.privacyTitle")}</h2>
-              <p className="card__text">{t("enrollReg.privacySummary")}</p>
-              <label className="policy">
-                <input
-                  type="checkbox"
-                  checked={mediaConsent}
-                  onChange={() => setMediaConsent((v) => !v)}
-                />
-                <span>
-                  {t("enrollReg.privacyConsent")}
-                  <em className="policy__hint">{t("enrollReg.privacyHint")}</em>
-                </span>
-              </label>
+              <p className="card__text">
+                {t("enrollReg.privacySummary")}{" "}
+                <strong>{t("enrollReg.privacyPromise")}</strong>
+              </p>
+              <p className="card__text media-consent__statement" id="media-consent-statement">
+                {t("enrollReg.privacyConsent")}
+              </p>
+              <fieldset className="media-consent" aria-describedby="media-consent-statement media-consent-hint">
+                <legend>{t("enrollReg.privacyQuestion")}</legend>
+                <div className="media-consent__choices">
+                  <label className={`media-consent__choice${mediaConsent ? " media-consent__choice--selected" : ""}`}>
+                    <input type="radio" name="mediaConsent" value="yes" checked={mediaConsent} onChange={() => setMediaConsent(true)} />
+                    <span>{t("enrollReg.privacyYes")}</span>
+                  </label>
+                  <label className={`media-consent__choice${!mediaConsent ? " media-consent__choice--selected" : ""}`}>
+                    <input type="radio" name="mediaConsent" value="no" checked={!mediaConsent} onChange={() => setMediaConsent(false)} />
+                    <span>{t("enrollReg.privacyNo")}</span>
+                  </label>
+                </div>
+                <p className="policy__hint media-consent__hint" id="media-consent-hint">
+                  {t("enrollReg.privacyHint")}
+                </p>
+              </fieldset>
             </section>
 
             <section className="card">

@@ -355,6 +355,14 @@ def send_sunday_program_email(payload):
     coupon = payload.get("coupon")
     payment = payload.get("payment") or {}
     package_savings = payload.get("packageSavings")
+    # householdSubtotal is already discounted by package savings. The email
+    # lists those savings as a separate deduction, so display the pre-discount
+    # tuition here. Preserve an explicit standardTuition from legacy clients.
+    standard_tuition = payload.get("standardTuition")
+    if standard_tuition in (None, ""):
+        subtotal = payload.get("householdSubtotal")
+        if subtotal not in (None, ""):
+            standard_tuition = float(subtotal) + float(package_savings or 0)
     sibling_discount = payload.get("siblingDiscount")
     consistency_bonus = payload.get("consistencyBonus")
 
@@ -409,7 +417,7 @@ def send_sunday_program_email(payload):
     fields = {
         "{{children_cards}}": cards,
         "{{term}}": payload.get("term") or "Spring Term 2027",
-        "{{standardTuition}}": _money(payload.get("standardTuition") or payload.get("householdSubtotal")),
+        "{{standardTuition}}": _money(standard_tuition),
         "{{packageSavingsRow}}": _savings_row("Package Savings", package_savings),
         "{{siblingDiscountRow}}": _savings_row("Sibling Discount", sibling_discount),
         "{{consistencyBonusRow}}": _savings_row("Consistency Bonus (all 12 Sundays)", consistency_bonus),

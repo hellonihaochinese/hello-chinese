@@ -96,7 +96,27 @@
 .enroll-programs__grid { scroll-margin-top: 90px; }
 
 @media (max-width: 760px) {
-  .enroll-hero { min-height: 0; }
-  .enroll-hero__art { opacity: .5; }
-  .enroll-hero__scrim { background: linear-gradient(180deg, rgba(248,242,230,.94) 0%, rgba(248,242,230,.88) 100%); }
+  .enroll-hero {
+    --mobile-art-height: clamp(210px, 57vw, 390px);
+    min-height: 0;
+  }
+  /* Keep the original calligraphy, seal, Capitol and Great Wall visible.
+     Reserve a full-width artwork area below the CTAs instead of cropping the
+     wide image behind the mobile headline and hiding it with an opaque scrim. */
+  .enroll-hero__art,
+  .enroll-hero__scrim {
+    inset: auto 0 0;
+    height: var(--mobile-art-height);
+  }
+  .enroll-hero__art {
+    background-position: right bottom;
+    background-repeat: no-repeat;
+  }
+  .enroll-hero__scrim {
+    background: linear-gradient(180deg, #f8f2e6 0%, rgba(248,242,230,0) 24%);
+  }
+  .enroll-hero__inner {
+    padding-top: clamp(36px, 7vw, 56px);
+    padding-bottom: calc(var(--mobile-art-height) + 12px);
+  }
 }

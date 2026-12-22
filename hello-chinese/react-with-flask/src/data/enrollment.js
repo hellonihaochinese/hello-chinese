@@ -1,3 +1,5 @@
+import { CHILD_PRIVACY_COPY } from "./legal.js";
+
 // Shared enrollment business logic: levels, plan definitions, pricing, conflict
 // rules and sibling discount. Used by the plan pages, the registration form and
 // the review summary so the numbers can never drift apart.
@@ -457,14 +459,9 @@ export const PAYMENT_PLAN_CLOSED_NOTE =
 // Child privacy
 // ---------------------------------------------------------------------------
 
-export const PRIVACY_SUMMARY =
-  "We collect your child's information only to place them in the right class and to reach you about their learning. We never sell or share it with anyone outside our teaching team.";
-
-export const PRIVACY_CONSENT_LABEL =
-  "I give permission for photos or video of my child taken in class to be used in Hello Chinese newsletters and social posts.";
-
-export const PRIVACY_CONSENT_HINT =
-  "Optional — leave unchecked and we will keep your child out of all photos and videos.";
+export const PRIVACY_SUMMARY = `${CHILD_PRIVACY_COPY.privacySummary.en} ${CHILD_PRIVACY_COPY.privacyPromise.en}`;
+export const PRIVACY_CONSENT_LABEL = CHILD_PRIVACY_COPY.privacyConsent.en;
+export const PRIVACY_CONSENT_HINT = CHILD_PRIVACY_COPY.privacyHint.en;
 
 // ---------------------------------------------------------------------------
 // Coupon codes

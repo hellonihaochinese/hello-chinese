@@ -6,6 +6,8 @@
    Sections below are grouped by area. Enroll copy is the active work;
    the marketing block is already live and should not regress. */
 
+import { CHILD_PRIVACY_COPY } from "../data/legal.js";
+
 export const translations = {
   nav: {
     /* Nav links are off — the navbar is brand + language toggle only.
@@ -660,19 +662,7 @@ enrollReg: {
       zh: "我已阅读并接受报名、补课与退费政策。*",
     },
 
-    privacyTitle: { en: "Your child's privacy", zh: "关于孩子的隐私" },
-    privacySummary: {
-      en: "We collect your child's information only to place them in the right class and to reach you about their learning. We never sell or share it with anyone outside our teaching team.",
-      zh: "我们收集孩子的信息仅用于安排合适的班级，以及就学习情况与您联系。我们绝不会将其出售或分享给教学团队以外的任何人。",
-    },
-    privacyConsent: {
-      en: "I give permission for photos or video of my child taken in class to be used in Hello Chinese newsletters and social posts.",
-      zh: "我同意 Hello Chinese 将课堂上拍摄的孩子照片或视频用于通讯与社交媒体内容。",
-    },
-    privacyHint: {
-      en: "Optional — leave unchecked and we will keep your child out of all photos and videos.",
-      zh: "选填——不勾选则我们不会在任何照片或视频中出现您的孩子。",
-    },
+    ...CHILD_PRIVACY_COPY,
 
     submit: { en: "Submit Registration", zh: "提交报名" },
     submitNote: {

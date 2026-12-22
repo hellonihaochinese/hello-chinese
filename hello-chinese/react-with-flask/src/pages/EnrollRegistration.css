@@ -101,6 +101,18 @@
 .policy{display:flex;align-items:flex-start;gap:11px;cursor:pointer;font-size:14px;line-height:1.55;color:#20201f}
 .policy input{margin-top:3px;width:17px;height:17px;accent-color:#a72620;cursor:pointer}
 .policy__hint{display:block;margin-top:4px;font-style:normal;font-size:13px;color:#5b5348}
+/* A visible, voluntary Yes/No choice; No is the safe default. */
+.media-consent__statement{border-top:1px solid #e7dcc5;padding-top:16px;color:#20201f}
+.media-consent{margin:0;padding:0;border:0;min-width:0}
+.media-consent legend{padding:0;margin:0 0 10px;font-size:14px;font-weight:700;color:#20201f}
+.media-consent__choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.media-consent__choice{display:flex;align-items:center;gap:9px;min-height:46px;padding:12px 14px;border:1.5px solid #ecdcba;border-radius:11px;background:#fff;color:#20201f;font-size:14px;font-weight:600;cursor:pointer}
+.media-consent__choice input{flex:none;accent-color:#a72620;margin:0;width:17px;height:17px;cursor:pointer}
+.media-consent__choice--selected{border-color:#a72620;background:#fdeee9}
+.media-consent__choice:focus-within{outline:2px solid #a72620;outline-offset:3px}
+.media-consent__hint{margin:12px 0 0;line-height:1.6}
+@media(max-width:560px){.media-consent__choices{grid-template-columns:1fr}}
+
 .field__derived{display:block;margin:0;font-style:normal;font-size:12.5px;font-weight:600;color:#5b5348}
 .reg__warning{font-size:13.5px;font-weight:600;color:#a72620;margin:0 0 14px}
 .reg__primary{width:100%;padding:17px;border-radius:12px;border:none;background:#a72620;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(167,38,32,.26)}
