@@ -21,7 +21,7 @@ export function readDraft() {
       // Drop malformed entries so a hand-edited or half-written draft cannot
       // break the review summary.
       enrollments: (d.enrollments || []).filter((e) => e && e.planId && e.levelKey),
-      eventRsvp: { ...emptyEventRsvp(), ...(d.eventRsvp || {}) },
+      eventRsvp: { ...emptyEventRsvp(), responded: d.eventRsvp?.attending === true, ...(d.eventRsvp || {}) },
     };
   } catch (e) {
     return emptyDraft();
@@ -30,6 +30,11 @@ export function readDraft() {
 
 export function writeDraft(draft) {
   sessionStorage.setItem(KEY, JSON.stringify(draft));
+}
+
+export function saveEventRsvp(eventRsvp) {
+  const draft = readDraft();
+  writeDraft({ ...draft, eventRsvp });
 }
 
 export function clearDraft() {

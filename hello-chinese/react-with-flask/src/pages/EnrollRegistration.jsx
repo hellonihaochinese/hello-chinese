@@ -26,6 +26,7 @@ import LegalModal from "../components/LegalModal";
 import { LEGAL_VERSION } from "../data/legal";
 import { apiRequest } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
+import FestivalRsvpFields from "../components/FestivalRsvpFields";
 import "./EnrollRegistration.css";
 
 // Copy lives in i18n/translations.js under enrollReg. Steps carry only a key.
@@ -44,6 +45,7 @@ export default function EnrollRegistration({ onSubmit }) {
   const initial = useMemo(() => readDraft(), []);
 
   const [eventRsvp, setEventRsvp] = useState(initial.eventRsvp);
+  const [eventEditing, setEventEditing] = useState(false);
   const [parent, setParent] = useState(initial.parent);
   const [enrollments, setEnrollments] = useState(initial.enrollments);
   const [childIndex, setChildIndex] = useState(() => {
@@ -294,7 +296,7 @@ export default function EnrollRegistration({ onSubmit }) {
       return;
     }
     if (!rsvp) {
-      setWarning({ code: "warnEventCount", vars: {} });
+      setWarning({ code: eventRsvp.responded ? "warnEventCount" : "warnEventChoice", vars: {} });
       return;
     }
     const missing = enrollments.find(
@@ -757,32 +759,29 @@ export default function EnrollRegistration({ onSubmit }) {
 
             {festivalOpen() && (
               <section className="card">
-                <h2 className="card__title">{t("enrollReg.festivalTitle")}</h2>
+                <div className="card__head">
+                  <h2 className="card__title">{t("enrollReg.festivalTitle")}</h2>
+                  {rsvp && (
+                    <button type="button" className="edit" onClick={() => setEventEditing((editing) => !editing)}>
+                      {t(eventEditing ? "enrollReg.festivalDone" : "enrollReg.edit")}
+                    </button>
+                  )}
+                </div>
                 <p className="card__text">{t("enrollReg.festivalDesc")}</p>
-                <label className="policy">
-                  <input type="checkbox" checked={eventRsvp.attending}
-                    onChange={(ev) => updateEvent({ attending: ev.target.checked })} />
-                  <span>{t("enrollReg.festivalAttend")}</span>
-                </label>
-                {eventRsvp.attending && (
-                  <>
-                    <div className="field-grid field--full">
-                      <label className="field">
-                        <span>{t("enrollReg.festivalAdults")}</span>
-                        <input type="number" min="0" step="1" inputMode="numeric"
-                          value={eventRsvp.adults}
-                          onChange={(ev) => updateEvent({ adults: ev.target.value })} />
-                      </label>
-                      <label className="field">
-                        <span>{t("enrollReg.festivalChildren")}</span>
-                        <input type="number" min="0" step="1" inputMode="numeric"
-                          value={eventRsvp.children}
-                          onChange={(ev) => updateEvent({ children: ev.target.value })} />
-                      </label>
+                {(eventEditing || !rsvp) ? (
+                  <FestivalRsvpFields value={eventRsvp} onChange={updateEvent} />
+                ) : (
+                  <dl className="sumlist">
+                    <div>
+                      <dt>{t("enrollDates.festivalQuestion")}</dt>
+                      <dd>{t(rsvp.attending ? "enrollDates.festivalYes" : "enrollDates.festivalNo")}</dd>
                     </div>
-                    {rsvp && <p className="reg__hint">{t("enrollReg.festivalTotal", { n: rsvp.total })}</p>}
-                    {!rsvp && <p className="reg__hint">{t("enrollReg.warnEventCount")}</p>}
-                  </>
+                    {rsvp.attending && <>
+                      <div><dt>{t("enrollReg.festivalAdults")}</dt><dd>{rsvp.adults}</dd></div>
+                      <div><dt>{t("enrollReg.festivalChildren")}</dt><dd>{rsvp.children}</dd></div>
+                      <div><dt>{t("enrollReg.festivalTotalLabel")}</dt><dd>{rsvp.total} · $0</dd></div>
+                    </>}
+                  </dl>
                 )}
               </section>
             )}

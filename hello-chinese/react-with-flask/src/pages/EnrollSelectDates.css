@@ -137,3 +137,16 @@
   line-height: 1.55;
   color: var(--ink-soft, #5c534a);
 }
+
+/* Separate household event, visually distinct from paid class dates. */
+.festival-picker{background:#fdf6ea;border:1px solid #e2c98f;border-radius:14px;padding:24px}
+.festival-picker__head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.festival-picker__date{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;min-height:62px;background:#fff;border:1.5px solid #e2c98f;border-radius:10px;color:#a72620}
+.festival-picker__date span{font-size:12px;font-weight:700;text-transform:uppercase}
+.festival-picker__date strong{font-size:26px;line-height:1.1}
+.festival-picker__heading{flex:1;min-width:140px}
+.festival-picker__heading h2{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.2;color:#a72620;margin:0 0 4px}
+.festival-picker__heading>span{font-size:13px;color:#5b5348}
+.festival-picker__free{font-size:12px;font-weight:700;border-radius:7px;padding:6px 10px;background:#e6f2e9;color:#1e6b3e;white-space:nowrap}
+.festival-picker__body{margin:14px 0 0;color:#5b5348;font-size:13.5px;line-height:1.65}
+.festival-picker .sundays__warning{margin-top:12px}

@@ -249,11 +249,12 @@ export const FULL_DATES = [];
 export const NOTED_DATES = {};
 export const NOTED_DATE_CODES = {};
 
-export const emptyEventRsvp = () => ({ attending: false, adults: "0", children: "0" });
+export const emptyEventRsvp = () => ({ responded: false, attending: false, adults: "0", children: "0" });
 export function festivalOpen(today = new Date()) {
   return toISODate(today) <= FESTIVAL_DATE;
 }
 export function eventRsvpPayload(rsvp, today = new Date()) {
+  if (festivalOpen(today) && !rsvp.responded) return null;
   const attending = festivalOpen(today) && rsvp.attending === true;
   const adults = attending ? Number(rsvp.adults) : 0;
   const children = attending ? Number(rsvp.children) : 0;

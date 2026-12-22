@@ -2,13 +2,14 @@ import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   LEVELS, PLANS, TERMS, MIN_SESSION_DATES, BONUS_SESSIONS, isBonusPlan, minimumDatesFor, planConflictInfo, planTitle, priceQuote, scheduleFor,
-  sundaysByMonth, eligibleSundays, validateDateSelectionInfo, festivalOpen,
+  sundaysByMonth, eligibleSundays, validateDateSelectionInfo, festivalOpen, eventRsvpPayload,
 } from "../data/enrollment";
-import { readDraft, saveEnrollment, nextOpenIndex, money } from "../data/enrollmentDraft";
+import { readDraft, saveEnrollment, saveEventRsvp, nextOpenIndex, money } from "../data/enrollmentDraft";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
 import { useLanguage } from "../i18n/LanguageContext";
 import { ChineseIcon, MathIcon } from "../components/EnrollIcons";
+import FestivalRsvpFields from "../components/FestivalRsvpFields";
 import "./EnrollSelectDates.css";
 
 // Step 2 of the Sunday flow: pick any combination of the term's Sundays and see
@@ -29,6 +30,7 @@ export default function EnrollSelectDates() {
   const existing = draft.enrollments[childIndex];
 
   const [selected, setSelected] = useState(existing?.dates || []);
+  const [eventRsvp, setEventRsvp] = useState(draft.eventRsvp);
   // Warning is held as a code + values so it re-renders in the active language.
   const [warning, setWarning] = useState(null);
 
@@ -37,6 +39,8 @@ export default function EnrollSelectDates() {
     t("enrollDates.planTitle", { order: PLANS[id].order, name: t(`enrollData.planName.${id}`) });
   const messageFor = (info) => {
     if (!info) return "";
+    if (info.code === "festivalChoice") return t("enrollDates.festivalChoiceRequired");
+    if (info.code === "festivalCounts") return t("enrollReg.warnEventCount");
     if (info.code === "tooFewDates" && info.vars.minimum === 1) {
       return t("enrollValidation.tooFewDatesOne");
     }
@@ -82,9 +86,21 @@ export default function EnrollSelectDates() {
     setSelected((prev) => (prev.includes(iso) ? prev.filter((d) => d !== iso) : [...prev, iso].sort()));
   };
 
+  const updateEvent = (fields) => {
+    const next = { ...eventRsvp, ...fields };
+    setEventRsvp(next);
+    saveEventRsvp(next);
+    setWarning(null);
+  };
+
   const onContinue = (event) => {
     event.preventDefault();
     if (validation) { setWarning(validation); return; }
+    if (festivalOpen() && !eventRsvpPayload(eventRsvp)) {
+      setWarning({ code: eventRsvp.responded ? "festivalCounts" : "festivalChoice" });
+      document.getElementById("festival-rsvp")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     // The draft keeps English names — it feeds the backend and the confirmation
     // email, which are not language-switched.
     saveEnrollment(childIndex, {
@@ -226,14 +242,27 @@ export default function EnrollSelectDates() {
               </div>
             ))}
 
-            {festivalOpen() && <aside className="yct">
-              <span className="yct__icon" aria-hidden="true">i</span>
-              <div>
-                <h3 className="yct__title">{t("enrollDates.festivalTitle")}</h3>
-                <p>{t("enrollDates.festivalBody")}</p>
-              </div>
-            </aside>}
           </section>
+
+          {festivalOpen() && (
+            <section className="festival-picker" id="festival-rsvp" aria-labelledby="festival-rsvp-title">
+              <div className="festival-picker__head">
+                <div className="festival-picker__date" aria-hidden="true">
+                  <span>{t("enrollDates.festivalMonth")}</span><strong>7</strong>
+                </div>
+                <div className="festival-picker__heading">
+                  <h2 id="festival-rsvp-title">{t("enrollDates.festivalCardTitle")}</h2>
+                  <span>{t("enrollDates.festivalDateLabel")}</span>
+                </div>
+                <span className="festival-picker__free">{t("enrollDates.festivalFree")}</span>
+              </div>
+              <p className="festival-picker__body">{t("enrollDates.festivalBody")}</p>
+              <FestivalRsvpFields value={eventRsvp} onChange={updateEvent} />
+              {warning && ["festivalChoice", "festivalCounts"].includes(warning.code) && (
+                <p className="sundays__warning" role="alert">{messageFor(warning)}</p>
+              )}
+            </section>
+          )}
 
           <section className="summary">
             <div className="summary__head">
@@ -272,7 +301,7 @@ export default function EnrollSelectDates() {
             <p className="summary__note">{t("enrollDates.allPerStudent")}</p>
           </section>
 
-          {warning && <p className="sundays__warning">{messageFor(warning)}</p>}
+          {warning && !["festivalChoice", "festivalCounts"].includes(warning.code) && <p className="sundays__warning">{messageFor(warning)}</p>}
 
           <a className="sundays__continue" href="#continue" onClick={onContinue}>
             {t("enrollDates.continue")}
