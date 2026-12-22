@@ -45,7 +45,7 @@ function Footer() {
           <div className="footer__col-head">{t("footer.programsHead")}</div>
           <NavLink to="/Enroll/Sunday" className="footer__link">{t("footer.linkSunday")}</NavLink>
           <NavLink to="/Enroll/Saturday" className="footer__link">{t("footer.linkSaturday")}</NavLink>
-          <NavLink to="/Enroll/Private" className="footer__link">{t("footer.linkPrivate")}</NavLink>
+          <NavLink to="/Enroll/Personalized" className="footer__link">{t("footer.linkPersonalized")}</NavLink>
         </div>
 
         <div className="footer__col">

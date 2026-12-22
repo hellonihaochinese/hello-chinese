@@ -83,11 +83,13 @@ export const translations = {
     titleAccent: { en: "Program", zh: "选择合适的课程" },
     titleLine2: { en: "for Your Child", zh: "" },
     desc: {
-      en: "Explore our Sunday Chinese programs, free trial options, and flexible learning opportunities for Spring 2027.",
-      zh: "了解我们的周日中文课程、免费试听，以及2027年春季的灵活学习选择。",
+      en: "Explore our Sunday programs, online Chinese classes, and personalized private lessons for Spring 2027.",
+      zh: "了解2027年春季周日课程、线上中文课程及个性化一对一私教课。",
     },
     ctaSunday: { en: "View Sunday Programs", zh: "查看周日课程" },
     ctaTrial: { en: "Book a Free Trial", zh: "预约免费试听" },
+    ctaPersonalized: { en: "Personalized Programs", zh: "个性化课程" },
+    ctaPersonalizedSub: { en: "Online & Private Classes", zh: "线上课程与一对一私教" },
     trialTitle: { en: "New to Hello Chinese?", zh: "初次了解 Hello Chinese？" },
     trialDesc: {
       en: "Join us for a free trial class and discover how your child can learn, connect, and grow with Hello Chinese.",
@@ -116,6 +118,56 @@ export const translations = {
       zh: ["一对一中文教学", "周一至周日", "线上或线下"],
     },
     privateCta: { en: "Learn More", zh: "了解更多" },
+    personalizedTitle: { en: "Personalized Programs", zh: "个性化课程" },
+    personalizedBullets: {
+      en: ["Online Chinese Group Classes", "Online One-on-One Chinese", "Private Chinese or Math Lessons"],
+      zh: ["线上中文小班课", "线上中文一对一课程", "中文或数学一对一私教课"],
+    },
+    personalizedCta: { en: "View Personalized Programs", zh: "查看个性化课程" },
+  },
+
+  enrollPersonalized: {
+    title: { en: "Personalized Programs", zh: "个性化课程" },
+    desc: {
+      en: "Live online Chinese tutoring and personalized one-on-one lessons in Chinese or math.",
+      zh: "提供实时线上中文辅导，以及中文或数学个性化一对一私教课。",
+    },
+    onlineTitle: { en: "Online Chinese Classes", zh: "线上中文课程" },
+    onlineDesc: {
+      en: "Learn Chinese from home through live, interactive instruction.",
+      zh: "在家参与实时互动中文教学。",
+    },
+    groupTitle: { en: "Group Classes", zh: "线上中文小班课" },
+    groupDesc: {
+      en: "Practice Chinese with peers through guided conversation, activities, and collaborative learning.",
+      zh: "通过引导式对话、互动活动和同伴合作练习中文。",
+    },
+    onlineIndividualTitle: { en: "One-on-One Classes", zh: "线上中文一对一课程" },
+    onlineIndividualDesc: {
+      en: "Receive individual Chinese tutoring that adapts to your child's learning pace and goals.",
+      zh: "根据孩子的学习进度和目标，提供个性化中文辅导。",
+    },
+    privateTitle: { en: "Private Classes", zh: "一对一私教课" },
+    privateDesc: {
+      en: "Individual instruction focused on your child's specific learning needs.",
+      zh: "围绕孩子的具体学习需求，提供一对一个性化教学。",
+    },
+    chineseTitle: { en: "Private Chinese", zh: "中文一对一私教课" },
+    chineseDesc: {
+      en: "Build Chinese language skills or reinforce classroom learning with personalized support.",
+      zh: "通过个性化指导提升中文语言能力，巩固课堂学习。",
+    },
+    mathTitle: { en: "Private Math", zh: "数学一对一私教课" },
+    mathDesc: {
+      en: "Strengthen mathematical understanding, problem-solving skills, and confidence through individual instruction.",
+      zh: "通过一对一教学，提升数学理解、问题解决能力和学习信心。",
+    },
+    emailCta: { en: "Inquire by email", zh: "邮件咨询" },
+    privateCta: { en: "Submit an inquiry", zh: "提交课程咨询" },
+    contactNote: {
+      en: "Contact our team to discuss availability, scheduling, and tuition.",
+      zh: "欢迎联系我们，了解课程名额、时间安排及学费。",
+    },
   },
 
   enrollSunday: {
@@ -1081,6 +1133,7 @@ footer: {
     linkSunday: { en: "Sunday Programs", zh: "周日课程" },
     linkSaturday: { en: "Saturday Programs", zh: "周六课程" },
     linkPrivate: { en: "Private Lessons", zh: "一对一私教课" },
+    linkPersonalized: { en: "Personalized Programs", zh: "个性化课程" },
 
     contactHead: { en: "Contact", zh: "联系方式" },
     rights: { en: "© 2026 Hello Chinese. All rights reserved.", zh: "© 2026 Hello Chinese 版权所有" },

@@ -16,6 +16,7 @@ import { LanguageProvider } from "./i18n/LanguageContext";
 import EnrollOverview from "./pages/EnrollOverview";
 import EnrollSaturday from "./pages/EnrollSaturday";
 import EnrollPrivate from "./pages/EnrollPrivate";
+import EnrollPersonalized from "./pages/EnrollPersonalized";
 import EnrollSundayProgram from "./pages/EnrollSundayProgram";
 import EnrollStepIn from "./pages/EnrollStepIn";
 import EnrollStepUp from "./pages/EnrollStepUp";
@@ -45,6 +46,7 @@ function App() {
           <Route path="/" element={<EnrollOverview />} />
           <Route path="/Enroll/Saturday" element={<EnrollSaturday />} />
           <Route path="/Enroll/Private" element={<EnrollPrivate />} />
+          <Route path="/Enroll/Personalized" element={<EnrollPersonalized />} />
           <Route path="/Enroll/Sunday" element={<EnrollSundayProgram />} />
           <Route path="/Enroll/Step-In" element={<EnrollStepIn />} />
           <Route path="/Enroll/Step-Up" element={<EnrollStepUp />} />

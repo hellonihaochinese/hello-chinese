@@ -6,13 +6,13 @@ import "../styles/variables.css";
 import "./EnrollOverview.css";
 
 // Mobile priority: the free trial comes first for new families, then Sunday
-// (enrolling now), Saturday (interest list), and Private lessons.
+// (enrolling now), Saturday (interest list), and personalized programs.
 // Copy lives in i18n/translations.js under enrollOverview — this array carries
 // only the route, the visual variant, and the key prefix.
 const PROGRAMS = [
   { key: "sunday", to: "/Enroll/Sunday", variant: "live", badgeKey: "nowEnrolling" },
   { key: "saturday", to: "/Enroll/Saturday", variant: "soon", badgeKey: "comingSoon" },
-  { key: "private", to: "/Enroll/Private", variant: "private", badgeKey: "flexibleSchedule" },
+  { key: "personalized", to: "/Enroll/Personalized", variant: "private", badgeKey: "flexibleSchedule" },
 ];
 
 function EnrollOverview() {
@@ -39,8 +39,12 @@ function EnrollOverview() {
               <NavLink to="/Enroll/Sunday" className="enroll-hero__cta enroll-hero__cta--primary">
                 {t("enrollOverview.ctaSunday")} <span aria-hidden="true">→</span>
               </NavLink>
-              <NavLink to="/FreeTrial" className="enroll-hero__cta enroll-hero__cta--secondary">
-                {t("enrollOverview.ctaTrial")} <span aria-hidden="true">→</span>
+              <NavLink to="/Enroll/Personalized" className="enroll-hero__cta enroll-hero__cta--personalized">
+                <span className="enroll-hero__cta-label">
+                  <span>{t("enrollOverview.ctaPersonalized")}</span>
+                  <small>{t("enrollOverview.ctaPersonalizedSub")}</small>
+                </span>
+                <span aria-hidden="true">→</span>
               </NavLink>
             </div>
           </div>

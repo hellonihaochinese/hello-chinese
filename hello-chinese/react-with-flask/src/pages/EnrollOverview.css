@@ -93,6 +93,14 @@
 .enroll-hero__cta--primary:hover { background: #741613; color: #fff; transform: translateY(-2px); }
 .enroll-hero__cta--secondary { background: rgba(255, 253, 248, .85); color: #8f1d18; border: 1.5px solid rgba(143, 29, 24, .45); }
 .enroll-hero__cta--secondary:hover { background: #fff; border-color: #8f1d18; color: #8f1d18; }
+.enroll-hero__cta--personalized {
+  background: #1e6b3e; color: #fff; box-shadow: 0 8px 22px rgba(30,107,62,.24);
+  font-family: var(--font-serif); padding-block: 10px; justify-content: space-between;
+}
+.enroll-hero__cta--personalized:hover { background: #15512e; color: #fff; transform: translateY(-2px); }
+.enroll-hero__cta--personalized:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+.enroll-hero__cta-label { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+.enroll-hero__cta-label small { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; color: #f4ebdc; }
 .enroll-programs__grid { scroll-margin-top: 90px; }
 
 /* Mobile keeps the desktop's single hero composition: copy at left,
