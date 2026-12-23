@@ -73,11 +73,10 @@ function TrialForm({ initial }) {
       </div>
       {isYard && <div className="hc-yard-fields">
         <div className="hc-yard-preferences">
-          <fieldset className="hc-choice-field"><legend>{t("freeTrial.step3")}</legend>{preferences.map(([value,key]) => <label key={value} className="hc-choice"><input type="radio" name="preference" value={value} checked={preference===value} onChange={() => setPreference(value)}/>{t("freeTrial."+key)}</label>)}</fieldset>
-          <fieldset className="hc-choice-field"><legend>{t("freeTrial.step4")}</legend><p>{t("freeTrial.step4Question")}</p><div className="hc-choices">{["yes","no"].map(value => <label key={value} className="hc-choice"><input type="radio" name="math" value={value} checked={math===value} onChange={() => setMath(value)}/>{t("freeTrial."+value)}</label>)}</div><p className="hc-muted hc-small">{t("freeTrial.mathNote")}</p></fieldset>
+          <fieldset className="hc-choice-field" aria-labelledby="hc-trial-preference"><h3 className="hc-field-title" id="hc-trial-preference">{t("freeTrial.step3")}</h3>{preferences.map(([value,key]) => <label key={value} className="hc-choice"><input type="radio" name="preference" value={value} checked={preference===value} onChange={() => setPreference(value)}/>{t("freeTrial."+key)}</label>)}</fieldset>
+          <fieldset className="hc-choice-field" aria-labelledby="hc-math-interest"><h3 className="hc-field-title" id="hc-math-interest">{t("freeTrial.step4")}</h3><p>{t("freeTrial.step4Question")}</p><div className="hc-choices">{["yes","no"].map(value => <label key={value} className="hc-choice"><input type="radio" name="math" value={value} checked={math===value} onChange={() => setMath(value)}/>{t("freeTrial."+value)}</label>)}</div><p className="hc-muted hc-small">{t("freeTrial.mathNote")}</p></fieldset>
         </div>
-        <fieldset className="hc-date-field">
-          <legend>{t("freeTrial.step5")}</legend>
+        <fieldset className="hc-date-field" aria-labelledby="hc-trial-date"><h3 className="hc-field-title" id="hc-trial-date">{t("freeTrial.step5")}</h3>
           <p>{t("freeTrial.dateHint")}</p>
           {eligible.length === 0 && <p className="hc-error">{c("There are no available Sunday trial dates. Please contact our team.","目前没有可预约的周日试听日期，请联系我们。")}</p>}
           {groups.map(group => <div className="hc-trial-month" key={group.month}><h3>{tDate(group.dates[0].iso,{year:"numeric",month:"long"})}</h3><div className="hc-trial-dates">{group.dates.map(day => <label key={day.iso} className={"hc-date-choice"+(date===day.iso?" hc-date-selected":"")+(day.unavailable?" hc-date-disabled":"")}><input type="radio" name="date" value={day.iso} disabled={!!day.unavailable} checked={date===day.iso} onChange={() => {setDate(day.iso);setStatus("");}}/><span>{tDate(day.iso,{month:"short",day:"numeric"})}{day.unavailable && <small>{t("freeTrial.dateUnavailable")}</small>}</span></label>)}</div></div>)}

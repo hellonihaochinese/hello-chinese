@@ -1,10 +1,10 @@
 import { LEVELS } from "../data/enrollment";
 
 export const campuses = [
-  { id: "dc-the-yard", name: "DC East Market (The Yard)", zh: "DC East Market (The Yard)", flagship: true },
-  { id: "georgetown", name: "Georgetown", zh: "Georgetown" },
-  { id: "silver-spring", name: "Silver Spring", zh: "Silver Spring" },
-  { id: "rockville", name: "Rockville", zh: "Rockville" },
+  { id: "dc-the-yard", name: "The Yard", zh: "The Yard 旗舰教学点", flagship: true, place: "Washington, DC", placeZh: "华盛顿特区", image: "hc-campus-yard.webp", imageAlt: "The Yard building at Eastern Market", imageAltZh: "Eastern Market 的 The Yard 教学楼" },
+  { id: "georgetown", name: "Georgetown", zh: "Georgetown", place: "Georgetown Library · DC", placeZh: "Georgetown 图书馆 · DC", image: "hc-campus-georgetown.webp", imageAlt: "Georgetown Library exterior", imageAltZh: "Georgetown 图书馆外观" },
+  { id: "silver-spring", name: "Silver Spring", zh: "Silver Spring", place: "Maryland", placeZh: "马里兰州", image: "hc-campus-silver-spring.webp", imageAlt: "Silver Spring classroom", imageAltZh: "Silver Spring 真实课堂" },
+  { id: "rockville", name: "Rockville", zh: "Rockville", place: "Rockville Memorial Library · MD", placeZh: "Rockville Memorial 图书馆 · MD", image: "hc-campus-rockville.webp", imageAlt: "Rockville Memorial Library entrance", imageAltZh: "Rockville Memorial 图书馆入口" },
 ];
 // Public program descriptions: placements are based on readiness rather than fixed ages.
 const descriptions = [
@@ -42,7 +42,8 @@ export const personalized = [
 export const reasons = [
   { title: "Experienced Teachers", zh: "专业教师", detail: "Our lead teachers bring Chinese immersion classroom experience.", detailZh: "我们的主讲教师拥有中文沉浸式课堂教学经验。" },
   { title: "Our Own Curriculum", zh: "自主研发课程", detail: "YCT/HSK-aligned, with original picture books and practice.", detailZh: "结合 YCT/HSK 学习目标，配套原创绘本与练习。" },
-  { title: "Support at Home", zh: "家庭学习支持", detail: "Bilingual follow-up emails, YouTube videos, and home practice.", detailZh: "双语课后邮件、YouTube 视频及家庭练习。" },
+  { title: "Rich Learning Resources", zh: "丰富学习资源", detail: "Bilingual follow-up emails, YouTube learning videos, and home practice materials.", detailZh: "双语课后邮件、YouTube 学习视频及家庭练习资料。" },
+  { title: "Small Class Settings", zh: "小班教学", detail: "No more than eight students per class, with room for every child to participate and receive individual attention.", detailZh: "每班不超过八名学生，让每个孩子有更多参与和获得个别指导的机会。" },
 ];
 export const faqs = [
   { q: "Can I support my child if I don’t speak Chinese?", qZh: "家长不会中文，也能帮助孩子学习吗？", a: "Yes. Our bilingual follow-up materials and at-home practice help families support learning even if they do not speak Chinese.", aZh: "可以。我们的双语课后资料与家庭练习，帮助不会中文的家长也能陪伴孩子学习。" },

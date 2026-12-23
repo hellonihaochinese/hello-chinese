@@ -11,8 +11,8 @@ try {
   const {LanguageProvider} = await server.ssrLoadModule("/src/i18n/LanguageContext.jsx");
   const routes = [
     ["/",m.SiteHome,"Meet the World"],
-    ["/programs",m.SitePrograms,"Personalized Programs"],
-    ["/programs/weekend",m.SiteWeekend,"DC East Market (The Yard)"],
+    ["/programs",m.SitePrograms,"Online Chinese Classes"],
+    ["/programs/weekend",m.SiteWeekend,"Learning Support Session"],
     ["/programs/weekend/dc-the-yard",m.SiteCampus,"Sunday Programs"],
     ["/programs/weekend/georgetown",m.SiteCampus,"Georgetown"],
     ["/programs/weekend/silver-spring",m.SiteCampus,"Silver Spring"],
@@ -34,7 +34,14 @@ try {
     for(const name of ["Our Programs","Why Hello Chinese","Parents FAQ","About Us","Book Free Trial"]) assert.ok(nav.includes(name), name);
     assert.ok(nav.includes('href="/about-us"'), "About Us link");
     if (path === "/") {
-      for (const name of ["DC East Market (The Yard)","Other Locations","Georgetown","Silver Spring","Rockville","Personalized Programs","Why Hello Chinese"]) assert.ok(markup.includes(name),name);
+      for (const name of ["What We Offer","Enroll for Spring 2027","The Yard","Georgetown","Silver Spring","Rockville","Cultural Events","China Study Tour","YCT &amp; HSK Test Center","In Our Classroom","Small Class Settings","FEBRUARY 7, 2027","13 days"]) assert.ok(markup.includes(name),name);
+      const main=markup.match(/<main id="hc-main">[\s\S]*?<\/main>/)[0];
+      assert.ok(!main.includes("Step-In") && !main.includes("Personalized Programs"), "homepage excludes timetable and personalized cards");
+      for (const id of ["dc-the-yard","georgetown","silver-spring","rockville"]) assert.ok(main.includes('href="/programs/weekend/'+id+'"'));
+      assert.ok(main.includes("youtube-nocookie.com/embed/07ic7HG2bL4"));
+      assert.ok(markup.includes('href="https://www.youtube.com/@HelloChinese-ow3dw/videos"'));
+      assert.ok(markup.includes('href="tel:+13019195863"'));
+      assert.ok(markup.includes('href="/#cultural-events"'));
     }
     if (path === "/programs/weekend/dc-the-yard") {
       assert.ok(markup.includes('href="/Enroll/Sunday"'), "legacy Sunday registration retained");
@@ -48,6 +55,7 @@ try {
     }
     if (path.includes("program=dc-the-yard")) {
       assert.ok(markup.includes('name="date"') && markup.includes('name="experience"'));
+      for (const id of ["hc-trial-preference","hc-math-interest","hc-trial-date"]) assert.ok(markup.includes('aria-labelledby="'+id+'"') && markup.includes('id="'+id+'"'));
       assert.ok(markup.includes('value="dc-the-yard" selected=""'));
     }
     if (path === "/why-hello-chinese") {
@@ -78,7 +86,7 @@ try {
   console.log("PASS all nine dated/undated request payloads");
   globalThis.localStorage.getItem = () => "zh";
   const chinese = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,{initialEntries:["/"]},h(Routes,null,h(Route,{element:h(m.SiteLayout)},h(Route,{path:"/",element:h(m.SiteHome)}))))));
-  assert.ok(chinese.includes("其他教学点") && chinese.includes("个性化课程") && chinese.includes("免费试听"));
+  assert.ok(chinese.includes("我们的项目") && chinese.includes("文化活动") && chinese.includes("中国文旅游学") && chinese.includes("免费试听") && chinese.includes("小班教学"));
   assert.ok(chinese.includes("我们的课程") && chinese.includes("家长常见问题") && chinese.includes("关于我们") && chinese.includes("预约免费试听"));
   console.log("PASS Chinese homepage and updated bilingual navigation");
 } finally {await server.close();}
