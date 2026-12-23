@@ -18,10 +18,11 @@ try {
     ["/programs/weekend/silver-spring",m.SiteCampus,"Silver Spring"],
     ["/programs/weekend/rockville",m.SiteCampus,"Rockville"],
     ["/programs/personalized",m.SitePersonalized,"In-Person Private Classes"],
-    ["/why-hello-chinese",m.SiteWhy,"Learning Pathway"],
+    ["/why-hello-chinese",m.SiteWhy,"Our Chinese Program Structure"],
     ["/faq",m.SiteFAQ,"Frequently Asked Questions"],
-    ["/about-us",m.SiteAbout,"Our Mission"],
-    ["/free-trial?program=rockville",m.SiteTrial,"Submit Request"],
+    ["/about-us",m.SiteAbout,"What Do We Believe?"],
+    ["/free-trial?program=rockville",m.SiteTrial,"Submit Trial Request"],
+    ["/free-trial?program=dc-the-yard",m.SiteTrial,"Select Your Trial Date"],
   ];
   for (const [path, component, expected] of routes) {
     const routePath = path.startsWith("/programs/weekend/") ? "/programs/weekend/:campusId" : path.split("?")[0];
@@ -37,15 +38,44 @@ try {
     }
     if (path === "/programs/weekend/dc-the-yard") {
       assert.ok(markup.includes('href="/Enroll/Sunday"'), "legacy Sunday registration retained");
-      assert.ok(markup.includes('href="/FreeTrial"'), "legacy dated trial retained");
+      assert.ok(markup.includes('href="/free-trial?program=dc-the-yard"'), "unified dated trial link");
     }
     if (path === "/programs/personalized") assert.ok(markup.includes('href="/Enroll/Personalized"'), "latest personalized prices reachable");
     if(path.includes("program=rockville")) {
       assert.ok(markup.includes('value="rockville" selected=""'));
-      assert.ok(markup.includes('href="/FreeTrial"'));
+      assert.ok(!markup.includes('name="date"'));
+      assert.ok(markup.includes('value="dc-the-yard"'));
+    }
+    if (path.includes("program=dc-the-yard")) {
+      assert.ok(markup.includes('name="date"') && markup.includes('name="experience"'));
+      assert.ok(markup.includes('value="dc-the-yard" selected=""'));
+    }
+    if (path === "/why-hello-chinese") {
+      for (const name of ["YCT","HSK","AP Chinese","Grades 2–3","Grades 4–5","Pre- &amp; After-Class Tutoring Support"]) assert.ok(markup.includes(name),name);
+      assert.ok(!markup.includes("Ages 3–6") && !markup.includes("Ages 7–10"));
+    }
+    if (path === "/") {
+      assert.ok(!markup.includes("Ages 3–6") && !markup.includes("Ages 7–10"));
+      assert.ok(!markup.includes("hc-symbol hc-kai"));
     }
     console.log("PASS",path);
   }
+  const {trialSubmission} = await server.ssrLoadModule("/src/site/trialData.js");
+  const data = {parentName:"Sample Parent",email:"parent@example.test",phone:"2025550100",childName:"Sample Child",age:"8",experience:"none",notes:"Sample notes"};
+  const dated = trialSubmission(data,"dc-the-yard","2027-01-24","tutoring","yes");
+  assert.equal(dated.endpoint,"/trial-email");
+  assert.equal(dated.payload.trialDate,"2027-01-24");
+  assert.equal(dated.payload.trialPreference,"Chinese Class + Tutoring Trial");
+  assert.equal(dated.payload.mathInterest,"Yes");
+  assert.equal(dated.payload.child.experience,"none");
+  const undated = ["georgetown","silver-spring","rockville","online-group","online-private","in-person-chinese","in-person-math","unsure"];
+  for(const program of undated) {
+    const result = trialSubmission(data,program,"2027-01-24","tutoring","yes");
+    assert.equal(result.endpoint,"/trial-interest-email");
+    assert.equal(result.payload.program,program);
+    assert.ok(!("trialDate" in result.payload) && !("experience" in result.payload));
+  }
+  console.log("PASS all nine dated/undated request payloads");
   globalThis.localStorage.getItem = () => "zh";
   const chinese = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,{initialEntries:["/"]},h(Routes,null,h(Route,{element:h(m.SiteLayout)},h(Route,{path:"/",element:h(m.SiteHome)}))))));
   assert.ok(chinese.includes("其他教学点") && chinese.includes("个性化课程") && chinese.includes("免费试听"));

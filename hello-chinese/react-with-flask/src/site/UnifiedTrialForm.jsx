@@ -1,0 +1,96 @@
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useLanguage } from "../i18n/LanguageContext";
+import { apiRequest } from "../api/client";
+import { TERMS, sundaysByMonth } from "../data/enrollment";
+import { YARD, options, preferences, experiences, trialSubmission } from "./trialData";
+
+export function UnifiedTrialForm() {
+  const [query] = useSearchParams();
+  const preselected = options.some(item => item.id === query.get("program")) ? query.get("program") : "";
+  return <TrialForm key={preselected} initial={preselected}/>;
+}
+
+function TrialForm({ initial }) {
+  const { lang, t, tDate } = useLanguage();
+  const c = (en,zh) => lang === "zh" ? zh : en;
+  const [program,setProgram] = useState(initial);
+  const [date,setDate] = useState("");
+  const [preference,setPreference] = useState("chinese");
+  const [math,setMath] = useState("");
+  const [sending,setSending] = useState(false);
+  const [status,setStatus] = useState("");
+  const [confirmation,setConfirmation] = useState(null);
+  const isYard = program === YARD;
+  const groups = sundaysByMonth(TERMS[0],new Date());
+  const eligible = groups.flatMap(group => group.dates).filter(day => !day.unavailable);
+  const preview = import.meta.env.MODE === "hc-preview";
+
+  function changeProgram(e) {
+    setProgram(e.target.value); setDate(""); setPreference("chinese"); setMath(""); setStatus("");
+  }
+  async function submit(e) {
+    e.preventDefault();
+    if (sending) return;
+    if (!options.some(item => item.id === program)) return setStatus("program");
+    if (isYard && !eligible.some(day => day.iso === date)) return setStatus("date");
+    const data = Object.fromEntries(new FormData(e.currentTarget));
+    if (!data.parentName.trim() || !data.childName.trim() || (isYard && !data.phone.trim())) return setStatus("fields");
+    if (preview) { setStatus("preview"); return; }
+    setSending(true); setStatus("");
+    try {
+      const {endpoint,payload} = trialSubmission(data,program,date,preference,math);
+      await apiRequest(endpoint,{method:"POST",body:JSON.stringify(payload)});
+      setConfirmation({program,date:isYard ? date : ""});
+    } catch { setStatus("error"); }
+    finally { setSending(false); }
+  }
+  if (confirmation) {
+    const choice = options.find(item => item.id === confirmation.program);
+    return <section className="hc-panel hc-form hc-trial-success" role="status">
+      <h2>{c("Request received!", "申请已收到！")}</h2>
+      <p><strong>{c(choice.en,choice.zh)}</strong>{confirmation.date && <> · {tDate(confirmation.date,{year:"numeric",month:"long",day:"numeric"})}</>}</p>
+      <p>{c("Our team will contact you to confirm availability and arrange the trial. Your class is not booked until we confirm the date.", "老师会联系您确认名额并安排试听，日期确认后预约才算完成。")}</p>
+      <Link to="/programs" className="hc-button hc-green">{c("Explore Programs","查看课程")}</Link>
+    </section>;
+  }
+  return <form className="hc-panel hc-form hc-unified-trial" onSubmit={submit}>
+    <h2>{c("Trial Class Request","试听申请")}</h2>
+    {preview && <p className="hc-notice">{c("Interactive preview only. Please use sample details; nothing is submitted.","交互效果预览，请使用测试信息；不会提交任何数据。")}</p>}
+    <fieldset disabled={sending} className="hc-trial-fields">
+      <label>{c("Program or location","课程或教学点")}<select name="program" required value={program} onChange={changeProgram}>
+        <option value="">{c("Choose an option","请选择")}</option>
+        {options.map(item => <option key={item.id} value={item.id}>{c(item.en,item.zh)}</option>)}
+      </select></label>
+      {program && <p className="hc-notice">{isYard ? c("Choose a Sunday trial date below. Our team will confirm the class arrangement based on your child’s information.","请在下方选择一个周日试听日期，老师将根据孩子的情况确认课程安排。") : c("Our team will contact you within one business day to arrange a date. This is a request, not a confirmed reservation.","我们将在一个工作日内与您联系安排试听日期。本表单为申请，并非已确认预约。")}</p>}
+      <div className="hc-form-grid">
+        <label>{c("Parent / guardian name","家长姓名")}<input name="parentName" required maxLength={100} autoComplete="name"/></label>
+        <label>{c("Email","邮箱")}<input name="email" type="email" required maxLength={254} autoComplete="email"/></label>
+        <label>{isYard ? c("Phone","联系电话") : c("Phone (optional)","电话（选填）")}<input name="phone" type="tel" required={isYard} maxLength={40} autoComplete="tel"/></label>
+        <label>{c("Child’s first name","孩子名字")}<input name="childName" required maxLength={100}/></label>
+        <label>{c("Child’s age","孩子年龄")}<input name="age" type="number" min="1" max="18" step="1" required/></label>
+        {isYard && <label>{t("freeTrial.experience")}<select name="experience" required defaultValue=""><option value="">{t("freeTrial.experienceSelect")}</option>{experiences.map(([id,key]) => <option key={id} value={id}>{t("freeTrial."+key)}</option>)}</select></label>}
+      </div>
+      {isYard && <div className="hc-yard-fields">
+        <div className="hc-yard-preferences">
+          <fieldset className="hc-choice-field"><legend>{t("freeTrial.step3")}</legend>{preferences.map(([value,key]) => <label key={value} className="hc-choice"><input type="radio" name="preference" value={value} checked={preference===value} onChange={() => setPreference(value)}/>{t("freeTrial."+key)}</label>)}</fieldset>
+          <fieldset className="hc-choice-field"><legend>{t("freeTrial.step4")}</legend><p>{t("freeTrial.step4Question")}</p><div className="hc-choices">{["yes","no"].map(value => <label key={value} className="hc-choice"><input type="radio" name="math" value={value} checked={math===value} onChange={() => setMath(value)}/>{t("freeTrial."+value)}</label>)}</div><p className="hc-muted hc-small">{t("freeTrial.mathNote")}</p></fieldset>
+        </div>
+        <fieldset className="hc-date-field">
+          <legend>{t("freeTrial.step5")}</legend>
+          <p>{t("freeTrial.dateHint")}</p>
+          {eligible.length === 0 && <p className="hc-error">{c("There are no available Sunday trial dates. Please contact our team.","目前没有可预约的周日试听日期，请联系我们。")}</p>}
+          {groups.map(group => <div className="hc-trial-month" key={group.month}><h3>{tDate(group.dates[0].iso,{year:"numeric",month:"long"})}</h3><div className="hc-trial-dates">{group.dates.map(day => <label key={day.iso} className={"hc-date-choice"+(date===day.iso?" hc-date-selected":"")+(day.unavailable?" hc-date-disabled":"")}><input type="radio" name="date" value={day.iso} disabled={!!day.unavailable} checked={date===day.iso} onChange={() => {setDate(day.iso);setStatus("");}}/><span>{tDate(day.iso,{month:"short",day:"numeric"})}{day.unavailable && <small>{t("freeTrial.dateUnavailable")}</small>}</span></label>)}</div></div>)}
+        </fieldset>
+      </div>}
+      <label>{c("Learning experience / notes (optional)","学习经历或备注（选填）")}<textarea name="notes" maxLength={1000} rows={4}/></label>
+      <p className="hc-small hc-muted">{c("We use your information to respond to this request.","我们使用您提供的信息处理本次申请。")} <Link to="/Terms">{c("Terms","条款")}</Link></p>
+      <button className="hc-button" disabled={sending || (isYard && !eligible.length)} type="submit">{sending ? c("Submitting…","提交中…") : c("Submit Trial Request","提交试听申请")} →</button>
+      {status==="date" && <p role="alert" className="hc-error">{t("freeTrial.warnDate")}</p>}
+      {status==="program" && <p role="alert" className="hc-error">{c("Please choose a program or location.","请选择课程或教学点。")}</p>}
+      {status==="fields" && <p role="alert" className="hc-error">{c("Please complete the required parent and child information.","请填写必填的家长和孩子信息。")}</p>}
+      {status==="preview" && <p role="status">{c("The form is ready for submission. Preview mode does not send any data.","表单填写完成。预览模式不会发送任何数据。")}</p>}
+      {status==="error" && <p role="alert" className="hc-error">{c("We couldn’t submit your request. Please try again, or email hello.nihao.chinese@gmail.com.","暂时无法提交，请重试或发送邮件至 hello.nihao.chinese@gmail.com。")}</p>}
+    </fieldset>
+  </form>;
+}

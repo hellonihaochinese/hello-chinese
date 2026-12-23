@@ -2,7 +2,8 @@ import {
   BrowserRouter,
   HashRouter,
   Routes,
-  Route
+  Route,
+  Navigate
 } from "react-router-dom";
 import { LanguageProvider } from "./i18n/LanguageContext";
 
@@ -25,7 +26,6 @@ import EnrollStepBeyond from "./pages/EnrollStepBeyond";
 import EnrollMath from "./pages/EnrollMath";
 import EnrollSelectDates from "./pages/EnrollSelectDates";
 import EnrollRegistration from "./pages/EnrollRegistration";
-import FreeTrial from "./pages/FreeTrial";
 import Terms from "./pages/Terms";
 
 import { SiteLayout, SiteHome, SitePrograms, SiteWeekend, SiteCampus, SitePersonalized, SiteWhy, SiteFAQ, SiteAbout, SiteTrial } from "./site/Site";
@@ -68,7 +68,7 @@ function App() {
           <Route path="/Enroll/Step-Beyond" element={<EnrollStepBeyond />} />
           <Route path="/Enroll/Sundays" element={<EnrollSelectDates />} />
           <Route path="/Enroll/Registration" element={<EnrollRegistration />} />
-          <Route path="/FreeTrial" element={<FreeTrial />} />
+          <Route path="/FreeTrial" element={<Navigate to="/free-trial?program=dc-the-yard" replace />} />
           <Route path="/Terms" element= {<Terms />} />
           
         </Routes>
