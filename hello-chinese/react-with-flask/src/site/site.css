@@ -331,14 +331,16 @@ html[lang=zh] .hc-site .hc-hero .hc-slogan {display:none;}
 .hc-offer-title p:not(.hc-kicker) {margin-top:8px;color:var(--hc-muted);font-size:18px;}
 .hc-offer-title .hc-kicker {margin-bottom:9px;}
 .hc-weekend-copy {margin-bottom:22px;max-width:870px;}
-.hc-weekend-copy h3 {font-size:clamp(29px,3vw,39px);margin-bottom:9px;}
+.hc-weekend-offer .hc-offer-title h2 {font-size:clamp(30px,3.6vw,48px);line-height:1.12;text-wrap:balance;}
+.hc-weekend-copy p + p {margin-top:12px;}
+.hc-weekend-copy strong {color:var(--hc-green);font-weight:700;}
 .hc-weekend-copy p {color:var(--hc-muted);}
 .hc-campus-tiles {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
 .hc-site .hc-campus-tile {display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fffbf2;border:1px solid var(--hc-line);border-radius:11px;min-width:0;text-decoration:none;transition:box-shadow .18s,border-color .18s;}
 .hc-site .hc-campus-tile:hover {box-shadow:0 5px 20px rgba(36,75,62,.13);border-color:var(--hc-green);}
 .hc-campus-tile img {width:100%;aspect-ratio:1.65;object-fit:cover;display:block;}
 .hc-campus-primary {border-top:4px solid var(--hc-green)!important;}
-.hc-campus-tile-copy {padding:15px 32px 18px 15px;position:relative;flex:1;}
+.hc-campus-tile-copy {min-width:0;overflow-wrap:anywhere;padding:15px 32px 18px 15px;position:relative;flex:1;}
 .hc-campus-tile-copy h3 {font-size:clamp(23px,2.5vw,31px);margin-bottom:5px;}
 .hc-campus-tile-copy p {color:var(--hc-muted);font-size:14px;}
 .hc-campus-badge {display:inline-block;background:var(--hc-green);color:white;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.02em;padding:4px 7px;margin-bottom:8px;}
@@ -418,7 +420,7 @@ html[lang=zh] .hc-site .hc-hero .hc-slogan {display:none;}
   .hc-site .hc-campus-tile {display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;min-height:96px;}
   .hc-campus-tile img {height:100%;min-height:96px;aspect-ratio:auto;}
   .hc-campus-tile-copy {padding:12px 24px 12px 12px;}
-  .hc-campus-tile-copy h3 {font-size:26px;}
+  .hc-campus-tile-copy h3 {font-size:clamp(21px,6vw,26px);}
   .hc-campus-tile-copy p {font-size:13px;}
   .hc-campus-badge {font-size:10px;margin-bottom:5px;}
   .hc-campus-arrow {right:10px;bottom:12px;}

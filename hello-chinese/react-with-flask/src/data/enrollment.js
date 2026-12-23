@@ -46,24 +46,24 @@ export function componentPrice(kind, qty, allowPackage = true) {
 // either side of the child's Chinese class.
 export const LEVELS = {
   "step-in": {
-    key: "step-in", name: "Step-In", levelLabel: "Building Language Foundations", ages: "Recommended Ages 3–6+",
+    key: "step-in", name: "Step-In", levelLabel: "Building Language Foundations",
     chinese: "9:00–10:00", tutoring: ["10:00–11:00", "11:00–12:00"], math: "11:00–12:00",
     theme: "Nature & Animals",
   },
   "step-up": {
-    key: "step-up", name: "Step-Up", levelLabel: "Developing Language Skills", ages: "Recommended Ages 7–10",
+    key: "step-up", name: "Step-Up", levelLabel: "Developing Language Skills",
     chinese: "10:00–11:00", tutoring: ["9:00–10:00", "11:00–12:00"], math: "11:00–12:00",
     theme: "Restaurant & Store",
   },
   "step-beyond": {
-    key: "step-beyond", name: "Step-Beyond", levelLabel: "Advancing Language Independence", ages: "Recommended Ages 10+",
+    key: "step-beyond", name: "Step-Beyond", levelLabel: "Advancing Language Independence",
     chinese: "11:00–12:00", tutoring: ["9:00–10:00", "10:00–11:00"], math: "11:00–12:00",
     theme: "Advanced Language & Projects",
   },
   // Math Enrichment is an independent Sunday course: no Chinese class, no
   // tutoring hours, so it has a single plan of its own (Plan 6).
   "math": {
-    key: "math", name: "Math Enrichment", levelLabel: "Grouped by Grade & Skill Level", ages: "Recommended Ages 7–12",
+    key: "math", name: "Math Enrichment", levelLabel: "Grouped by Grade & Skill Level",
     chinese: null, tutoring: [], math: "11:00–12:00",
     theme: "Foundations, Reasoning & Confidence",
   },

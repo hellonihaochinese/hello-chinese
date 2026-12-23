@@ -12,6 +12,16 @@ try {
   globalThis.localStorage = {getItem(){return "en";},setItem(){}};
   const m = await server.ssrLoadModule("/src/site/Site.jsx");
   const {LanguageProvider, useLanguage} = await server.ssrLoadModule("/src/i18n/LanguageContext.jsx");
+  function checkLocationIntro(html) {
+    const intro = html.match(/<div class="hc-weekend-copy">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(intro && !intro.includes("<h3"));
+    const paragraphs = [...intro.matchAll(/<p>(.*?)<\/p>/gs)];
+    assert.equal(paragraphs.length, 3);
+    for (const name of ["Eastern Market", "Georgetown", "Silver Spring", "Rockville"]) {
+      assert.ok(paragraphs[1][1].includes("<strong>" + name + "</strong>"), name);
+    }
+    assert.ok(!html.includes("$15–20"));
+  }
   const routes = [
     ["/",m.SiteHome,"Meet the World"],
     ["/programs",m.SitePrograms,"Online Chinese Classes"],
@@ -37,7 +47,8 @@ try {
     for(const name of ["Our Programs","Why Hello Chinese","Parents FAQ","About Us","Book Free Trial"]) assert.ok(nav.includes(name), name);
     assert.ok(nav.includes('href="/about-us"'), "About Us link");
     if (path === "/") {
-      for (const name of ["Find Your Learning Location","Weekend Learning Program","LANGUAGE · CULTURE · CONNECTION","inspiring the next generation","four learning locations","February 2024","February 2026","April 2026","Explore Our Programs","Chinese Proficiency Certificate","authorized HSK and YCT","cross-cultural exchange","everything we do begins with the child","Our Shared Beliefs","从一间课堂，到一个不断成长的语言文化社区。","Enroll for Spring 2027","The Yard","Georgetown","Silver Spring","Rockville","Cultural Events","China Study Tour","YCT &amp; HSK Test Center","In Our Classroom","Small Class Settings","FEBRUARY 7, 2027","13 days"]) assert.ok(markup.includes(name),name);
+      checkLocationIntro(markup);
+      for (const name of ["Find a Location Near You — Weekend Learning Program","Rockville Towncenter","Georgetown Neighborhood Library, Washington, DC","Rockville Memorial Library, MD","Our Chinese Cultural Events","Bringing culture into students’ lives to be seen, experienced, and truly understood.","Embassy of the People&#x27;s Republic of China, Washington, DC","$20 per family","LANGUAGE · CULTURE · CONNECTION","inspiring the next generation","four learning locations","February 2024","February 2026","April 2026","Explore Our Programs","Chinese Proficiency Certificate","authorized HSK and YCT","cross-cultural exchange","everything we do begins with the child","Our Shared Beliefs","从一间课堂，到一个不断成长的语言文化社区。","Enroll for Spring 2027","The Yard","Georgetown","Silver Spring","Rockville","Cultural Events","China Study Tour","YCT &amp; HSK Test Center","In Our Classroom","Small Class Settings","FEBRUARY 7, 2027","13 days"]) assert.ok(markup.includes(name),name);
       const main=markup.match(/<main id="hc-main">[\s\S]*?<\/main>/)[0];
       assert.ok(!main.includes("Step-In") && !main.includes("Personalized Programs"), "homepage excludes timetable and personalized cards");
       for (const id of ["dc-the-yard","georgetown","silver-spring","rockville"]) assert.ok(main.includes('href="/programs/weekend/'+id+'"'));
@@ -72,6 +83,7 @@ try {
       assert.ok(!markup.includes("Ages 3–6") && !markup.includes("Ages 7–10"));
     }
     if (path === "/") {
+      checkLocationIntro(markup);
       assert.ok(!markup.includes("Ages 3–6") && !markup.includes("Ages 7–10"));
       assert.ok(!markup.includes("hc-symbol hc-kai"));
     }
@@ -95,7 +107,9 @@ try {
   console.log("PASS all nine dated/undated request payloads");
   globalThis.localStorage.getItem = () => "zh";
   const chinese = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,{initialEntries:["/"]},h(Routes,null,h(Route,{element:h(m.SiteLayout)},h(Route,{path:"/",element:h(m.SiteHome)}))))));
-  assert.ok(chinese.includes("选择适合你的教学点") && chinese.includes("2026 年 4 月") && chinese.includes("文化活动") && chinese.includes("中国文旅游学") && chinese.includes("免费试听") && chinese.includes("小班教学"));
+  checkLocationIntro(chinese);
+  assert.ok(chinese.includes("其他家庭每户 20 美元。"));
+  assert.ok(chinese.includes("查找附近的教学点 · 周末学习项目") && chinese.includes("2026 年 4 月") && chinese.includes("文化活动") && chinese.includes("中国文旅游学") && chinese.includes("免费试听") && chinese.includes("小班教学"));
   assert.ok(chinese.includes("我们的课程") && chinese.includes("家长常见问题") && chinese.includes("关于我们") && chinese.includes("预约免费试听"));
   console.log("PASS Chinese homepage and updated bilingual navigation");
   function DateProbe() {

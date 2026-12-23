@@ -90,7 +90,6 @@ function EnrollSundayProgram() {
                   <div className={`sun-row__subtitle sun-row__subtitle--${lvl.tone}`}>
                     {t(`enrollSundayProgram.${lvl.key}Subtitle`)}
                   </div>
-                  <div className="sun-row__age">{t(`enrollSundayProgram.${lvl.key}Age`)}</div>
                 </div>
                 <div className="sun-row__time">
                   <CalendarIcon />{t(`enrollSundayProgram.${lvl.key}Time`)}
@@ -136,7 +135,6 @@ function EnrollSundayProgram() {
                 <div className="sun-row__subtitle sun-row__subtitle--blue">
                   {t("enrollSundayProgram.mathSubtitle")}
                 </div>
-                <div className="sun-row__age">{t("enrollSundayProgram.mathAge")}</div>
               </div>
               <div className="sun-row__time"><CalendarIcon />{t("enrollSundayProgram.mathTime")}</div>
               <div>

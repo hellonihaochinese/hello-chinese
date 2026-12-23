@@ -57,8 +57,8 @@ export const TERMS_SECTIONS = [
         zh: "报名须视班级名额、项目容量及合适的分班安排而定。",
       },
       {
-        en: "Hello Chinese may recommend or adjust a student's class placement based on age, learning background, instructional needs, class size, and teacher assessment.",
-        zh: "Hello Chinese 可根据学生年龄、学习背景、教学需要、班级人数及教师评估，建议或调整学生的分班。",
+        en: "Hello Chinese may recommend or adjust a student's class placement based on proficiency, learning background, instructional needs, class size, and teacher assessment.",
+        zh: "Hello Chinese 可根据学生的能力水平、学习背景、教学需要、班级人数及教师评估，建议或调整学生的分班。",
       },
       {
         en: "Registration is considered complete once the required registration information has been submitted and enrollment has been confirmed by Hello Chinese.",

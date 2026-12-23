@@ -47,7 +47,7 @@ export default function EnrollMath() {
           <h1 className="math__title">{t("enrollData.levelName.math")}</h1>
           <p className="math__subtitle">
             <strong>{t("enrollData.levelLabel.math")}</strong> ·{" "}
-            {t("enrollMath.subtitle", { time: level.math, ages: t("enrollData.levelAges.math") })}
+            {t("enrollMath.subtitle", { time: level.math })}
           </p>
         </header>
 

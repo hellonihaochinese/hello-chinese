@@ -190,7 +190,6 @@ export const translations = {
 
     stepInBadge: { en: "入门", zh: "入门" },
     stepInTitle: { en: "Step-In (Level 1)", zh: "入门（一级）" },
-    stepInAge: { en: "Ages 3–6", zh: "3–6岁" },
     stepInTime: { en: "9:00 – 10:00 AM", zh: "上午 9:00 – 10:00" },
     stepInDesc: {
       en: "Build a strong foundation in Chinese through stories, songs, games, and vocabulary.",
@@ -199,7 +198,6 @@ export const translations = {
 
     stepUpBadge: { en: "进阶", zh: "进阶" },
     stepUpTitle: { en: "Step-Up (Level 2)", zh: "进阶（二级）" },
-    stepUpAge: { en: "Ages 6–10", zh: "6–10岁" },
     stepUpTime: { en: "10:00 – 11:00 AM", zh: "上午 10:00 – 11:00" },
     stepUpDesc: {
       en: "Expand vocabulary and sentence patterns through interactive lessons and reading.",
@@ -208,7 +206,6 @@ export const translations = {
 
     stepBeyondBadge: { en: "精进", zh: "精进" },
     stepBeyondTitle: { en: "Step-Beyond (Level 3)", zh: "精进（三级）" },
-    stepBeyondAge: { en: "Ages 10+", zh: "10岁以上" },
     stepBeyondTime: { en: "11:00 AM – 12:00 PM", zh: "上午 11:00 – 12:00" },
     stepBeyondDesc: {
       en: "Strengthen reading, writing, speaking, and advanced language skills.",
@@ -258,12 +255,6 @@ export const translations = {
       "step-up": { en: "Developing Language Skills", zh: "提升语言能力" },
       "step-beyond": { en: "Advancing Language Independence", zh: "走向自主表达" },
       math: { en: "Grouped by Grade & Skill Level", zh: "按年级与能力分组" },
-    },
-    levelAges: {
-      "step-in": { en: "Recommended Ages 3–6+", zh: "建议年龄 3–6岁以上" },
-      "step-up": { en: "Recommended Ages 7–10", zh: "建议年龄 7–10岁" },
-      "step-beyond": { en: "Recommended Ages 10+", zh: "建议年龄 10岁以上" },
-      math: { en: "Recommended Ages 7–12", zh: "建议年龄 7–12岁" },
     },
     planName: {
       1: { en: "Chinese Only", zh: "仅中文课" },
@@ -341,7 +332,6 @@ export const translations = {
 
     stepInTitle: { en: "Step-In Chinese", zh: "入门中文" },
     stepInSubtitle: { en: "Building Language Foundations", zh: "打好语言基础" },
-    stepInAge: { en: "Recommended Ages 3–6+", zh: "建议年龄 3–6岁以上" },
     stepInTime: { en: "9:00 – 10:00 AM", zh: "上午 9:00 – 10:00" },
     stepInDesc: {
       en: "Build a strong foundation through vocabulary, sentence formation, and early literacy, while developing confidence and a natural feel for Chinese.",
@@ -350,7 +340,6 @@ export const translations = {
 
     stepUpTitle: { en: "Step-Up Chinese", zh: "进阶中文" },
     stepUpSubtitle: { en: "Developing Language Skills", zh: "提升语言能力" },
-    stepUpAge: { en: "Recommended Ages 7–10", zh: "建议年龄 7–10岁" },
     stepUpTime: { en: "10:00 – 11:00 AM", zh: "上午 10:00 – 11:00" },
     stepUpDesc: {
       en: "Develop core language skills through expanded sentence patterns, structured reading and writing, and comprehension, while applying Chinese in meaningful contexts.",
@@ -359,7 +348,6 @@ export const translations = {
 
     stepBeyondTitle: { en: "Step-Beyond Chinese", zh: "精进中文" },
     stepBeyondSubtitle: { en: "Advancing Language Independence", zh: "走向自主表达" },
-    stepBeyondAge: { en: "Recommended Ages 10+", zh: "建议年龄 10岁以上" },
     stepBeyondTime: { en: "11:00 AM – 12:00 PM", zh: "上午 11:00 – 12:00" },
     stepBeyondDesc: {
       en: "Advance toward independent language use through deeper reading, more complex writing, real-world communication, and project-based learning, while developing the confidence to express ideas with greater depth and clarity.",
@@ -382,7 +370,6 @@ export const translations = {
 
     mathTitle: { en: "Math Enrichment", zh: "数学思维拓展" },
     mathSubtitle: { en: "Grouped by Grade & Skill Level", zh: "按年级与能力分组" },
-    mathAge: { en: "Recommended Ages 7–12", zh: "建议年龄 7–12岁" },
     mathTime: { en: "11:00 AM – 12:00 PM", zh: "上午 11:00 – 12:00" },
     mathDesc: {
       en: "An independent Sunday course that builds core skills, reasoning, and confidence. Students are grouped by both grade level and mathematical ability.",
@@ -774,7 +761,7 @@ enrollMath: {
       en: "You are enrolling Child {n}. This child can choose a different level, plan, and Sundays — parent information is already saved.",
       zh: "您正在为第{n}个孩子报名。该孩子可选择不同的级别、方案与上课周日——家长信息已保存。",
     },
-    subtitle: { en: "Sunday {time} · {ages}", zh: "周日 {time} · {ages}" },
+    subtitle: { en: "Sunday {time}", zh: "周日 {time}" },
     scheduleAria: { en: "Sunday morning schedule", zh: "周日上午课程安排" },
     scheduleTitle: { en: "Sunday Morning Schedule", zh: "周日上午课程安排" },
     slotLabel: { en: "Math Enrichment", zh: "数学思维拓展" },
@@ -895,12 +882,12 @@ enrollPrivate: {
     childName: { en: "Child's Name", zh: "孩子姓名" },
     dob: { en: "Date of Birth", zh: "出生日期" },
     dobHint: {
-      en: "We will use the date of birth to understand your child's age and recommend the best fit.",
-      zh: "我们会根据出生日期了解孩子的年龄，并推荐最合适的安排。",
+      en: "Age is calculated from the date of birth.",
+      zh: "年龄将根据出生日期自动计算。",
     },
     dobAge: {
-      en: "Your child is {age} years old — we will use this to recommend the best fit.",
-      zh: "孩子今年{age}岁——我们会据此推荐最合适的安排。",
+      en: "Your child is {age} years old.",
+      zh: "孩子今年{age}岁。",
     },
 
     step2: {
@@ -918,9 +905,9 @@ enrollPrivate: {
       zh: "孩子目前没有就读任何 Hello Chinese 小班课。",
     },
     whichClass: { en: "Which class is your child currently enrolled in?", zh: "孩子目前就读的是哪个班级？" },
-    classStepIn: { en: "Step-In Chinese (Ages 3–6+)", zh: "入门中文（3–6岁以上）" },
-    classStepUp: { en: "Step-Up Chinese (Ages 7–10)", zh: "进阶中文（7–10岁）" },
-    classStepBeyond: { en: "Step-Beyond Chinese (Ages 10–12+)", zh: "精进中文（10–12岁以上）" },
+    classStepIn: { en: "Step-In Chinese", zh: "入门中文" },
+    classStepUp: { en: "Step-Up Chinese", zh: "进阶中文" },
+    classStepBeyond: { en: "Step-Beyond Chinese", zh: "精进中文" },
     classOther: { en: "Other / Not Sure", zh: "其他／不确定" },
 
     step3: { en: "What are you looking for from private lessons?", zh: "您希望私教课解决什么需求？" },

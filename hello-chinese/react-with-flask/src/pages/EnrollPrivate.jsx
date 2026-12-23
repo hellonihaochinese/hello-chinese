@@ -49,9 +49,9 @@ const EXPERIENCE = [
 ];
 
 const CURRENT_CLASSES = [
-  { value: "Step-In Chinese (Ages 3-6+)", key: "classStepIn" },
-  { value: "Step-Up Chinese (Ages 7-10)", key: "classStepUp" },
-  { value: "Step-Beyond Chinese (Ages 10-12+)", key: "classStepBeyond" },
+  { value: "Step-In Chinese", key: "classStepIn" },
+  { value: "Step-Up Chinese", key: "classStepUp" },
+  { value: "Step-Beyond Chinese", key: "classStepBeyond" },
   { value: "Other / Not Sure", key: "classOther" },
 ];
 

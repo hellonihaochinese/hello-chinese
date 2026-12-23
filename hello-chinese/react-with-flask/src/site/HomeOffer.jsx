@@ -11,7 +11,7 @@ const events = [
   { date: "August 2023", dateZh: "2023 年 8 月", title: "Our First Chinese Cultural Celebration", zh: "首场中华文化展示活动", location: "Washington, DC", detail: "Calligraphy, acrobatics, tea and Chinese food brought more than 12 families together.", detailZh: "12 余组家庭共同体验书法、杂技、茶艺与中国美食。", image: "hc-event-2023.webp" },
   { date: "February 2024", dateZh: "2024 年 2 月", title: "Year of the Dragon", zh: "甲辰龙年新春庆祝活动", location: "Martin Luther King Jr. Memorial Library, DC", detail: "Over 30 families and 100 attendees explored Hanfu, traditional clay art, zodiac stories and calligraphy.", detailZh: "30 余组家庭、100 余位来宾体验汉服、传统泥塑、生肖故事与书法。", image: "hc-event-2024.webp" },
   { date: "February 2026", dateZh: "2026 年 2 月", title: "Lunar New Year & Grand Opening", zh: "春节活动暨开业庆典", location: "The Yard · Washington, DC", detail: "We celebrated the Lunar New Year in our new home with our Hello Chinese community.", detailZh: "我们与你好中文大家庭在自己的新家共同庆祝春节。", image: "hc-event-2026.webp" },
-  { date: "April 2026", dateZh: "2026 年 4 月", title: "Terracotta Warriors Cultural Event", zh: "兵马俑专场文化活动", location: "Embassy of China · Washington, DC", detail: "Our teaching team supported a special cultural event celebrating Chinese history and heritage.", detailZh: "你好中文教师团队助力中国历史与文化遗产特色活动。", image: "hc-event-embassy.webp" },
+  { date: "April 2026", dateZh: "2026 年 4 月", title: "Terracotta Warriors Cultural Event", zh: "兵马俑专场文化活动", location: "Embassy of the People's Republic of China, Washington, DC", detail: "Our teaching team supported a special cultural event celebrating Chinese history and heritage.", detailZh: "你好中文教师团队助力中国历史与文化遗产特色活动。", image: "hc-event-embassy.webp" },
 ];
 
 export function CampusTiles() {
@@ -30,12 +30,12 @@ export function CampusTiles() {
 export function CultureTimeline() {
   const c = useCopy();
   return <section id="cultural-events" className="hc-offer-section hc-culture">
-    <div className="hc-wrap"><div className="hc-offer-title"><h2>{c("Cultural Events","文化活动")}</h2><p>{c("Experience Chinese culture together, beyond the classroom.","在课堂之外，一起体验中华文化。")}</p></div>
+    <div className="hc-wrap"><div className="hc-offer-title"><h2>{c("Our Chinese Cultural Events","我们的中华文化活动")}</h2><p>{c("Bringing culture into students’ lives to be seen, experienced, and truly understood.","让文化走进孩子的生活，被看见、被体验，也被真正理解。")}</p></div>
     <ol className="hc-event-timeline">{events.map(event => <li key={event.title}>
       <div className="hc-event-photo"><img src={"/assets/"+event.image} alt={c(event.title,event.zh)} loading="lazy"/></div>
       <div className="hc-event-copy"><p className="hc-event-date">{c(event.date,event.dateZh)}</p><h3>{c(event.title,event.zh)}</h3><p className="hc-event-place">{event.location}</p><p>{c(event.detail,event.detailZh)}</p></div>
     </li>)}</ol>
-    <article className="hc-event-next hc-panel"><div><p className="hc-kicker">{c("COMING NEXT · FEBRUARY 7, 2027","未完待续 · 2027 年 2 月 7 日")}</p><h3>{c("Lunar New Year Celebration","2027 春节庆祝活动")}</h3><p className="hc-event-place">The Yard · Eastern Market, Washington, DC</p><p>{c("Join us to welcome the Year of the Goat with cultural activities and community celebration.","一起迎接羊年，在丰富的文化活动中与社区家庭共庆新春。")}</p><p className="hc-small">{c("Included for enrolled Hello Chinese families. Guest admission: estimated $15–20 (to be confirmed).","已报名的你好中文家庭免费参加；其他来宾费用预计 $15–20（待确认）。")}</p></div><div className="hc-event-actions"><Link className="hc-button" to="/Enroll/Sunday">{c("Enroll for Spring","春季报名")} →</Link><a className="hc-button hc-outline" href={interest("February 7, 2027 Lunar New Year Celebration – interest")}>{c("I’m Interested","我感兴趣")} →</a><p className="hc-small hc-muted">{c("Guest inquiries by email.","其他来宾可邮件咨询。")}</p></div></article>
+    <article className="hc-event-next hc-panel"><div><p className="hc-kicker">{c("COMING NEXT · FEBRUARY 7, 2027","未完待续 · 2027 年 2 月 7 日")}</p><h3>{c("Lunar New Year Celebration","2027 春节庆祝活动")}</h3><p className="hc-event-place">The Yard · Eastern Market, Washington, DC</p><p>{c("Join us to welcome the Year of the Goat with cultural activities and community celebration.","一起迎接羊年，在丰富的文化活动中与社区家庭共庆新春。")}</p><p className="hc-small">{c("Admission is free for enrolled Hello Chinese families. All other families pay $20 per family.","已报名的你好中文家庭免费参加。其他家庭每户 20 美元。")}</p></div><div className="hc-event-actions"><Link className="hc-button" to="/Enroll/Sunday">{c("Enroll for Spring","春季报名")} →</Link><a className="hc-button hc-outline" href={interest("February 7, 2027 Lunar New Year Celebration – interest")}>{c("I’m Interested","我感兴趣")} →</a><p className="hc-small hc-muted">{c("Guest inquiries by email.","其他来宾可邮件咨询。")}</p></div></article>
     </div>
   </section>;
 }
@@ -56,8 +56,16 @@ export function TestCenter() {
 
 export function WhatWeOffer() {
   const c = useCopy();
-  return <div className="hc-offers"><section id="weekend-programs" className="hc-offer-section hc-weekend-offer hc-wrap"><div className="hc-offer-title"><h2>{c("Find Your Learning Location","选择适合你的教学点")}</h2></div>
-    <div className="hc-weekend-copy"><h3>{c("Weekend Learning Program","周末学习项目")}</h3><p>{c("We offer four learning locations across the Washington, DC area: our flagship location at Eastern Market in the Capitol Hill neighborhood, along with locations in Georgetown, Silver Spring, and Rockville. Families can explore our programs and choose the location that best suits their needs and learning goals.","我们在大华盛顿地区设有四个教学点。旗舰教学点位于国会山社区的 Eastern Market，另外三个教学点分别位于 Georgetown、Silver Spring 和 Rockville。欢迎各位家长了解各地课程，根据孩子的需求和学习目标选择合适的教学点。")}</p></div><CampusTiles/><Link className="hc-button hc-green hc-weekend-link" to="/programs/weekend">{c("Explore Our Programs","了解我们的课程")} →</Link></section>
+  return <div className="hc-offers"><section id="weekend-programs" className="hc-offer-section hc-weekend-offer hc-wrap"><div className="hc-offer-title"><h2>{c("Find a Location Near You — Weekend Learning Program","查找附近的教学点 · 周末学习项目")}</h2></div>
+    <div className="hc-weekend-copy">
+      <p>{c("We offer four learning locations across the Washington, DC area.", "我们在大华盛顿地区设有四个教学点。")}</p>
+      <p>{c(
+        <>Our flagship location is at <strong>Eastern Market</strong> in the Capitol Hill neighborhood. We also offer classes in <strong>Georgetown</strong>, <strong>Silver Spring</strong>, and <strong>Rockville</strong>.</>,
+        <>旗舰教学点位于国会山社区的 <strong>Eastern Market</strong>，另外三个教学点分别位于 <strong>Georgetown</strong>、<strong>Silver Spring</strong> 和 <strong>Rockville</strong>。</>
+      )}</p>
+      <p>{c("Families can explore our programs and choose the location that best suits their needs and learning goals.", "欢迎家长了解各地课程，根据孩子的需求和学习目标选择合适的教学点。")}</p>
+    </div>
+    <CampusTiles/><Link className="hc-button hc-green hc-weekend-link" to="/programs/weekend">{c("Explore Our Programs","了解我们的课程")} →</Link></section>
     <CultureTimeline/><StudyTour/><TestCenter/>
   </div>;
 }
