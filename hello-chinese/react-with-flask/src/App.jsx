@@ -1,5 +1,6 @@
 import {
   BrowserRouter,
+  HashRouter,
   Routes,
   Route
 } from "react-router-dom";
@@ -27,11 +28,13 @@ import EnrollRegistration from "./pages/EnrollRegistration";
 import FreeTrial from "./pages/FreeTrial";
 import Terms from "./pages/Terms";
 
+import { SiteLayout, SiteHome, SitePrograms, SiteWeekend, SiteCampus, SitePersonalized, SiteWhy, SiteFAQ, SiteAbout, SiteTrial } from "./site/Site";
 import ScrollToTop from "./components/ScrollToTop";
+const Router = import.meta.env.MODE === "hc-preview" ? HashRouter : BrowserRouter;
 function App() {
   return (
     <LanguageProvider>
-      <BrowserRouter>
+      <Router>
       <ScrollToTop />
         <Routes>
           {/* <Route path="/" element={<Home />} />
@@ -43,7 +46,18 @@ function App() {
           <Route path="/CulturalExperiences" element={<CulturalExperiences />} />
           <Route path="/HelloJourney" element={<HelloJourney />} /> */}
 
-          <Route path="/" element={<EnrollOverview />} />
+          <Route element={<SiteLayout />}>
+            <Route path="/" element={<SiteHome />} />
+            <Route path="/programs" element={<SitePrograms />} />
+            <Route path="/programs/weekend" element={<SiteWeekend />} />
+            <Route path="/programs/weekend/:campusId" element={<SiteCampus />} />
+            <Route path="/programs/personalized" element={<SitePersonalized />} />
+            <Route path="/why-hello-chinese" element={<SiteWhy />} />
+            <Route path="/faq" element={<SiteFAQ />} />
+            <Route path="/about-us" element={<SiteAbout />} />
+            <Route path="/free-trial" element={<SiteTrial />} />
+          </Route>
+          <Route path="/Enroll" element={<EnrollOverview />} />
           <Route path="/Enroll/Saturday" element={<EnrollSaturday />} />
           <Route path="/Enroll/Private" element={<EnrollPrivate />} />
           <Route path="/Enroll/Personalized" element={<EnrollPersonalized />} />
@@ -58,7 +72,7 @@ function App() {
           <Route path="/Terms" element= {<Terms />} />
           
         </Routes>
-      </BrowserRouter>
+      </Router>
     </LanguageProvider>
   );
 }

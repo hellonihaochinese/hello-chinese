@@ -2,6 +2,7 @@ from flask import Flask, request, Response, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
 from services.spring_registration import validate_registration, validate_trial_date
+from services.trial_interest import normalize_trial_interest
 from services.email_service import (
     send_saturday_interest_email,
     send_free_trial_email,
@@ -53,6 +54,26 @@ def send_trial_email():
         app.logger.exception("Free trial sheet append failed")
 
     return jsonify({"message": "OK"}), 200
+
+
+@app.route("/trial-interest-email", methods=["POST"])
+def send_trial_interest_email():
+    """An undated request, not a reservation. Keep dated /trial-email intact."""
+    try:
+        data = normalize_trial_interest(request.get_json(silent=True))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    try:
+        send_free_trial_email(data)
+    except Exception:
+        app.logger.exception("Trial interest email failed")
+        return jsonify({"error": "Could not send request email"}), 500
+    try:
+        append_free_trial(data)
+    except Exception:
+        app.logger.exception("Trial interest sheet append failed")
+    return jsonify({"message": "Request received; date not confirmed"}), 200
 
 
 @app.route("/private-lesson-email", methods=["POST"])

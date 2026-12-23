@@ -128,13 +128,13 @@ def _ensure_headers(sheets, tab, headers):
         ).execute()
 
 
-def _append(sheets, tab, headers, rows):
+def _append(sheets, tab, headers, rows, *, raw=False):
     _ensure_tab(sheets, tab)
     _ensure_headers(sheets, tab, headers)
     sheets.values().append(
         spreadsheetId=SHEET_ID,
         range=f"'{tab}'!A1",
-        valueInputOption="USER_ENTERED",
+        valueInputOption="RAW" if raw else "USER_ENTERED",
         insertDataOption="INSERT_ROWS",
         body={"values": rows},
     ).execute()
@@ -304,5 +304,5 @@ def append_free_trial(payload):
         payload.get("trialDateLabel") or payload.get("trialDate") or "",
         payload.get("notes") or "",
     ]
-    _append(sheets, FREE_TRIAL_TAB, FREE_TRIAL_HEADERS, [row])
+    _append(sheets, FREE_TRIAL_TAB, FREE_TRIAL_HEADERS, [row], raw=payload.get("type") == "trial-interest")
     logger.info("Sheets: free trial row for %s", parent.get("email"))

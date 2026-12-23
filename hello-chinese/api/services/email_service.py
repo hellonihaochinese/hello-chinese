@@ -1,4 +1,6 @@
 from datetime import datetime
+from html import escape
+import re
 import logging 
 import resend
 import os
@@ -193,8 +195,8 @@ def send_free_trial_email(payload):
         "{{notes}}": payload.get("notes") or "No notes provided.",
         "{{submittedAt}}": datetime.now().strftime("%B %d, %Y at %I:%M %p"),
     }
-    for token, value in fields.items():
-        html_content = html_content.replace(token, str(value))
+    # Escape user-provided text and replace tokens in a single pass.
+    html_content = re.sub(r"\{\{\w+\}\}", lambda match: escape(str(fields[match.group()])) if match.group() in fields else match.group(), html_content)
 
     subject = "Your free trial request - Hello Chinese"
     recipients = [r for r in [parent.get("email"), NOTIFY] if r]
