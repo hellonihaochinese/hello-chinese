@@ -4,11 +4,14 @@ import {createServer} from "vite";
 import {renderToStaticMarkup} from "react-dom/server";
 import {MemoryRouter, Routes, Route} from "react-router-dom";
 const h = React.createElement;
+// Test in the school's local time zone, where parsing a date-only ISO string
+// as midnight UTC and formatting it locally would display the previous day.
+process.env.TZ = "America/New_York";
 const server = await createServer({server:{middlewareMode:true}, appType:"custom"});
 try {
   globalThis.localStorage = {getItem(){return "en";},setItem(){}};
   const m = await server.ssrLoadModule("/src/site/Site.jsx");
-  const {LanguageProvider} = await server.ssrLoadModule("/src/i18n/LanguageContext.jsx");
+  const {LanguageProvider, useLanguage} = await server.ssrLoadModule("/src/i18n/LanguageContext.jsx");
   const routes = [
     ["/",m.SiteHome,"Meet the World"],
     ["/programs",m.SitePrograms,"Online Chinese Classes"],
@@ -57,6 +60,12 @@ try {
       assert.ok(markup.includes('name="date"') && markup.includes('name="experience"'));
       for (const id of ["hc-trial-preference","hc-math-interest","hc-trial-date"]) assert.ok(markup.includes('aria-labelledby="'+id+'"') && markup.includes('id="'+id+'"'));
       assert.ok(markup.includes('value="dc-the-yard" selected=""'));
+      const dateLabels = [...markup.matchAll(/name="date"[^>]*value="(\d{4}-\d{2}-\d{2})"[^>]*\/><span>([^<]+)/g)];
+      assert.ok(dateLabels.length > 0, "date options rendered");
+      for (const [, iso, label] of dateLabels) {
+        const expected = new Intl.DateTimeFormat("en-US", {timeZone:"UTC", month:"short", day:"numeric"}).format(new Date(iso));
+        assert.equal(label, expected, iso);
+      }
     }
     if (path === "/why-hello-chinese") {
       for (const name of ["YCT","HSK","AP Chinese","Grades 2–3","Grades 4–5","Pre- &amp; After-Class Tutoring Support"]) assert.ok(markup.includes(name),name);
@@ -89,4 +98,17 @@ try {
   assert.ok(chinese.includes("我们的项目") && chinese.includes("文化活动") && chinese.includes("中国文旅游学") && chinese.includes("免费试听") && chinese.includes("小班教学"));
   assert.ok(chinese.includes("我们的课程") && chinese.includes("家长常见问题") && chinese.includes("关于我们") && chinese.includes("预约免费试听"));
   console.log("PASS Chinese homepage and updated bilingual navigation");
+  function DateProbe() {
+    const {tDate} = useLanguage();
+    return h("p", null, [
+      tDate("2027-01-24", {year:"numeric", month:"long", day:"numeric", weekday:"long"}),
+      tDate("2027-02-01", {year:"numeric", month:"long"}),
+      tDate("2027-01-24T00:30:00Z", {month:"short", day:"numeric"})
+    ].join("|"));
+  }
+  for (const [lang, expected] of [["en", "Sunday, January 24, 2027|February 2027|Jan 23"], ["zh", "2027年1月24日星期日|2027年2月|1月23日"]]) {
+    globalThis.localStorage.getItem = () => lang;
+    assert.equal(renderToStaticMarkup(h(LanguageProvider,null,h(DateProbe))), "<p>"+expected+"</p>");
+  }
+  console.log("PASS date-only calendars in both languages, timestamp behavior preserved");
 } finally {await server.close();}
