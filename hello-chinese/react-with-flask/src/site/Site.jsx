@@ -53,10 +53,10 @@ function SectionTitle({ title, subtitle, zh, center }) {
 function Hero() {
   const c = useCopy();
   return <section className="hc-hero"><div className="hc-hero-copy">
-    <span className="hc-kicker">{c("WEEKEND PROGRAMS · DC AREA", "周末课程 · 华盛顿地区")}</span>
+    <span className="hc-kicker">{c("LANGUAGE · CULTURE · CONNECTION","语言 · 文化 · 连接")}</span>
     <h1>{c(<>Meet the World<br/>Through Chinese</>, "从你好开始，与世界相见")}</h1>
     <p className="hc-slogan hc-kai" lang="zh">从<span>你好</span>开始，与<span>世界</span>相见</p>
-    <p className="hc-hero-sub">{c("Our flagship campus at DC Eastern Market, with three small-class locations also in Georgetown, Silver Spring, and Rockville.", "我们的旗舰教学点位于华盛顿特区 Eastern Market，另在 Georgetown、Silver Spring 和 Rockville 设有三个小班教学点。")}</p>
+    <p className="hc-hero-sub">{c("At Hello Chinese, we believe in inspiring the next generation through language learning and connecting the world through cultural experiences.","在你好中文，我们希望通过语言学习启发下一代，用文化体验让世界彼此相连。")}</p>
     <Button to="/programs">{c("Enroll for Spring 2027", "2027 春季课程报名")} →</Button>
   </div><div className="hc-hero-photo"><img src="/assets/hc-ink-green-hero.png" alt={c("Three children in red Hello Chinese shirts learning together", "三位身穿你好中文红色校服的孩子一起学习")} /></div></section>;
 }
@@ -102,11 +102,11 @@ function FAQList({ detail = false }) {
   const c = useCopy();
   return <section className="hc-faq"><div className={"hc-wrap hc-faq-grid" + (detail ? " hc-all-faq" : "")}>{!detail && <div><p className="hc-kicker">FAQ</p><SectionTitle title={c("Questions, answered", "家长常问")} subtitle="Frequently Asked Questions" zh="家长常问"/><Link className="hc-text-link" to="/faq">{c("View All FAQs", "查看所有问题")} →</Link></div>}<div className="hc-questions">{faqs.slice(0, detail ? faqs.length : 4).map(item => <details key={item.q}><summary>{c(item.q, item.qZh)}<span aria-hidden="true"></span></summary><p>{c(item.a, item.aZh)}</p></details>)}{detail && <Link className="hc-text-link" to="/Terms">{c("Read the program terms", "查看课程条款")} →</Link>}</div></div></section>;
 }
-function Invite() {
+function Invite({home = false}) {
   const c = useCopy();
-  return <section className="hc-invite"><div className="hc-wrap"><SectionTitle title={c("Start with a free trial class.", "从一节免费试听课开始。")} subtitle={c("Meet our teachers and find the right program for your child.", "认识我们的老师，为孩子寻找合适的课程。")} zh="因为教育，我们相遇。因为同行，我们成长。" center/><Button to="/free-trial">{c("Book a Free Trial", "预约免费试听")} →</Button></div></section>;
+  return <section className="hc-invite"><div className="hc-wrap"><SectionTitle title={c("Start with a free trial class.", "从一节免费试听课开始。")} subtitle={c("Meet our teachers and find the right program for your child.", "认识我们的老师，为孩子寻找合适的课程。")} zh={home ? "从一间课堂，到一个不断成长的语言文化社区。" : "因为教育，我们相遇。因为同行，我们成长。"} center/><Button to="/free-trial">{c("Book a Free Trial", "预约免费试听")} →</Button></div></section>;
 }
-export function SiteHome() {return <><Hero/><WhatWeOffer/><InOurClassroom/><FAQList/><Invite/></>;}
+export function SiteHome() {return <><Hero/><WhatWeOffer/><InOurClassroom/><FAQList/><Invite home/></>;}
 function PageHeader({ title, subtitle, crumbs = [], about = false }) {
   const c = useCopy();
   return <div className={"hc-page-heading" + (about ? " hc-page-heading-about" : "")}><div className="hc-wrap"><nav className="hc-crumb" aria-label={c("Breadcrumb", "当前位置")}><Link to="/">{c("Home", "首页")}</Link>{crumbs.map(([label,to]) => <span key={to}> / <Link to={to}>{label}</Link></span>)}<span> / {title}</span></nav><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></div>;
