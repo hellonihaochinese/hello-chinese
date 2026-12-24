@@ -2,14 +2,18 @@ from flask import Flask, request, Response, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
 from services.spring_registration import validate_registration, validate_trial_date
+from services.lunar_new_year import EventClosed, normalize_event_registration
 from services.trial_interest import normalize_trial_interest
 from services.email_service import (
+    check_event_destination,
+    send_event_registration_email,
     send_saturday_interest_email,
     send_free_trial_email,
     send_private_lessons_email,
     send_sunday_program_email,
 )
 from services.sheets_service import (
+    append_event_registration,
     append_sunday_registration,
     append_saturday_interest,
     append_private_lessons,
@@ -123,6 +127,34 @@ def saturday_interest_email():
         app.logger.exception("Saturday Interest List sheet append failed")
     
     return jsonify({"message": "OK"}), 200
+
+
+@app.route("/lunar-new-year-registration", methods=["POST"])
+def register_lunar_new_year():
+    try:
+        data = normalize_event_registration(request.get_json(silent=True))
+    except EventClosed as exc:
+        return jsonify(error=str(exc)), 410
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+
+    try:
+        check_event_destination(data["parent"]["email"])
+        if not append_event_registration(data):
+            return jsonify(error="Please contact Hello Chinese to review an existing RSVP."), 409
+    except Exception:
+        app.logger.exception("Lunar New Year registration could not be saved")
+        return jsonify(error="Registration unavailable. Please contact Hello Chinese."), 503
+
+    # A saved RSVP is valid even if Resend is unavailable. Do not ask parents
+    # to submit again when it is only the confirmation email that failed.
+    sent = True
+    try:
+        send_event_registration_email(data)
+    except Exception:
+        sent = False
+        app.logger.exception("Lunar New Year confirmation email failed")
+    return jsonify(registered=True, admissionDue=data["admissionDue"], emailSent=sent)
 
 
 @app.route("/sunday-registration-email", methods=["POST"])

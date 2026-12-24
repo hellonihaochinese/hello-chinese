@@ -4,7 +4,7 @@ export const campuses = [
   { id: "dc-the-yard", name: "The Yard", zh: "The Yard 旗舰教学点", flagship: true, place: "Washington, DC", placeZh: "华盛顿特区", image: "hc-campus-yard.webp", imageAlt: "The Yard building at Eastern Market", imageAltZh: "Eastern Market 的 The Yard 教学楼" },
   { id: "georgetown", name: "Georgetown", zh: "Georgetown", place: "Georgetown Neighborhood Library, Washington, DC", placeZh: "Georgetown 社区图书馆，华盛顿特区", image: "hc-campus-georgetown.webp", imageAlt: "Georgetown Neighborhood Library exterior", imageAltZh: "Georgetown 图书馆外观" },
   { id: "silver-spring", name: "Silver Spring", zh: "Silver Spring", place: "Maryland", placeZh: "马里兰州", image: "hc-campus-silver-spring.webp", imageAlt: "Silver Spring classroom", imageAltZh: "Silver Spring 真实课堂" },
-  { id: "rockville", name: "Rockville Towncenter", zh: "Rockville Towncenter", place: "Rockville Memorial Library, MD", placeZh: "Rockville 纪念图书馆，马里兰州", image: "hc-campus-rockville.webp", imageAlt: "Rockville Memorial Library entrance", imageAltZh: "Rockville Memorial 图书馆入口" },
+  { id: "rockville", name: "Rockville Town Center", zh: "Rockville Town Center", place: "Rockville Memorial Library, MD", placeZh: "Rockville 纪念图书馆，马里兰州", image: "hc-campus-rockville.webp", imageAlt: "Rockville Memorial Library entrance", imageAltZh: "Rockville Memorial 图书馆入口" },
 ];
 // Public program descriptions: placements are based on readiness rather than fixed ages.
 const descriptions = [
@@ -93,6 +93,16 @@ export const faqs = [
     q: "How do we enroll after a free trial?", qZh: "试听后如何报名？",
     a: "After the free trial, our team will recommend the most suitable class level and corresponding program packages based on your child’s learning needs. Families can then enroll directly through our website.",
     aZh: "免费试听后，老师会根据孩子的学习需求，推荐最适合的班级和相应的课程套餐。您可以直接在官网报名。",
+  },
+  {
+    q: "What’s the minimum age to join Hello Chinese?", qZh: "孩子最早几岁可以加入你好中文？",
+    a: "Our youngest learners join Step-In between the ages of 2½ and 3. Every Step-In teacher has taught pre-K in a Chinese immersion program.",
+    aZh: "孩子最早可以在两岁半到三岁之间加入 Step-In。每位 Step-In 老师都曾在中文沉浸式项目中教授学前班（Pre-K）。",
+  },
+  {
+    q: "Can my child join if they’ve never studied Chinese?", qZh: "孩子从未学过中文，可以参加吗？",
+    a: "Absolutely! Step-In offers a dedicated class for beginners. Our experienced teachers guide children through their first words and phrases in Chinese. No prior experience in a Chinese immersion program is required.",
+    aZh: "当然可以！Step-In 设有专门的零基础班，由经验丰富的老师带领孩子从简单的中文词句学起。孩子无需有中文基础，也不必参加过中文沉浸式项目。",
   },
   { q: "Are online classes available?", qZh: "可以参加线上课程吗？", a: "Yes. We offer online small-group Chinese classes and one-on-one Chinese lessons. Private math lessons are offered in person.", aZh: "可以。我们提供线上中文小组课与一对一中文课；数学一对一课程为线下教学。" },
   { q: "Where can I find current tuition and dates?", qZh: "如何了解最新学费与日期？", a: "Current Sunday and personalized program schedules and tuition are available on their enrollment pages. Please contact us for details at other locations.", aZh: "周日及个性化课程的最新课表与学费可在报名页面查看；其他教学点的详细信息请联系我们。" },

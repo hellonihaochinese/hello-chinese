@@ -3,12 +3,14 @@ import logo from "../assets/logo-panda.png";
 import cover from "../assets/enroll-hero.png";
 import { useLanguage } from "../i18n/LanguageContext";
 import { campuses, levels, personalized, reasons, faqs, programPlacement, tutoring, mathProgram, assessmentContent, values } from "./siteData";
+import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
 import { WhatWeOffer, InOurClassroom, CampusTiles } from "./HomeOffer";
 import SharedFooter from "../components/Footer";
 import "../styles/variables.css";
 import "../components/NavBar.css";
 import "./site.css";
+import "./celebration.css";
 
 const useCopy = () => {
   const { lang } = useLanguage();
@@ -23,7 +25,7 @@ function Header() {
   const { lang, toggleLang, t } = useLanguage();
   const c = useCopy();
   return <header className="hc-header">
-    <div className="hc-season">{c("SPRING 2027 ENROLLMENT · AGES 3–12", "2027 春季课程 · 3–12 岁")}</div>
+    <div className="hc-season">{c("SPRING 2027 ENROLLMENT · AGES 2½–12", "2027 春季课程 · 2 岁半至 12 岁")}</div>
     <div className="hc-header-main hc-wrap">
       <Link to="/" className="navbar__brand">
         <img className="navbar__logo" src={logo} alt="Hello Chinese" />
@@ -50,12 +52,17 @@ export function SiteLayout() {
 function SectionTitle({ title, subtitle, zh, center }) {
   return <div className={"hc-section-title" + (center ? " hc-center" : "")}><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}{zh && <p className="hc-kai" lang="zh">{zh}</p>}</div>;
 }
+function Slogan() {
+  return <>从<span>你好</span>开始<span className="hc-sc-punct" lang="zh-CN">，</span>与<span>世界</span>相见<span className="hc-sc-punct" lang="zh-CN">！</span></>;
+}
 function Hero() {
   const c = useCopy();
   return <section className="hc-hero"><div className="hc-hero-copy">
     <span className="hc-kicker">{c("LANGUAGE · CULTURE · CONNECTION","语言 · 文化 · 连接")}</span>
-    <h1>{c(<>Meet the World<br/>Through Chinese</>, "从你好开始，与世界相见")}</h1>
-    <p className="hc-slogan hc-kai" lang="zh">从<span>你好</span>开始，与<span>世界</span>相见</p>
+    {c(<>
+      <h1>Meet the World<br/>Through Chinese</h1>
+      <p className="hc-slogan hc-kai" lang="zh-CN"><Slogan/></p>
+    </>, <h1 lang="zh-CN"><Slogan/></h1>)}
     <p className="hc-hero-sub">{c("At Hello Chinese, we believe in inspiring the next generation through language learning and connecting the world through cultural experiences.","在你好中文，我们希望通过语言学习启发下一代，用文化体验让世界彼此相连。")}</p>
     <Button to="/programs">{c("Enroll for Spring 2027", "2027 春季课程报名")} →</Button>
   </div><div className="hc-hero-photo"><img src="/assets/hc-ink-green-hero.png" alt={c("Three children in red Hello Chinese shirts learning together", "三位身穿你好中文红色校服的孩子一起学习")} /></div></section>;
@@ -117,7 +124,7 @@ function FAQList({ detail = false }) {
         <Link className="hc-text-link" to="/faq">{c("View All FAQs", "查看所有问题")} →</Link>
       </div>}
       <div className="hc-questions">
-        {faqs.slice(0, detail ? faqs.length : 4).map(item => (
+        {(detail ? faqs : faqs.slice(0, 6)).map(item => (
           <details key={item.q}>
             <summary>{c(item.q, item.qZh)}<span aria-hidden="true"></span></summary>
             <p>{c(item.a, item.aZh)}</p>
@@ -237,4 +244,15 @@ export function SiteAbout() {
 export function SiteTrial() {
   const c = useCopy();
   return <><PageHeader title={c("Book a Free Trial", "预约免费试听")} subtitle={c("Choose your program or location and tell us about your child.", "选择课程或教学点，并告诉我们孩子的情况。")}/><section className="hc-wrap hc-trial-section"><UnifiedTrialForm/></section></>;
+}
+
+export function SiteCelebration() {
+  const c = useCopy();
+  return <>
+    <PageHeader title={c("Lunar New Year Celebration", "羊年春节庆祝活动")}
+      crumbs={[[c("Cultural Events","文化活动"), "/#cultural-events"]]}
+      subtitle={c("Sunday, February 7, 2027 · The Yard, Eastern Market, Washington, DC",
+        "2027 年 2 月 7 日（周日） · The Yard，华盛顿特区 Eastern Market")}/>
+    <LunarNewYearForm/>
+  </>;
 }

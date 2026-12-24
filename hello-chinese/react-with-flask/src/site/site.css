@@ -40,7 +40,7 @@
 .hc-hero-copy {padding:45px 32px 42px max(40px,calc((100vw - 1220px)/2));position:relative;z-index:2;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:17px;}
 .hc-hero h1 {font-size:clamp(45px,5vw,76px);line-height:.98;}
 .hc-hero .hc-slogan {font-size:clamp(21px,2.2vw,30px);white-space:normal;font-weight:700;letter-spacing:.02em;}
-.hc-slogan span {color:var(--hc-red);}
+.hc-slogan span:not(.hc-sc-punct) {color:var(--hc-red);}
 .hc-hero-sub {max-width:485px;font-size:19px;line-height:1.4;color:var(--hc-muted);}
 .hc-hero-photo {position:relative;min-height:360px;background:#244b3e;}
 .hc-hero-photo img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:75% center;}
@@ -104,7 +104,7 @@
 .hc-invite {background:linear-gradient(rgba(247,241,231,.72),rgba(247,241,231,.72)),url("/assets/bg-wide-2.png") center/cover;padding:33px 0 35px;text-align:center;}
 .hc-invite-clause {display:inline-block;max-width:100%;}
 /* WenKai TC centers punctuation. Keep the hand-lettered characters and use low SC marks. */
-.hc-invite .hc-sc-punct {font-family:"Noto Serif SC","Songti SC","SimSun","Noto Serif CJK SC",serif;line-height:0;}
+.hc-site .hc-sc-punct {font-family:"Noto Serif SC","Songti SC","SimSun","Noto Serif CJK SC",serif;line-height:0;}
 .hc-invite .hc-button {margin-top:18px;}
 .hc-footer {padding:24px 0;background:#e3e8dd;border-top:1px solid var(--hc-line);color:var(--hc-green);}
 .hc-footer .hc-wrap {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
@@ -141,8 +141,7 @@
 .hc-form [role=status] .hc-button {margin-top:18px;}
 .hc-error {color:#8a1f1a;font-weight:600;}
 html[lang=zh] .hc-site h1,html[lang=zh] .hc-site h2,html[lang=zh] .hc-site h3 {font-family:var(--font-zh-brand);}
-html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);}
-html[lang=zh] .hc-site .hc-hero .hc-slogan {display:none;}
+html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:balance;line-height:1.22;}
 @media (max-width: 900px) {
   .hc-wrap {width:calc(100% - 40px);}
   .hc-hero-copy {padding-left:20px;padding-right:20px;}
@@ -361,6 +360,9 @@ html[lang=zh] .hc-site .hc-hero .hc-slogan {display:none;}
 .hc-event-timeline li:nth-child(even) {margin-top:40px;}
 .hc-event-photo {width:100%;aspect-ratio:1.65;overflow:hidden;border:4px solid #f7f1e7;border-radius:10px;box-shadow:0 2px 12px rgba(32,32,31,.08);}
 .hc-event-photo img {width:100%;height:100%;display:block;object-fit:cover;}
+/* The handbook original pairs two photos vertically. Frame just the performance. */
+.hc-event-photo .hc-event-performance {object-position:50% 0;}
+.hc-event-photo .hc-event-archive {filter:url("#hc-archive-detail");}
 .hc-event-copy {padding:13px 2px 0;}
 .hc-event-date {color:var(--hc-red);font-size:14px;font-weight:700;margin-bottom:7px!important;}
 .hc-event-copy h3 {font-size:clamp(22px,2.2vw,29px);line-height:1.12;margin-bottom:7px;}
@@ -369,8 +371,6 @@ html[lang=zh] .hc-site .hc-hero .hc-slogan {display:none;}
 .hc-event-next {display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.35fr);gap:24px;border-top:4px solid var(--hc-red);align-items:center;}
 .hc-event-next h3 {font-size:clamp(30px,3.5vw,42px);margin-block:10px;}
 .hc-event-next .hc-small {color:var(--hc-muted);margin-top:10px;}
-.hc-event-actions {display:grid;gap:9px;}
-.hc-event-actions .hc-small {text-align:center;}
 .hc-tour-grid {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:start;}
 .hc-tour-media {min-width:0;}
 .hc-tour-media iframe {display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:var(--hc-green);}
@@ -384,6 +384,8 @@ html[lang=zh] .hc-site .hc-hero .hc-slogan {display:none;}
 .hc-test-inner {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.75fr);gap:30px;align-items:center;}
 .hc-test-inner h2 {font-size:clamp(36px,4vw,54px);margin:8px 0 12px;}
 .hc-test-inner p:not(.hc-kicker) {color:var(--hc-muted);max-width:720px;}
+.hc-test-inner p + p {margin-top:1em;}
+.hc-test-inner p strong {font-weight:700;color:var(--hc-ink);}
 .hc-test-inner .hc-button {margin-top:20px;}
 .hc-test-marks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 .hc-test-marks > div {display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #bac9b8;border-radius:9px;background:#f8f3e8;aspect-ratio:1.15;color:var(--hc-green);padding:12px;}
@@ -400,14 +402,17 @@ html[lang=zh] .hc-site .hc-hero .hc-slogan {display:none;}
 .hc-classroom-card {min-width:0;container-type:inline-size;}
 .hc-classroom-card img,.hc-resource-preview {display:block;width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:8px;overflow:hidden;}
 .hc-resource-preview img {height:100%;object-fit:cover;}
-.hc-learning-resources {background:var(--hc-green);display:grid;place-items:center;padding:18px;text-align:center;}
-.hc-site .hc-learning-resources a {color:#fff;text-decoration:none;font-weight:700;display:grid;gap:8px;justify-items:center;}
-.hc-learning-resources a span {display:grid;place-items:center;width:50px;height:36px;background:var(--hc-red);color:white;border-radius:8px;}
-@container (max-width:235px) {
-  .hc-learning-resources {padding:4px;}
-  .hc-site .hc-learning-resources a {font-size:14px;line-height:1.15;gap:3px;text-wrap:balance;}
-  .hc-learning-resources a span {width:36px;height:24px;}
+.hc-site .hc-learning-resources {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.1cqi;
+  background:linear-gradient(110deg,rgba(255,251,239,.96),rgba(255,250,235,.63)),url("/assets/bg-wide-2.png") right center/cover;
+  color:var(--hc-green);text-decoration:none;border:1px solid var(--hc-line);line-height:1.05;
 }
+.hc-learning-resources img {width:27%;height:auto;aspect-ratio:1;object-fit:contain;}
+.hc-channel-name {font:700 8.5cqi/1.03 var(--font-serif-en);color:var(--hc-red);}
+.hc-channel-link {display:flex;align-items:center;gap:.4em;font-size:clamp(11px,5.2cqi,18px);font-weight:700;}
+.hc-channel-link svg {width:1.4em;height:1em;}
+.hc-channel-link svg:last-child {width:.85em;height:.85em;}
+.hc-learning-resources:hover .hc-channel-link {text-decoration:underline;text-underline-offset:3px;}
 .hc-classroom-card h3 {font-size:clamp(23px,2.5vw,29px);margin:13px 0 7px;}
 .hc-classroom-card p {font-size:15px;color:var(--hc-muted);}
 .hc-reasons {grid-template-columns:repeat(4,minmax(0,1fr));}
@@ -442,6 +447,7 @@ html[lang=zh] .hc-site .hc-hero .hc-slogan {display:none;}
   .hc-event-timeline::before {display:block;left:2px;right:auto;top:4px;bottom:4px;height:auto;border:0;border-left:2px dashed #789580;border-radius:0;}
   .hc-event-timeline li {display:grid;grid-template-columns:105px minmax(0,1fr);gap:12px;align-items:start;}
   .hc-event-photo {aspect-ratio:1;box-shadow:none;border-width:2px;}
+  .hc-event-photo .hc-event-performance {width:166%;max-width:none;margin-left:-33%;}
   .hc-event-copy {padding:0;}
   .hc-event-copy h3 {font-size:23px;}
   .hc-event-copy > p:last-child {font-size:14px;}

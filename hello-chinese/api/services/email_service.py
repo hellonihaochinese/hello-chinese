@@ -149,6 +149,47 @@ def send_email(recipients, html_content, subject):
         logger.error("Resend failed to=%s: %s", recipients, e)
         raise
 
+def check_event_destination(email):
+    # The standalone route saves before emailing. Apply the existing staging
+    # recipient AND spreadsheet checks before that first external write.
+    _email_delivery([email], "")
+
+
+def send_event_registration_email(payload):
+    # Keep children's names, ages and grades in the registration sheet only.
+    adults, children = payload["adults"], len(payload["children"])
+    due = payload["admissionDue"]
+    if payload["language"] == "zh":
+        subject = "你好中文 · 羊年春节活动报名确认"
+        title = "期待与您一起迎接羊年！"
+        date = "2027 年 2 月 7 日，星期日"
+        guests = f"已收到您一家的报名，共 {adults} 位成人、{children} 位孩子。"
+        cost = f"您家应付的入场费为 {due} 美元，按家庭收取。报名时未扣款，请回复此邮件了解付款方式。" if due else "已报名的你好中文家庭免费参加。"
+        note = "每个参加活动的家庭都将收到一份你好中文羊年大礼包。欢迎全家免费品尝中国零食和饮品，参与现场文化活动。"
+        contact = "如需更改参加人数，请直接回复本邮件。"
+    else:
+        subject = "Your Lunar New Year registration | Hello Chinese"
+        title = "Let’s welcome the Year of the Goat together!"
+        date = "Sunday, February 7, 2027"
+        guests = f"We’ve received your family’s registration. Adults: {adults} · Children: {children}"
+        cost = (f"Admission due for your family: ${due}. No payment was taken. Please reply for payment details."
+                if due else "Admission is free for enrolled Hello Chinese families.")
+        note = ("Every family attending will receive a Hello Chinese Year of the Goat gift bag. "
+                "Enjoy Chinese snacks, drinks and cultural activities at no extra cost.")
+        contact = "To update your guest count, please reply to this email."
+    html = f"""
+        <div style="max-width:560px;margin:auto;padding:24px;background:#f7f1e7;color:#20201f;font:16px/1.55 Arial,sans-serif">
+            <strong style="color:#244b3e">Hello Chinese · 你好中文</strong>
+            <h2 style="color:#a72620">{title}</h2>
+            <p>{guests}</p>
+            <p><strong>{date}</strong><br>The Yard · Eastern Market, Washington, DC</p>
+            <p><strong>{cost}</strong></p>
+            <p>{note}</p>
+            <p>{contact}</p>
+        </div>"""
+    send_email([payload["parent"]["email"], NOTIFY], html, subject)
+
+
 def send_saturday_interest_email(payload):
     with open("templates/saturday_interest_list_notification.html", "r", encoding="utf-8") as f:
         html_content = f.read()

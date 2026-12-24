@@ -1,3 +1,5 @@
+import logo from "../assets/logo-panda.png";
+import { celebrationOpen } from "./celebration";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { campuses, reasons } from "./siteData";
@@ -9,9 +11,9 @@ const campusLink = (id) => "/programs/weekend/" + id;
 const useCopy = () => { const {lang} = useLanguage(); return (en,zh) => lang === "zh" ? zh : en; };
 const events = [
   { date: "August 2023", dateZh: "2023 年 8 月", title: "Our First Chinese Cultural Celebration", zh: "首场中华文化展示活动", location: "Washington, DC", detail: "Calligraphy, acrobatics, tea and Chinese food brought more than 12 families together.", detailZh: "12 余组家庭共同体验书法、杂技、茶艺与中国美食。", image: "hc-event-2023.webp" },
-  { date: "February 2024", dateZh: "2024 年 2 月", title: "Lunar New Year Celebration -- Year of the Dragon", zh: "甲辰龙年新春庆祝活动", location: "Martin Luther King Jr. Memorial Library, DC", detail: "Over 30 families and 100 attendees explored Hanfu, traditional clay art, zodiac stories and calligraphy.", detailZh: "30 余组家庭、100 余位来宾体验汉服、传统泥塑、生肖故事与书法。", image: "hc-event-2024.webp" },
-  { date: "February 2026", dateZh: "2026 年 2 月", title: "Lunar New Year & Grand Opening", zh: "春节活动暨开业庆典", location: "The Yard, Washington, DC", detail: "We celebrated the Lunar New Year in our new home with our Hello Chinese community.", detailZh: "我们与你好中文大家庭在自己的新家共同庆祝春节。", image: "hc-event-2026.webp" },
-  { date: "April 2026", dateZh: "2026 年 4 月", title: "Terracotta Warriors Cultural Event", zh: "兵马俑专场文化活动", location: "Embassy of the People's Republic of China, Washington, DC", detail: "Our teaching team supported a special cultural event celebrating Chinese history and heritage.", detailZh: "你好中文教师团队助力中国历史与文化遗产特色活动。", image: "hc-event-embassy.webp" },
+  { date: "February 2024", dateZh: "2024 年 2 月", title: "Lunar New Year Celebration -- Year of the Dragon", zh: "甲辰龙年新春庆祝活动", location: "Martin Luther King Jr. Memorial Library, DC", detail: "Over 30 families and 100 attendees explored Hanfu, traditional clay art, zodiac stories and calligraphy.", detailZh: "30 余组家庭、100 余位来宾体验汉服、传统泥塑、生肖故事与书法。", image: "hc-event-2024.webp", photoClass: "hc-event-performance" },
+  { date: "February 2026", dateZh: "2026 年 2 月", title: "Lunar New Year & Grand Opening", zh: "春节活动暨开业庆典", location: "The Yard, Washington, DC", detail: "We celebrated the Lunar New Year in our new home with our Hello Chinese community.", detailZh: "我们与你好中文大家庭在自己的新家共同庆祝春节。", image: "hc-event-2026.webp", photoClass: "hc-event-archive" },
+  { date: "April 2026", dateZh: "2026 年 4 月", title: "Terracotta Warriors Cultural Event", zh: "兵马俑专场文化活动", location: "Embassy of the People's Republic of China, Washington, DC", detail: "Our teaching team supported a special cultural event celebrating Chinese history and heritage.", detailZh: "你好中文教师团队助力中国历史与文化遗产特色活动。", image: "hc-event-embassy.webp", photoClass: "hc-event-archive" },
 ];
 
 export function CampusTiles() {
@@ -29,13 +31,36 @@ export function CampusTiles() {
 
 export function CultureTimeline() {
   const c = useCopy();
+  const open = celebrationOpen();
   return <section id="cultural-events" className="hc-offer-section hc-culture">
     <div className="hc-wrap"><div className="hc-offer-title"><h2>{c("Our Chinese Cultural Events","我们的中华文化活动")}</h2><p>{c("Bringing culture into students’ lives to be seen, experienced, and truly understood.","让文化走进孩子的生活，被看见、被体验，也被真正理解。")}</p></div>
+    {/* Improve contrast in the two small archival photos without regenerating faces. */}
+    <svg width="0" height="0" aria-hidden="true" style={{position:"absolute"}}>
+      <defs><filter id="hc-archive-detail" colorInterpolationFilters="sRGB">
+        <feGaussianBlur stdDeviation="0.9" result="soft"/>
+        <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1.55" k3="-0.55"/>
+      </filter></defs>
+    </svg>
     <ol className="hc-event-timeline">{events.map(event => <li key={event.title}>
-      <div className="hc-event-photo"><img src={"/assets/"+event.image} alt={c(event.title,event.zh)} loading="lazy"/></div>
+      <div className="hc-event-photo"><img className={event.photoClass} src={"/assets/"+event.image} alt={c(event.title,event.zh)} loading="lazy"/></div>
       <div className="hc-event-copy"><p className="hc-event-date">{c(event.date,event.dateZh)}</p><h3>{c(event.title,event.zh)}</h3><p className="hc-event-place">{event.location}</p><p>{c(event.detail,event.detailZh)}</p></div>
     </li>)}</ol>
-    <article className="hc-event-next hc-panel"><div><p className="hc-kicker">{c("COMING NEXT · FEBRUARY 7, 2027","未完待续 · 2027 年 2 月 7 日")}</p><h3>{c("Lunar New Year Celebration","2027 春节庆祝活动")}</h3><p className="hc-event-place">The Yard · Eastern Market, Washington, DC</p><p>{c("Join us to welcome the Year of the Goat with cultural activities and community celebration.","一起迎接羊年，在丰富的文化活动中与社区家庭共庆新春。")}</p><p className="hc-small">{c("Admission is free for enrolled Hello Chinese families. All other families pay $20 per family.","已报名的你好中文家庭免费参加。其他家庭每户 20 美元。")}</p></div><div className="hc-event-actions"><Link className="hc-button" to="/Enroll/Sunday">{c("Enroll for Spring","春季报名")} →</Link><a className="hc-button hc-outline" href={interest("February 7, 2027 Lunar New Year Celebration – interest")}>{c("I’m Interested","我感兴趣")} →</a><p className="hc-small hc-muted">{c("Guest inquiries by email.","其他来宾可邮件咨询。")}</p></div></article>
+    <article className="hc-event-next hc-panel">
+      <div>
+        <p className="hc-kicker">{open
+          ? c("COMING NEXT · FEBRUARY 7, 2027","即将举行 · 2027 年 2 月 7 日")
+          : c("FEBRUARY 7, 2027","2027 年 2 月 7 日")}</p>
+        <h3>{c("Lunar New Year Celebration","2027 春节庆祝活动")}</h3>
+        <p className="hc-event-place">The Yard · Eastern Market, Washington, DC</p>
+        {open && <>
+          <p>{c("Join us to welcome the Year of the Goat with cultural activities and community celebration.","一起迎接羊年，在丰富的文化活动中与社区家庭共庆新春。")}</p>
+          <p className="hc-small">{c("Admission is free for enrolled Hello Chinese families. All other families pay $20 per family.","已报名的你好中文家庭免费参加。其他家庭每户 20 美元。")}</p>
+        </>}
+      </div>
+      {open
+        ? <Link className="hc-button" to="/events/lunar-new-year">{c("I’m Interested","我感兴趣")} →</Link>
+        : <p className="hc-small">{c("Registration is closed.", "报名已结束。")}</p>}
+    </article>
     </div>
   </section>;
 }
@@ -55,7 +80,25 @@ export function StudyTour() {
 
 export function TestCenter() {
   const c = useCopy();
-  return <section id="yct-hsk" className="hc-offer-section hc-test-center"><div className="hc-wrap hc-test-inner"><div><p className="hc-kicker">{c("Chinese Proficiency Certificates","中文水平证书")}</p><h2>{c("YCT & HSK Test Center","YCT 与 HSK 考试")}</h2><p>{c("Meaningful milestones for every learner.","让每位学习者都能看见自己的进步。")}</p><p>{c("Hello Chinese offers authorized HSK and YCT examination services and helps students prepare for internationally recognized Chinese proficiency examinations sponsored by the Center for Language Education and Cooperation (CLEC) under China's Ministry of Education.","你好中文提供经授权的 HSK 和 YCT 考试服务，并帮助学生备考。这两项国际认可的中文水平考试由中国教育部中外语言交流合作中心（CLEC）主办。")}</p><p>{c("Students have the opportunity to earn official certificates and celebrate their progress in Chinese language learning. Students outside Hello Chinese are also welcome to inquire about testing.","学生有机会获得官方证书，庆祝自己在中文学习中取得的进步。我们也欢迎校外学生咨询考试事宜。")}</p><Link className="hc-button hc-green" to="/why-hello-chinese#yct-hsk-pathway">{c("What are YCT & HSK?","了解 YCT 与 HSK")} →</Link></div><div className="hc-test-marks" aria-hidden="true"><div><strong>YCT</strong><span>青少年汉语考试</span></div><div><strong>HSK</strong><span>汉语水平考试</span></div></div></div></section>;
+  return <section id="yct-hsk" className="hc-offer-section hc-test-center">
+    <div className="hc-wrap hc-test-inner">
+      <div>
+        <p className="hc-kicker">{c("Chinese Proficiency Certificates","中文水平证书")}</p>
+        <h2>{c("YCT & HSK Test Center","YCT 与 HSK 考试")}</h2>
+        <p>{c("Meaningful milestones for every learner.","让每位学习者都能看见自己的进步。")}</p>
+        <p>{c(
+          <>Hello Chinese offers authorized HSK and YCT examination services and helps students prepare for internationally recognized Chinese proficiency examinations <strong>sponsored by the Center for Language Education and Cooperation (CLEC) under China's Ministry of Education</strong>.</>,
+          <>你好中文提供经授权的 HSK 和 YCT 考试服务，并帮助学生备考。这两项国际认可的中文水平考试<strong>由中国教育部中外语言交流合作中心（CLEC）主办</strong>。</>
+        )}</p>
+        <p>{c("Students have the opportunity to earn official certificates and celebrate their progress in Chinese language learning. Students outside Hello Chinese are also welcome to inquire about testing.","学生有机会获得官方证书，庆祝自己在中文学习中取得的进步。我们也欢迎校外学生咨询考试事宜。")}</p>
+        <Link className="hc-button hc-green" to="/why-hello-chinese#yct-hsk-pathway">{c("What are YCT & HSK?","了解 YCT 与 HSK")} →</Link>
+      </div>
+      <div className="hc-test-marks" aria-hidden="true">
+        <div><strong>YCT</strong><span>青少年汉语考试</span></div>
+        <div><strong>HSK</strong><span>汉语水平考试</span></div>
+      </div>
+    </div>
+  </section>;
 }
 
 export function WhatWeOffer() {
@@ -83,7 +126,16 @@ export function InOurClassroom() {
     <div className="hc-classroom-cards">{reasons.map((item,i) => <article key={item.title} className="hc-classroom-card">
       {i===0 && <img src="/assets/hc-teachers.webp" alt={c("Hello Chinese teaching team","你好中文教学团队")} loading="lazy"/>}
       {i===1 && <div className="hc-resource-preview"><img src="/assets/hc-classroom-2023.webp" alt={c("Early Hello Chinese language-learning activity","你好中文早期语言学习活动")} loading="lazy"/></div>}
-      {i===2 && <div className="hc-resource-preview hc-learning-resources"><a href={channel} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span>{c("Explore our learning videos","观看学习视频")} ↗</a></div>}
+      {i===2 && <a className="hc-resource-preview hc-learning-resources" href={channel}
+        target="_blank" rel="noopener noreferrer" aria-label={c("Visit the Hello Chinese YouTube channel (opens in a new tab)", "在新标签页打开你好中文 YouTube 频道")}>
+        <img src={logo} alt="" loading="lazy"/>
+        <span className="hc-channel-name">Hello Chinese</span>
+        <span className="hc-channel-link">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#c6231c"/><path fill="#fff" d="M11 5l8 5-8 5z"/></svg>
+          {c("YouTube Channel", "YouTube 频道")}
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+        </span>
+      </a>}
       {i===3 && <img src="/assets/hc-small-class.webp" alt={c("A teacher working with a small group of students","老师指导中文小班学生")} loading="lazy"/>}
       <h3>{c(item.title,item.zh)}</h3><p>{c(item.detail,item.detailZh)}</p>
     </article>)}</div>

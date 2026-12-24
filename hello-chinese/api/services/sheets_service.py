@@ -18,6 +18,8 @@ FREE_TRIAL_TAB = "Free Trial Requests"
 EVENT_TAB = "Spring 2027 Event RSVP"
 EVENT_HEADERS = ["Submitted At", "Term", "Parent Name", "Parent Email", "Event Date",
                  "Attending", "Adults", "Children", "Total Attendees"]
+EVENT_FORM_HEADERS = ["Parent Phone", "Child Details (Name | Grade | Age)",
+                      "Enrolled (Self-Reported)", "Admission Due (USD)", "Source"]
 
 SUNDAY_HEADERS = [
     "Submitted At", "Language",
@@ -161,6 +163,53 @@ def _append_sunday_and_event(sheets, rows, event_row):
         for tab, tab_rows in ((SUNDAY_TAB, rows), (EVENT_TAB, [event_row]))
     ]
     sheets.batchUpdate(spreadsheetId=SHEET_ID, body={"requests": requests}).execute()
+
+
+def append_event_registration(payload):
+    """Save one standalone RSVP. An existing Yes needs staff review, not an overwrite."""
+    sheets = _sheets()
+    if not sheets:
+        raise RuntimeError("Google Sheets credentials or spreadsheet ID missing.")
+    _ensure_tab(sheets, EVENT_TAB)
+    values = sheets.values()
+    headers, responses = values.batchGet(
+        spreadsheetId=SHEET_ID, ranges=[f"'{EVENT_TAB}'!A1:N1", f"'{EVENT_TAB}'!C2:F"],
+    ).execute()["valueRanges"]
+
+    parent = payload["parent"]
+    for row in responses.get("values", []):
+        if (len(row) == 4 and row[2] == payload["eventDate"] and row[3] == "Yes"
+                and str(row[0]).strip().casefold() == parent["name"].casefold()
+                and str(row[1]).strip().casefold() == parent["email"].casefold()):
+            return False
+
+    # Sunday enrollment uses columns A–I. Extend the existing sheet in place,
+    # preserving historical rows and refusing to overwrite unrelated columns.
+    current = (headers.get("values") or [[]])[0]
+    expected = EVENT_HEADERS + EVENT_FORM_HEADERS
+    if current not in ([], EVENT_HEADERS, expected):
+        raise RuntimeError("Unexpected event RSVP column headers.")
+    if current != expected:
+        start = "J1" if current else "A1"
+        values.update(
+            spreadsheetId=SHEET_ID, range=f"'{EVENT_TAB}'!{start}",
+            valueInputOption="RAW", body={"values": [expected[len(current):]]},
+        ).execute()
+
+    children = payload["children"]
+    details = "\n".join(f"{i}. {c['name']} | {c['grade']} | {c['age']}"
+                        for i, c in enumerate(children, 1))
+    row = [
+        datetime.now(timezone.utc).isoformat(), payload["term"], parent["name"],
+        parent["email"], payload["eventDate"], "Yes", payload["adults"],
+        len(children), payload["adults"] + len(children), parent["phone"], details,
+        "Yes" if payload["enrolled"] else "No", payload["admissionDue"], "Event form",
+    ]
+    values.append(
+        spreadsheetId=SHEET_ID, range=f"'{EVENT_TAB}'!A:N", valueInputOption="RAW",
+        insertDataOption="INSERT_ROWS", body={"values": [row]},
+    ).execute()
+    return True
 
 
 def append_sunday_registration(payload):
