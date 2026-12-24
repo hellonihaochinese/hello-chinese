@@ -252,10 +252,7 @@ def send_sunday_program_email(payload):
          "sessionDates": ["2027-01-24", ...],
          "pricing": {"total": 520}}
       ],
-      "standardTuition" (or "householdSubtotal"),
-      "packageSavings", "siblingDiscount", "consistencyBonus",
-      "coupon": {"code","discount"},
-      "householdTotal", "householdSavings",
+      "householdSubtotal", "packageSavings", "siblingDiscount", "householdTotal",
       "payment": {"method": "plan"|"full", "planName",
                   "installments": [{"due","amount"}], "amount"},
       "eventRsvp": {"eventDate","attending","adults","children","total"},
@@ -354,33 +351,19 @@ def send_sunday_program_email(payload):
         )
 
     parent = payload.get("parent") or {}
-    coupon = payload.get("coupon")
     payment = payload.get("payment") or {}
     package_savings = payload.get("packageSavings")
-    # householdSubtotal is already discounted by package savings. The email
-    # lists those savings as a separate deduction, so display the pre-discount
-    # tuition here. Preserve an explicit standardTuition from legacy clients.
-    standard_tuition = payload.get("standardTuition")
-    if standard_tuition in (None, ""):
-        subtotal = payload.get("householdSubtotal")
-        if subtotal not in (None, ""):
-            standard_tuition = float(subtotal) + float(package_savings or 0)
     sibling_discount = payload.get("siblingDiscount")
-    consistency_bonus = payload.get("consistencyBonus")
+    # Package savings are already included in the validated subtotal. Show
+    # the full tuition first so each deduction appears exactly once.
+    standard_tuition = payload["householdSubtotal"] + package_savings
+    savings_total = package_savings + sibling_discount
 
     def _savings_row(label, amount):
         if not amount:
             return ""
         return summary_row.format(
             label=label, value=f"&minus;{_money(amount)}", color="#a72620"
-        )
-
-    coupon_row = ""
-    if coupon:
-        coupon_row = summary_row.format(
-            label=f"Coupon ({coupon.get('code', '')})",
-            value=f"&minus;{_money(coupon.get('discount'))}",
-            color="#a72620",
         )
 
     installments = payment.get("installments") or []
@@ -409,21 +392,12 @@ def send_sunday_program_email(payload):
             note = "Your household has not selected attendance. No charge and no effect on class sessions."
         event_html = event_block.format(title="February 7, 2027 — Free Chinese New Year Celebration", note=note)
 
-    savings_total = payload.get("householdSavings")
-    if savings_total in (None, ""):
-        savings_total = sum(
-            float(v or 0)
-            for v in [package_savings, sibling_discount, consistency_bonus, (coupon or {}).get("discount")]
-        )
-
     fields = {
         "{{children_cards}}": cards,
         "{{term}}": payload.get("term") or "Spring Term 2027",
         "{{standardTuition}}": _money(standard_tuition),
         "{{packageSavingsRow}}": _savings_row("Package Savings", package_savings),
         "{{siblingDiscountRow}}": _savings_row("Sibling Discount", sibling_discount),
-        "{{consistencyBonusRow}}": _savings_row("Consistency Bonus (all 12 Sundays)", consistency_bonus),
-        "{{couponRow}}": coupon_row,
         "{{paymentPlanLine}}": plan_line,
         "{{installment_rows}}": installment_rows,
         "{{eventRsvpBlock}}": event_html,

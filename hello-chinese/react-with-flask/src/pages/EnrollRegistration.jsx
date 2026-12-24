@@ -3,14 +3,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   PLANS,
   SIBLING_DISCOUNT,
-  siblingDiscountFor,
+  householdQuote,
   ageFromDOB,
-  lookupCoupon,
-  couponDiscount,
   paymentSchedule,
-  priceQuote,
-  extraBonusFor,
-  MIN_SESSION_DATES, TERMS, festivalOpen, eventRsvpPayload, validateDateSelectionInfo, planConflict,
+  TERMS, festivalOpen, eventRsvpPayload, validateDateSelectionInfo, planConflict,
 } from "../data/enrollment";
 
 import {
@@ -68,15 +64,6 @@ export default function EnrollRegistration({ onSubmit }) {
   const [termsAccepted, setTermsAccepted] = useState(false);
   // null when closed, otherwise the tab the parent asked for.
   const [legalTab, setLegalTab] = useState(null);
-  const [couponInput, setCouponInput] = useState("");
-  const [appliedCoupon, setCoupon] = useState(null);
-  const couponAllowed = enrollments.length > 0 && enrollments.every(
-    (e) => (e.dates || []).length >= MIN_SESSION_DATES
-  );
-  const coupon = couponAllowed ? appliedCoupon : null;
-  // Warnings and the coupon error are held as { code, vars } so they re-render
-  // in the active language if a parent switches mid-form.
-  const [couponError, setCouponError] = useState(null);
   const todayISO = new Date().toISOString().slice(0, 10);
   const [warning, setWarning] = useState(null);
   const [submitted, setSubmitted] = useState(false);
@@ -135,30 +122,13 @@ export default function EnrollRegistration({ onSubmit }) {
     setWarning(null);
   };
 
-  const subtotalOf = (e) => {
-    const q = priceQuote(e.planId, (e.dates || []).length);
-    return q ? q.total : e.subtotal || 0;
-  };
-  const savingsOf = (e) => {
-    const q = priceQuote(e.planId, (e.dates || []).length);
-    return q ? q.savings : 0;
-  };
-  const householdSubtotal = enrollments.reduce(
-    (sum, e) => sum + subtotalOf(e),
-    0,
-  );
-  const sibling = siblingDiscountFor(enrollments.length);
-  // Extra Bonus: $30 per child on the Most Popular package with all 12 sessions.
-  const bonusOf = (e) => extraBonusFor(e.levelKey, e.planId, (e.dates || []).length);
-  const consistencyCount = enrollments.filter((e) => bonusOf(e) > 0).length;
-  const consistency = enrollments.reduce((sum, e) => sum + bonusOf(e), 0);
-  const discount = couponDiscount(
-    coupon,
-    householdSubtotal - sibling - consistency,
-  );
-  const householdTotal = householdSubtotal - sibling - consistency - discount;
-  const packageSavings = enrollments.reduce((sum, e) => sum + savingsOf(e), 0);
-  const householdSavings = packageSavings + sibling + consistency + discount;
+  const {
+    rows, subtotal: householdSubtotal, siblingDiscount: sibling,
+    packageSavings, total: householdTotal, savings: householdSavings,
+  } = householdQuote(enrollments.map((e) => ({
+    planId: e.planId,
+    sundayCount: e.dates?.length || 0,
+  })));
   const schedule = paymentSchedule(
     householdTotal,
     new Date(),
@@ -177,38 +147,11 @@ export default function EnrollRegistration({ onSubmit }) {
     },
   );
 
-  const applyCoupon = () => {
-    if (!couponAllowed) return;
-    const found = lookupCoupon(couponInput);
-    if (!found) {
-      setCoupon(null);
-      setCouponError({ code: "couponInvalid", vars: {} });
-      return;
-    }
-    setCoupon(found);
-    setCouponInput(found.code);
-    setCouponError(null);
-  };
-  const removeCoupon = () => {
-    setCoupon(null);
-    setCouponInput("");
-    setCouponError(null);
-  };
-
   const savingsDetail = [
     packageSavings > 0
       ? t("enrollReg.savePackage", { amount: money(packageSavings) })
       : null,
     sibling > 0 ? t("enrollReg.saveSibling", { amount: money(sibling) }) : null,
-    consistency > 0
-      ? t("enrollReg.saveConsistency", { amount: money(consistency) })
-      : null,
-    discount > 0 && coupon
-      ? t("enrollReg.saveCoupon", {
-          amount: money(discount),
-          code: coupon.code,
-        })
-      : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -289,7 +232,7 @@ export default function EnrollRegistration({ onSubmit }) {
       ? `/enroll/sundays?level=${current.levelKey}&plan=${current.planId}&child=${childIndex + 1}`
       : "#";
 
-  const submit = async (e) => {
+  const submit = async () => {
     if (enrollments.some((entry) => planConflict(entry.levelKey, entry.planId) ||
         validateDateSelectionInfo(entry.dates, TERMS[0]))) {
       setWarning({ code: "warnInvalidDates", vars: {} });
@@ -323,7 +266,7 @@ export default function EnrollRegistration({ onSubmit }) {
       // family actually enrolled in.
       language: lang,
       parent,
-      children: enrollments.map((e) => ({
+      children: enrollments.map((e, i) => ({
         student: { ...e.student, age: ageFromDOB(e.student?.dob) },
         levelKey: e.levelKey,
         levelName: e.levelName,
@@ -331,15 +274,10 @@ export default function EnrollRegistration({ onSubmit }) {
         planName: e.planName,
         schedule: e.schedule,
         sessionDates: e.dates,
-        pricing: priceQuote(e.planId, (e.dates || []).length),
+        pricing: rows[i].quote,
       })),
       householdSubtotal,
-      coupon: coupon
-        ? { code: coupon.code, label: coupon.label, discount }
-        : null,
       siblingDiscount: sibling,
-      consistencyBonus: consistency,
-      consistencyChildren: consistencyCount,
       packageSavings,
       householdTotal,
       householdSavings,
@@ -361,7 +299,7 @@ export default function EnrollRegistration({ onSubmit }) {
         method: "POST",
         body: JSON.stringify(payload),
       });
-    } catch (err) {
+    } catch {
       setWarning({ code: "warnSend", vars: {} });
       setSending(false);
       return;
@@ -509,7 +447,7 @@ export default function EnrollRegistration({ onSubmit }) {
                 </span>
                 <strong>
                   {t("enrollReg.subtotalLabel", {
-                    amount: money(subtotalOf(current)),
+                    amount: money(rows[childIndex].subtotal),
                   })}
                 </strong>
               </div>
@@ -750,7 +688,7 @@ export default function EnrollRegistration({ onSubmit }) {
                   <div>
                     <dt>{t("enrollReg.fieldSubtotal")}</dt>
                     <dd>
-                      <strong>{money(subtotalOf(e))}</strong>
+                      <strong>{money(rows[i].subtotal)}</strong>
                     </dd>
                   </div>
                 </dl>
@@ -794,56 +732,11 @@ export default function EnrollRegistration({ onSubmit }) {
                 {enrollments.map((e, i) => (
                   <div key={i}>
                     <dt>{childLabel(e, i)}</dt>
-                    <dd>{money(subtotalOf(e))}</dd>
+                    <dd>{money(rows[i].subtotal)}</dd>
                   </div>
                 ))}
               </dl>
-              {couponAllowed ? <div className="coupon">
-                <input
-                  type="text"
-                  className="coupon__input"
-                  placeholder={t("enrollReg.couponPlaceholder")}
-                  value={couponInput}
-                  onChange={(ev) => {
-                    setCouponInput(ev.target.value);
-                    setCouponError(null);
-                  }}
-                  onKeyDown={(ev) => {
-                    if (ev.key === "Enter") {
-                      ev.preventDefault();
-                      applyCoupon();
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  className="coupon__btn"
-                  onClick={applyCoupon}
-                >
-                  {t("enrollReg.couponApply")}
-                </button>
-              </div> : <p className="coupon__applied">{t("enrollReg.couponUnavailableLate")}</p>}
-              {coupon && (
-                <p className="coupon__applied">
-                  {t("enrollReg.couponAppliedLine", {
-                    code: coupon.code,
-                    label: coupon.labelKey
-                      ? t(`enrollReg.${coupon.labelKey}`)
-                      : coupon.label,
-                  })}
-                  <button
-                    type="button"
-                    className="coupon__remove"
-                    onClick={removeCoupon}
-                  >
-                    {t("enrollReg.couponRemove")}
-                  </button>
-                </p>
-              )}
-              {couponAllowed && couponError && (
-                <p className="coupon__error">{msg(couponError)}</p>
-              )}
-              {(coupon || sibling > 0 || consistency > 0) && (
+              {sibling > 0 && (
                 <div className="household__sub">
                   <span>{t("enrollReg.subtotal")}</span>
                   <span>{money(householdSubtotal)}</span>
@@ -855,20 +748,6 @@ export default function EnrollRegistration({ onSubmit }) {
                     {t("enrollReg.siblingDiscount", { n: enrollments.length })}
                   </span>
                   <span>&minus;{money(sibling)}</span>
-                </div>
-              )}
-              {consistency > 0 && (
-                <div className="household__sub household__sub--off">
-                  <span>
-                    {t("enrollReg.consistencyRow", { n: consistencyCount })}
-                  </span>
-                  <span>&minus;{money(consistency)}</span>
-                </div>
-              )}
-              {coupon && (
-                <div className="household__sub household__sub--off">
-                  <span>{t("enrollReg.couponRow", { code: coupon.code })}</span>
-                  <span>&minus;{money(discount)}</span>
                 </div>
               )}
               <div className="household__total">

@@ -91,23 +91,6 @@ export function plansInOrder() {
   return Object.values(PLANS).sort((a, b) => a.order - b.order);
 }
 
-// Extra Bonus: only the Most Popular package (display Plan 1 = internal id 5)
-// under Step-In and Step-Up, and only when all 12 sessions are selected.
-// $30 per qualifying child, so two siblings on that package earn $60.
-export const BONUS_PLAN_ID = 5;
-export const BONUS_LEVELS = ["step-in", "step-up"];
-export const BONUS_SESSIONS = 12;
-export const BONUS_AMOUNT = 30;
-
-export function isBonusPlan(levelKey, planId) {
-  return Number(planId) === BONUS_PLAN_ID && BONUS_LEVELS.includes(levelKey);
-}
-
-export function extraBonusFor(levelKey, planId, sessionCount) {
-  if (!isBonusPlan(levelKey, planId)) return 0;
-  return (Number(sessionCount) || 0) >= BONUS_SESSIONS ? BONUS_AMOUNT : 0;
-}
-
 // The number shown next to a plan's name.
 export function planNumber(planId) {
   const plan = PLANS[planId];
@@ -195,7 +178,14 @@ export function householdQuote(entries) {
     const q = priceQuote(e.planId, e.sundayCount);
     return { index: i, planId: e.planId, sundays: e.sundayCount, subtotal: q ? q.total : 0, quote: q };
   });
-  return { rows, total: rows.reduce((s, r) => s + r.subtotal, 0) };
+  const subtotal = rows.reduce((sum, row) => sum + row.subtotal, 0);
+  const siblingDiscount = siblingDiscountFor(rows.length);
+  const packageSavings = rows.reduce((sum, row) => sum + (row.quote?.savings || 0), 0);
+  return {
+    rows, subtotal, siblingDiscount, packageSavings,
+    total: subtotal - siblingDiscount,
+    savings: packageSavings + siblingDiscount,
+  };
 }
 
 // Totals never come from the URL — always recomputed here.
@@ -368,7 +358,7 @@ export const LOCATION = {
 };
 
 export const POLICY_SUMMARY =
-  "You pay only for the Sundays you select, at the standard weekly rate per student. For enrollments of at least eight Sundays, package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. If fewer than eight Sundays remain, enroll in all remaining dates at standard rates; sibling discounts still apply, but package discounts and coupons do not. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.";
+  "You pay only for the Sundays you select, at the standard weekly rate per student. For enrollments of at least eight Sundays, package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. If fewer than eight Sundays remain, enroll in all remaining dates at standard rates. Sibling discounts still apply. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.";
 
 // ---------------------------------------------------------------------------
 // Payment options
@@ -462,42 +452,6 @@ export const PAYMENT_PLAN_CLOSED_NOTE =
 export const PRIVACY_SUMMARY = `${CHILD_PRIVACY_COPY.privacySummary.en} ${CHILD_PRIVACY_COPY.privacyPromise.en}`;
 export const PRIVACY_CONSENT_LABEL = CHILD_PRIVACY_COPY.privacyConsent.en;
 export const PRIVACY_CONSENT_HINT = CHILD_PRIVACY_COPY.privacyHint.en;
-
-// ---------------------------------------------------------------------------
-// Coupon codes
-// ---------------------------------------------------------------------------
-
-export const COUPONS = {
-  WELCOME10: { type: "percent", value: 10, label: "10% off", labelKey: "couponPercent10" },
-  FAMILY20: { type: "flat", value: 20, label: "$20 off", labelKey: "couponFlat20" },
-  // Case-by-case family assistance codes. Suffixes are random so a family
-  // given the $30 code cannot guess the $200 one. Rotate each term.
-  HC30TQ: { type: "flat", value: 30, label: "$30 off", labelKey: "couponFlat30" },
-  HC60MV: { type: "flat", value: 60, label: "$60 off", labelKey: "couponFlat60" },
-  HC90RB: { type: "flat", value: 90, label: "$90 off", labelKey: "couponFlat90" },
-  HC100JD: { type: "flat", value: 100, label: "$100 off", labelKey: "couponFlat100" },
-  HC200WS: { type: "flat", value: 200, label: "$200 off", labelKey: "couponFlat200" },
-};
-
-// Returns { code, type, value, label } for a valid code, or null.
-export function lookupCoupon(input) {
-  const code = String(input || "").trim().toUpperCase();
-  if (!code) return null;
-  const found = COUPONS[code];
-  return found ? { code, ...found } : null;
-}
-
-// Dollar amount a coupon takes off a subtotal, never more than the subtotal.
-export function couponDiscount(coupon, subtotal) {
-  if (!coupon) return 0;
-  const base = Math.max(0, Math.round(Number(subtotal) || 0));
-  const off = coupon.type === "percent"
-    ? Math.round((base * coupon.value) / 100)
-    : Math.round(coupon.value);
-  return Math.min(off, base);
-}
-
-export const COUPON_INVALID_MESSAGE = "That code isn't valid. Check the spelling and try again.";
 
 // ---------------------------------------------------------------------------
 // Date of birth

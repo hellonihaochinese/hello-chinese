@@ -1,4 +1,4 @@
-"""Server-side Spring 2027 date and household event validation."""
+"""Server-side Spring 2027 date, tuition and household event validation."""
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -40,7 +40,7 @@ def validate_registration(payload, today=None):
             raise ValueError("Invalid program or package.")
         if (level == "step-beyond" and plan in (4, 5)) or (level == "math" and plan != 6) or (level != "math" and plan == 6):
             raise ValueError("Package is not available for this program.")
-    validate_late_pricing(payload, children)
+    validate_pricing(payload, children)
     rsvp = payload.get("eventRsvp")
     if not isinstance(rsvp, dict) or rsvp.get("eventDate") != EVENT_DATE or type(rsvp.get("attending")) is not bool:
         raise ValueError("Missing or invalid celebration RSVP.")
@@ -54,8 +54,7 @@ def validate_registration(payload, today=None):
     return {"eventDate": EVENT_DATE, "attending": attending, "adults": adults,
             "children": children_count, "total": total}
 
-# Keep the late-registration pricing rule on the server too. A request cannot
-# bypass it by changing the quote or coupon fields in the browser.
+# Match the per-component rates and package tiers in src/data/enrollment.js.
 PLAN_COMPONENTS = {
     1: (("chinese", 1, 40),),
     2: (("chinese", 1, 40), ("tutoring", 1, 20)),
@@ -65,56 +64,102 @@ PLAN_COMPONENTS = {
     6: (("math", 1, 40),),
 }
 
-def validate_late_pricing(payload, children):
-    if all(len(c["sessionDates"]) >= MIN_SESSIONS for c in children):
-        return
-    # A valid late-term enrollment has fewer than eight eligible dates globally,
-    # so every child has to register for all remaining dates.
-    if payload.get("coupon") is not None:
-        raise ValueError("Coupon codes are not available for late registration.")
-    subtotal = 0
+PACKAGE_TIERS = {
+    "chinese": ((10, 360),),
+    "tutoring": ((10, 160), (20, 300)),
+    "math": ((10, 360),),
+}
+SIBLING_DISCOUNT = 30
+
+
+def _component_price(kind, units, unit_price, sessions):
+    # Packages depend on units of this component alone. A late enrollment
+    # below eight Sundays pays single rates even for ten or more tutoring hours.
+    if sessions < MIN_SESSIONS:
+        return units * unit_price
+    costs = [0]
+    for count in range(1, units + 1):
+        best = costs[-1] + unit_price
+        for size, price in PACKAGE_TIERS[kind]:
+            if count >= size:
+                best = min(best, costs[count - size] + price)
+        costs.append(best)
+    return costs[units]
+
+
+def _matches(row, **expected):
+    # JSON booleans must not count as dollar amounts or quantities.
+    return isinstance(row, dict) and all(
+        type(row.get(key)) is type(value) and row[key] == value
+        for key, value in expected.items()
+    )
+
+
+def _validate_child_price(child):
+    n = len(child["sessionDates"])
+    components = PLAN_COMPONENTS[child["planId"]]
+    quote = child.get("pricing")
+    rows = quote.get("components") if isinstance(quote, dict) else None
+    if not isinstance(rows, list) or len(rows) != len(components):
+        raise ValueError("Invalid tuition breakdown.")
+    rate = total = 0
+    for row, (kind, weekly_qty, unit_price) in zip(rows, components):
+        units = weekly_qty * n
+        regular = units * unit_price
+        price = _component_price(kind, units, unit_price, n)
+        if not _matches(row, key=kind, qty=units, regular=regular, price=price,
+                        savings=regular - price):
+            raise ValueError("Incorrect tuition component.")
+        rate += weekly_qty * unit_price
+        total += price
+    savings = rate * n - total
+    if not _matches(quote, sundays=n, perSundayRate=rate, regularTotal=rate * n,
+                    total=total, savings=savings, savingsApplied=savings > 0):
+        raise ValueError("Incorrect student tuition.")
+    return total, savings
+
+
+def validate_pricing(payload, children):
+    # Older clients may still send empty fields for the retired discounts.
+    coupon = payload.get("coupon")
+    if isinstance(coupon, dict):
+        coupon = coupon.get("code") or coupon.get("discount")
+    if coupon not in (None, "", 0) or any(
+        payload.get(key) not in (None, "", 0)
+        for key in ("consistencyBonus", "consistencyChildren")
+    ):
+        raise ValueError("These discounts are no longer available. Refresh and try again.")
+
+    subtotal = package_savings = 0
     for child in children:
-        n = len(child["sessionDates"])
-        components = PLAN_COMPONENTS[child["planId"]]
-        rate = sum(qty * unit_price for _, qty, unit_price in components)
-        expected = rate * n
-        quote = child.get("pricing")
-        if not isinstance(quote, dict) or any(quote.get(k) != v for k, v in {
-            "sundays": n, "perSundayRate": rate, "regularTotal": expected,
-            "total": expected, "savings": 0, "savingsApplied": False,
-        }.items()):
-            raise ValueError("Late registration must use standard tuition rates.")
-        rows = quote.get("components")
-        if not isinstance(rows, list) or len(rows) != len(components):
-            raise ValueError("Invalid tuition breakdown.")
-        for row, (kind, qty, unit_price) in zip(rows, components):
-            if not isinstance(row, dict) or any(row.get(k) != v for k, v in {
-                "key": kind, "qty": qty*n, "regular": qty*n*unit_price,
-                "price": qty*n*unit_price, "savings": 0,
-            }.items()):
-                raise ValueError("Invalid late registration tuition breakdown.")
-        subtotal += expected
-    sibling = 30 * (len(children) - 1)
+        price, savings = _validate_child_price(child)
+        subtotal += price
+        package_savings += savings
+    sibling = SIBLING_DISCOUNT * (len(children) - 1)
     total = subtotal - sibling
-    for k, expected in {
-        "householdSubtotal": subtotal, "siblingDiscount": sibling,
-        "consistencyBonus": 0, "consistencyChildren": 0, "packageSavings": 0,
-        "householdTotal": total, "householdSavings": sibling,
-    }.items():
-        if payload.get(k) != expected:
-            raise ValueError("Incorrect late registration household total.")
+    if not _matches(payload, householdSubtotal=subtotal, siblingDiscount=sibling,
+                    packageSavings=package_savings, householdTotal=total,
+                    householdSavings=package_savings + sibling):
+        raise ValueError("Incorrect household tuition.")
+    if "standardTuition" in payload and not _matches(
+        payload, standardTuition=subtotal + package_savings
+    ):
+        raise ValueError("Incorrect standard tuition.")
+
     payment = payload.get("payment")
     if not isinstance(payment, dict):
         raise ValueError("Invalid payment selection.")
     if payment.get("method") == "full":
-        if payment.get("amount") != total:
+        if not _matches(payment, amount=total):
             raise ValueError("Incorrect payment amount.")
     elif payment.get("method") == "plan":
         rows = payment.get("installments")
-        if (not isinstance(rows, list) or len(rows) < 2 or
-                any(not isinstance(r, dict) or type(r.get("amount")) is not int or
-                    r["amount"] < 0 for r in rows) or
-                sum(r["amount"] for r in rows) != total):
-            raise ValueError("Incorrect installment amounts.")
+        if not isinstance(rows, list) or len(rows) not in (2, 3):
+            raise ValueError("Invalid installment count.")
+        # paymentSchedule puts any rounding remainder in the first installment.
+        base, remainder = divmod(total, len(rows))
+        for index, row in enumerate(rows):
+            if not _matches(row, amount=base + (remainder if index == 0 else 0)):
+                raise ValueError("Incorrect installment amounts.")
     else:
         raise ValueError("Invalid payment selection.")

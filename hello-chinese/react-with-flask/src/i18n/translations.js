@@ -428,19 +428,10 @@ export const translations = {
     perStudentNote: { en: "Standard weekly rates shown are per student.", zh: "所示标准周单价为每位学生的价格。" },
     pickerTitle: { en: "Select Your Sundays", zh: "选择上课的周日" },
     noDates: { en: "No class dates remain available for this term.", zh: "本学期已没有可报名的上课日期。" },
-    bonusTitle: { en: "Extra Bonus — all 12 sessions", zh: "额外优惠——全部12次课" },
-    bonusBody: {
-      en: "Select all 12 sessions for this package and we will take an extra $30 off when we collect payment. Each sibling on this package earns their own $30.",
-      zh: "本套餐选择全部12次课，收取费用时我们将额外减免 $30。每位选择本套餐的孩子均可各自获得 $30 优惠。",
-    },
-    bonusEarned: {
-      en: "All 12 sessions selected — your $30 Extra Bonus will be applied when we collect payment.",
-      zh: "已选择全部12次课——收取费用时将为您减免 $30 额外优惠。",
-    },
     counter: { en: "{selected} of {total} Sundays selected", zh: "已选择 {selected} / {total} 个周日" },
     lateStandardPrice: {
-      en: "When fewer than eight class dates remain, all remaining dates must be selected at standard tuition rates. Sibling discounts still apply; package discounts and coupons do not.",
-      zh: "剩余正式课不足8次时，需报名全部剩余课次，按每节课原价计算。多孩优惠仍适用，不享受套餐折扣或优惠码。",
+      en: "When fewer than eight class dates remain, all remaining dates must be selected at standard tuition rates. Sibling discounts still apply.",
+      zh: "剩余正式课不足8次时，需报名全部剩余课次，按每节课原价计算。多孩优惠仍适用，不享受套餐折扣。",
     },
     hintReduced: {
       en: "Some Sundays in {term} have already passed. Choose at least {minimum} of the remaining Sundays to enroll.",
@@ -620,35 +611,12 @@ enrollReg: {
     fieldSubtotal: { en: "Subtotal", zh: "小计" },
 
     householdEyebrow: { en: "Household total", zh: "家庭合计" },
-    couponUnavailableLate: {
-      en: "For enrollments of fewer than eight class dates, standard rates apply. Sibling discounts still apply; coupons are unavailable.",
-      zh: "不足8次正式课按原价收费，多孩优惠仍适用，不接受优惠码。",
-    },
-    couponPlaceholder: { en: "Coupon code", zh: "优惠码" },
-    couponApply: { en: "Apply", zh: "使用" },
-    couponAppliedLine: { en: "{code} applied — {label}", zh: "已使用 {code} — {label}" },
-    couponRemove: { en: "Remove", zh: "取消" },
-    couponPercent10: { en: "10% off", zh: "9折优惠" },
-    couponFlat20: { en: "$20 off", zh: "减20美元" },
-    couponFlat30: { en: "$30 off", zh: "减30美元" },
-    couponFlat60: { en: "$60 off", zh: "减60美元" },
-    couponFlat90: { en: "$90 off", zh: "减90美元" },
-    couponFlat100: { en: "$100 off", zh: "减100美元" },
-    couponFlat200: { en: "$200 off", zh: "减200美元" },
-    couponInvalid: {
-      en: "That code isn't valid. Check the spelling and try again.",
-      zh: "该优惠码无效，请检查后重新输入。",
-    },
     subtotal: { en: "Subtotal", zh: "小计" },
     siblingDiscount: { en: "Sibling discount ({n} children)", zh: "多孩优惠（{n}个孩子）" },
-    consistencyRow: { en: "Extra Bonus ({n} child)", zh: "额外优惠（{n} 名学生）" },
-    couponRow: { en: "Coupon ({code})", zh: "优惠码（{code}）" },
     totalDue: { en: "Total due", zh: "应付总额" },
     youSave: { en: "You save {amount}", zh: "共省 {amount}" },
     savePackage: { en: "{amount} package savings", zh: "套餐优惠 {amount}" },
     saveSibling: { en: "{amount} sibling discount", zh: "多孩优惠 {amount}" },
-    saveConsistency: { en: "{amount} Extra Bonus", zh: "额外优惠 {amount}" },
-    saveCoupon: { en: "{amount} coupon {code}", zh: "优惠码{code} {amount}" },
     householdNoteOne: {
       en: "All rates are per student. Enroll a second child and the household saves {amount} more.",
       zh: "所有价格均为每位学生的费用。再为第二个孩子报名，家庭可再省 {amount}。",
@@ -683,8 +651,8 @@ enrollReg: {
 
     policyTitle: { en: "Enrollment, Make-Up & Refund Policy", zh: "报名、补课与退费政策" },
     policySummary: {
-      en: "You pay only for the Sundays you select, at the standard weekly rate per student. For enrollments of at least eight Sundays, package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. If fewer than eight dates remain, standard rates apply; sibling discounts remain available but package discounts and coupons do not. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.",
-      zh: "您只需为所选择的周日付费，按每位学生的标准周单价计算。报名至少8次时，某一项课程达到优惠数量，套餐优惠将自动生效——中文课、数学课与辅导课时各自独立计算。剩余不足8次时，需报名全部剩余课次，按原价收费，保留多孩优惠，不适用套餐优惠及优惠码。无需长期承诺。退费将按实际已付学费计算，并以书面形式逐项列明。",
+      en: "You pay only for the Sundays you select, at the standard weekly rate per student. For enrollments of at least eight Sundays, package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. If fewer than eight dates remain, standard rates apply. Sibling discounts still apply. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.",
+      zh: "您只需为所选择的周日付费，按每位学生的标准周单价计算。报名至少8次时，某一项课程达到优惠数量，套餐优惠将自动生效——中文课、数学课与辅导课时各自独立计算。剩余不足8次时，需报名全部剩余课次，按原价收费，保留多孩优惠，不适用套餐优惠。无需长期承诺。退费将按实际已付学费计算，并以书面形式逐项列明。",
     },
     policyMakeupFirst: {
       en: "If your child misses a class, we will first offer a make-up class on another available date.",

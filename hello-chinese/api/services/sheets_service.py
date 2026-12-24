@@ -171,7 +171,6 @@ def append_sunday_registration(payload):
         raise RuntimeError("Google Sheets credentials or spreadsheet ID missing.")
 
     parent = payload.get("parent") or {}
-    coupon = payload.get("coupon") or {}
     payment = payload.get("payment") or {}
     privacy = payload.get("privacy") or {}
     children = payload.get("children") or []
@@ -179,12 +178,11 @@ def append_sunday_registration(payload):
         return
 
     household = [
-        _num(payload.get("householdSubtotal") or payload.get("standardTuition")),
+        _num(payload.get("householdSubtotal")),
         _num(payload.get("packageSavings")),
         _num(payload.get("siblingDiscount")),
-        _num(payload.get("consistencyBonus")),
-        coupon.get("code", ""),
-        _num(coupon.get("discount")),
+        # Keep the three retired columns aligned with historical rows.
+        0, "", 0,
         _num(payload.get("householdTotal")),
         _num(payload.get("householdSavings")),
         payment.get("method", ""),

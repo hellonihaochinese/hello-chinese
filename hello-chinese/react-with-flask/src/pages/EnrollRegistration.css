@@ -58,16 +58,6 @@
 .household__total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:16px;font-size:13px;font-weight:700;letter-spacing:1.2px;color:#c9bfb0;text-transform:uppercase}
 .household__total strong{font-family:var(--font-serif);font-size:30px;font-weight:600;color:#fff;letter-spacing:0;text-transform:none}
 .household__note{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#a99e8d}
-.coupon{display:flex;gap:10px;flex-wrap:wrap;padding-top:16px}
-.coupon__input{flex:1;min-width:150px;padding:11px 14px;border-radius:9px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-family:inherit;font-size:14px;letter-spacing:.5px}
-.coupon__input::placeholder{color:#a99e8d;letter-spacing:0}
-.coupon__input:focus{outline:none;border-color:#e8b04b;background:rgba(255,255,255,.1)}
-.coupon__btn{padding:11px 20px;border-radius:9px;border:1.5px solid rgba(255,255,255,.32);background:transparent;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.coupon__btn:hover{background:#fff;color:#241d16;border-color:#fff}
-.coupon__applied{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:13.5px;font-weight:700;color:#e8b04b}
-.coupon__remove{border:none;background:none;padding:0;color:#a99e8d;font-family:inherit;font-size:12.5px;font-weight:600;text-decoration:underline;cursor:pointer}
-.coupon__remove:hover{color:#fff}
-.coupon__error{margin:12px 0 0;font-size:13.5px;font-weight:600;color:#f0a09a}
 .household__sub{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#c9bfb0;margin-top:14px}
 .household__sub+.household__sub{margin-top:8px}
 .household__sub--off{color:#e8b04b;font-weight:700}
