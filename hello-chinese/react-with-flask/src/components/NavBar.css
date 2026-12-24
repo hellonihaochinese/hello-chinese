@@ -22,6 +22,19 @@
 .navbar__logo { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; box-shadow: 0 4px 14px rgba(167, 38, 32, .24); }
 .navbar__brand-text { display: flex; flex-direction: column; min-width: 0; flex: 1; container-type: inline-size; line-height: 1; }
 .navbar__brand-name { font-family: var(--font-serif-en); font-size: clamp(15px, 9.3cqi, 21px); font-weight: 600; color: var(--color-text); letter-spacing: -.2px; line-height: 1.12; }
+/* The 2026 brand book's four-character wordmark. Keep the text for screen
+   readers, selection, printing and forced colors. */
+@media screen and (forced-colors: none) {
+  .navbar__brand-name > [lang="zh-CN"] {
+    display: inline-block;
+    width: 4.24em;
+    height: 1em;
+    vertical-align: .02em;
+    line-height: 1;
+    color: transparent;
+    background: url("../assets/hc-wordmark-zh.svg?inline") center / contain no-repeat;
+  }
+}
 .navbar__brand-sub { font-size: 10px; font-weight: 600; letter-spacing: 2.4px; color: var(--color-brand-dark); text-transform: uppercase; margin-top: 3px; text-wrap: balance; }
 
 .navbar__links { display: flex; align-items: center; gap: 2px; }
