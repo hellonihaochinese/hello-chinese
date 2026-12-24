@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 220" font-family="Arial, sans-serif">
+  <title>The Yard at 700 Pennsylvania Avenue SE, near Eastern Market Metro</title>
+  <rect width="340" height="220" fill="#efe9dc"/>
+  <!-- Simplified street plan, north up. -->
+  <path fill="#e3dccb" d="M0 0h80v45H0zM118 0h111v14H118zM268 0h72v17h-72zM270 43h70v59h-70zM0 137h80v39H0zM0 204h80v16H0zM122 204h112v16H122zM272 204h68v16h-68z"/>
+  <path fill="#cddfc5" d="M0 60l86 38v18H0zM112 112l123 54v18H112zM264 151v-35h76v69z"/>
+  <path stroke="#fffdf7" stroke-width="18" fill="none" d="M99 0v220M251 0v220M0 27h340M0 193h340"/>
+  <path stroke="#fffdf7" stroke-width="26" d="M-10 41L350 199"/>
+  <path fill="#e6bcb0" stroke="#cd8c7f" d="M116 44h81v70l-81-35z"/>
+  <g fill="#586256" font-size="13" text-anchor="middle">
+    <text transform="translate(104 49) rotate(-90)">7th St SE</text>
+    <text transform="translate(256 73) rotate(-90)">8th St SE</text>
+    <text x="32" y="32">C St SE</text>
+    <text transform="translate(127 106) rotate(23.7)" font-size="14">Pennsylvania Ave SE</text>
+  </g>
+  <g transform="translate(153 83)">
+    <ellipse rx="10" ry="3" fill="#933e30" opacity=".28"/>
+    <path d="M0 0C-4-7-16-16-16-27a16 16 0 1 1 32 0C16-16 4-7 0 0Z" fill="#a72620" stroke="#fffdf7" stroke-width="2"/>
+    <circle cy="-27" r="5.5" fill="#fffdf7"/>
+    <rect x="-46" y="-75" width="92" height="28" rx="6" fill="#244b3e"/>
+    <text y="-55" font-size="17" font-weight="700" fill="white" text-anchor="middle">The Yard</text>
+  </g>
+  <g transform="translate(127 154)">
+    <rect x="-13" y="-13" width="26" height="26" rx="5" fill="#244b3e" stroke="#fffdf7" stroke-width="2"/>
+    <text y="6" text-anchor="middle" font-weight="700" font-size="17" fill="white">M</text>
+    <text y="30" text-anchor="middle" font-size="14" font-weight="bold" fill="#244b3e">Eastern Market</text>
+  </g>
+</svg>

@@ -75,7 +75,10 @@
 .enroll-hero__art {
   position: absolute; inset: 0;
   background-image: url("../assets/enroll-hero.png");
-  background-size: cover; background-position: center;
+  /* Cap the image height so ultrawide windows don't crop 你好中文. */
+  background-size: auto clamp(100%, 56.28vw, 165%);
+  background-position: right 36%;
+  background-repeat: no-repeat;
 }
 .enroll-hero__scrim {
   position: absolute; inset: 0; pointer-events: none;

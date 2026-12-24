@@ -60,6 +60,34 @@ a.footer__contact:hover { color: var(--color-brand); }
 .footer__contact--static { cursor: default; }
 .footer__contact-icon { flex: none; display: flex; color: var(--color-brand); margin-top: 1px; }
 
+/* One large tap target, including the street address and offline map. */
+.footer__map {
+  display:block;
+  margin-top:12px;
+  border:1px solid #d7cbb3;
+  border-radius:10px;
+  overflow:hidden;
+  background:#fffbf2;
+  font-size:14px;
+  line-height:1.45;
+  text-decoration:none;
+}
+.footer__map img {display:block;width:100%;height:auto;}
+.footer__address {display:block;padding:12px 14px;color:var(--color-text-soft);}
+.footer__address strong {display:block;color:#244b3e;font-size:15px;margin-bottom:3px;}
+.footer__directions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:10px 14px;
+  min-height:44px;
+  color:#fff;
+  background:#244b3e;
+  font-weight:600;
+}
+.footer__map:is(:hover,:focus-visible) .footer__directions {background:#173e30;text-decoration:underline;}
+
 /* Bottom bar */
 .footer__bottom { background: var(--color-brand); color: rgba(255, 255, 255, .9); }
 .footer__bottom-inner { max-width: 1180px; margin: 0 auto; padding: 16px clamp(20px, 5vw, 56px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
@@ -79,7 +107,7 @@ a.footer__contact:hover { color: var(--color-brand); }
 }
 
 /* Updated site-wide navigation; preserve the original brand and contact icons. */
-.footer__grid {max-width:1300px;grid-template-columns:minmax(0,1.45fr) minmax(0,.95fr) minmax(0,1.1fr) minmax(0,1.2fr);gap:clamp(20px,3vw,44px);}
+.footer__grid {max-width:1300px;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) minmax(0,1.05fr) minmax(246px,1.35fr);gap:clamp(20px,3vw,44px);}
 .footer__yt,.footer__youtube {background:var(--color-brand);border-color:var(--color-brand);color:#fff;}
 .footer__youtube:hover {filter:brightness(.9);}
 .footer__youtube-icon {color:#fff;}
@@ -92,4 +120,19 @@ a.footer__contact:hover { color: var(--color-brand); }
 .hc-site .footer__link,.hc-site .footer__contact {color:var(--hc-muted);}
 .hc-site .footer__link:hover,.hc-site .footer__contact:hover {color:var(--hc-red);}
 @media(max-width:950px){.footer__grid{grid-template-columns:repeat(2,minmax(0,1fr));}.footer__brandblock{grid-column:1/-1;}}
+@media(min-width:521px) and (max-width:950px) {
+  .footer__col--contact {
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:3vw;
+    align-content:start;
+    grid-template-rows:auto auto 1fr;
+  }
+  .footer__map {grid-column:2;grid-row:1/4;margin-top:0;}
+  .footer__contact {align-self:start;}
+}
+@media(min-width:521px) and (max-width:575px) {
+  .footer__contact {gap:6px;font-size:13px;}
+}
 @media(max-width:520px){.footer__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;}.footer__col:last-child{grid-column:1/-1;}.footer__bottom-right{font-size:12px;}.footer__bottom-en{font-size:12px;}}

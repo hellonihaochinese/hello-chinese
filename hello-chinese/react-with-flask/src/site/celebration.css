@@ -7,7 +7,6 @@
   overflow-wrap:anywhere;
 }
 .hc-site:has(.hc-festival) .hc-mobile-actions {display:none;}
-.hc-site:has(.hc-festival) {padding-bottom:0;}
 .hc-festival-notes {border-top:4px solid var(--hc-green);background:#e8ecdf;}
 .hc-festival-notes h2,.hc-festival-result h2 {font-size:clamp(30px,3.2vw,42px);}
 .hc-festival-notes h3 {margin-top:20px;padding-top:20px;border-top:1px solid #bfcbbd;font-size:27px;}

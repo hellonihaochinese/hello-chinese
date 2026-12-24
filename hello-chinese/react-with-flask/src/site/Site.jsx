@@ -46,12 +46,20 @@ function Header() {
     </div>
   </header>;
 }
-function Footer() {
-  const c = useCopy();
-  return <><SharedFooter/><div className="hc-mobile-actions"><Button to="/programs" outline>{c("Find a Class", "查找课程")}</Button><Button to="/free-trial">{c("Free Trial", "免费试听")}</Button></div></>;
-}
 export function SiteLayout() {
-  return <div className="hc-site" style={{ "--hc-cover": `url("${cover}")` }}><a className="hc-skip" href="#hc-main">Skip to content</a><Header/><main id="hc-main"><Outlet/></main><Footer/></div>;
+  const c = useCopy();
+  return <div className="hc-site" style={{ "--hc-cover": `url("${cover}")` }}>
+    <div className="hc-page-scroll">
+      <a className="hc-skip" href="#hc-main">Skip to content</a>
+      <Header/>
+      <main id="hc-main"><Outlet/></main>
+      <SharedFooter/>
+    </div>
+    <div className="hc-mobile-actions">
+      <Button to="/programs" outline>{c("Find a Class", "查找课程")}</Button>
+      <Button to="/free-trial">{c("Free Trial", "免费试听")}</Button>
+    </div>
+  </div>;
 }
 function SectionTitle({ title, subtitle, zh, center }) {
   return <div className={"hc-section-title" + (center ? " hc-center" : "")}><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}{zh && <p className="hc-kai" lang="zh">{zh}</p>}</div>;
@@ -69,7 +77,10 @@ function Hero() {
     </>, <h1 lang="zh-CN"><Slogan/></h1>)}
     <p className="hc-hero-sub">{c("At Hello Chinese, we believe in inspiring the next generation through language learning and connecting the world through cultural experiences.","在你好中文，我们希望通过语言学习启发下一代，用文化体验让世界彼此相连。")}</p>
     <Button to="/programs">{c("Enroll for Spring 2027", "2027 春季课程报名")} →</Button>
-  </div><div className="hc-hero-photo"><img src="/assets/hc-ink-green-hero.png" alt={c("Three children in red Hello Chinese shirts learning together", "三位身穿你好中文红色校服的孩子一起学习")} /></div></section>;
+  </div><div className="hc-hero-photo">
+    <img src="/assets/hc-hero-classroom.webp" width={1536} height={1024} fetchPriority="high"
+      alt={c("Three children in red Hello Chinese shirts sitting together with an open picture book", "三个孩子穿着你好中文的红色校服并排坐在桌前，桌上摊着一本绘本")} />
+  </div></section>;
 }
 function Schedule({ detail = false }) {
   const c = useCopy();
@@ -172,9 +183,9 @@ function Invite({home = false}) {
   </div></section>;
 }
 export function SiteHome() {return <><Hero/><WhatWeOffer/><InOurClassroom/><FAQList/><Invite home/></>;}
-function PageHeader({ title, subtitle, crumbs = [], about = false }) {
+function PageHeader({ title, subtitle, crumbs = [] }) {
   const c = useCopy();
-  return <div className={"hc-page-heading" + (about ? " hc-page-heading-about" : "")}><div className="hc-wrap"><nav className="hc-crumb" aria-label={c("Breadcrumb", "当前位置")}><Link to="/">{c("Home", "首页")}</Link>{crumbs.map(([label,to]) => <span key={to}> / <Link to={to}>{label}</Link></span>)}<span> / {title}</span></nav><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></div>;
+  return <div className="hc-page-heading"><div className="hc-wrap"><nav className="hc-crumb" aria-label={c("Breadcrumb", "当前位置")}><Link to="/">{c("Home", "首页")}</Link>{crumbs.map(([label,to]) => <span key={to}> / <Link to={to}>{label}</Link></span>)}<span> / {title}</span></nav><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></div>;
 }
 export function SitePrograms() {
   const c = useCopy();
@@ -228,7 +239,7 @@ export function SiteFAQ() {
 export function SiteAbout() {
   const c = useCopy();
   return <>
-    <PageHeader about title={c("About Us", "关于我们")} subtitle="Hello Chinese · 你好中文"/>
+    <PageHeader title={c("About Us", "关于我们")} subtitle="Hello Chinese · 你好中文"/>
     <section className="hc-wrap hc-about-story">
       <div><SectionTitle title={c("It Starts with Ni Hao", "从你好开始")} />
         <p>{c("Hello Chinese began in Washington, DC, founded by two educators with experience in Chinese language classrooms and cross-cultural education. We believe language is more than a subject—it is a bridge to the world.", "你好中文始于美国华盛顿特区，由两位一线中文教育者共同创建。我们长期深耕美国语言教育与跨文化交流领域，相信语言不仅是一门学科，更是一座连接世界的桥梁。")}</p>

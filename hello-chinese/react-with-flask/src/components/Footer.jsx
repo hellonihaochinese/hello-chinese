@@ -1,4 +1,6 @@
 import { NavLink } from "react-router-dom";
+import { LOCATION } from "../data/enrollment";
+import campusMap from "../assets/eastern-market-map.svg";
 import logo from "../assets/logo-panda.png";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translations } from "../i18n/translations";
@@ -7,6 +9,9 @@ import "../styles/variables.css";
 import "./Footer.css";
 
 const YOUTUBE_URL = "https://www.youtube.com/@HelloChinese-ow3dw/videos";
+
+const destination = encodeURIComponent(`${LOCATION.street}, ${LOCATION.city}`);
+const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
 
 function Footer() {
   const { t, lang } = useLanguage();
@@ -60,7 +65,7 @@ function Footer() {
           <NavLink to="/#yct-hsk" className="footer__link">YCT &amp; HSK</NavLink>
         </div>
 
-        <div className="footer__col">
+        <div className="footer__col footer__col--contact">
           <div className="footer__col-head">{t("footer.contactHead")}</div>
           <a href="mailto:hello.nihao.chinese@gmail.com" className="footer__contact">
             <span className="footer__contact-icon" aria-hidden="true">
@@ -79,15 +84,18 @@ function Footer() {
             </span>
             301-919-5863
           </a>
-          <a className="footer__contact" href="https://www.google.com/maps/search/?api=1&amp;query=700%20Pennsylvania%20Ave%20SE%2C%20Washington%20DC%2020003" target="_blank" rel="noopener noreferrer">
-            <span className="footer__contact-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z" />
-                <circle cx="12" cy="10" r="2.6" />
-              </svg>
+          <a className="footer__map" href={directionsUrl} target="_blank" rel="noopener noreferrer">
+            <img src={campusMap} width="340" height="220" loading="lazy"
+              alt={c("Map showing The Yard near Eastern Market Metro", "位置示意图，邻近 Eastern Market 地铁站")} />
+            <span className="footer__address">
+              <strong>{c("The Yard · Flagship Campus", "The Yard · 旗舰教学点")}</strong>
+              {LOCATION.street}<br />{LOCATION.city}
             </span>
-            <span>
-              {c("The Yard · Flagship Campus","The Yard · 旗舰教学点")}<br />700 Pennsylvania Ave. SE<br />Washington, DC 20003
+            <span className="footer__directions">
+              {c("Open in Google Maps", "用 Google 地图导航")}
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M3 13 13 3M3 3h10v10" />
+              </svg>
             </span>
           </a>
         </div>

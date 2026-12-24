@@ -70,6 +70,12 @@ try {
     assert.ok(nav, "main nav");
     for(const name of ["Our Programs","Why Hello Chinese","Parents FAQ","About Us","Book Free Trial"]) assert.ok(nav.includes(name), name);
     assert.ok(nav.includes('href="/about-us"'), "About Us link");
+    const footerMap = markup.match(/<a class="footer__map"[^>]*>[\s\S]*?<\/a>/)?.[0];
+    assert.ok(footerMap?.includes("<img") && footerMap.includes("The Yard · Flagship Campus"));
+    assert.ok(footerMap.includes("700 Pennsylvania Ave. SE") && footerMap.includes("Washington, DC 20003"));
+    const directions = new URL(footerMap.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
+    assert.equal(directions.origin + directions.pathname, "https://www.google.com/maps/dir/");
+    assert.equal(directions.searchParams.get("destination"), "700 Pennsylvania Ave. SE, Washington, DC 20003");
     if (path === "/events/lunar-new-year" && celebrationOpen()) {
       for (const name of ["parentName","email","phone","adults","childCount","enrolled","name-0","age-0","grade-0"]) {
         assert.ok(markup.includes('name="'+name+'"'),name);
@@ -115,6 +121,7 @@ try {
       assert.ok(markup.includes('<strong>YCT</strong><span>(Youth Chinese Test)</span><span lang="zh-CN">青少年汉语考试</span>'));
       assert.ok(markup.includes('<strong>HSK</strong><span>(Chinese Proficiency Test)</span><span lang="zh-CN">汉语水平考试</span>'));
       assert.match(markup, /<a class="hc-resource-preview hc-learning-resources"[^>]+@HelloChinese-ow3dw\/videos[^>]*><img/);
+      assert.match(markup, /class="hc-hero-photo"><img [^>]*src="\/assets\/hc-hero-classroom\.webp"/);
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("从你好开始，与世界相见！"));
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("从一间课堂，到一个不断成长的语言文化社区。"));
       assert.equal(markup.match(/class="hc-sc-punct" lang="zh-CN">[，。！]/g)?.length, 4);
