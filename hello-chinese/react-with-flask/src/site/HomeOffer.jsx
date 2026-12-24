@@ -29,6 +29,13 @@ export function CampusTiles() {
   </Link>)}</div>;
 }
 
+const titleDashes = <span className="hc-title-dashes">--</span>;
+
+function EventTitle({ title }) {
+  const [name, edition] = title.split(" -- ");
+  return edition ? <>{name} <span className="hc-event-edition">{titleDashes} {edition}</span></> : name;
+}
+
 export function CultureTimeline() {
   const c = useCopy();
   const open = celebrationOpen();
@@ -43,14 +50,14 @@ export function CultureTimeline() {
     </svg>
     <ol className="hc-event-timeline">{events.map(event => <li key={event.title}>
       <div className="hc-event-photo"><img className={event.photoClass} src={"/assets/"+event.image} alt={c(event.title,event.zh)} loading="lazy"/></div>
-      <div className="hc-event-copy"><p className="hc-event-date">{c(event.date,event.dateZh)}</p><h3>{c(event.title,event.zh)}</h3><p className="hc-event-place">{event.location}</p><p>{c(event.detail,event.detailZh)}</p></div>
+      <div className="hc-event-copy"><p className="hc-event-date">{c(event.date,event.dateZh)}</p><h3>{c(<EventTitle title={event.title}/>,event.zh)}</h3><p className="hc-event-place">{event.location}</p><p>{c(event.detail,event.detailZh)}</p></div>
     </li>)}</ol>
     <article className="hc-event-next hc-panel">
       <div>
         <p className="hc-kicker">{open
           ? c("COMING NEXT · FEBRUARY 7, 2027","即将举行 · 2027 年 2 月 7 日")
           : c("FEBRUARY 7, 2027","2027 年 2 月 7 日")}</p>
-        <h3>{c(<>Hello Chinese Lunar New Year Celebration <span className="hc-keep">2027 --</span> <span className="hc-keep">Year of the Goat</span></>,"2027 春节庆祝活动")}</h3>
+        <h3>{c(<>Hello Chinese Lunar New Year Celebration <span className="hc-keep">2027 {titleDashes}</span> <span className="hc-keep">Year of the Goat</span></>,"2027 春节庆祝活动")}</h3>
         <p className="hc-event-place">The Yard · Eastern Market, Washington, DC</p>
         {open && <>
           <p>{c("Join us to welcome the Year of the Goat with cultural activities and community celebration.","一起迎接羊年，在丰富的文化活动中与社区家庭共庆新春。")}</p>
@@ -113,7 +120,7 @@ export function WhatWeOffer() {
   const c = useCopy();
   return <div className="hc-offers"><section id="weekend-programs" className="hc-offer-section hc-weekend-offer hc-wrap">
     <div className="hc-offer-title"><h2>{c(
-      <>Find a Location <span className="hc-keep">Near You --</span> <span className="hc-program-name">Weekend Chinese Learning Programs</span></>,
+      <>Find a Location <span className="hc-keep">Near You {titleDashes}</span> <span className="hc-program-name">Weekend Chinese Learning Programs</span></>,
       "查找附近的教学点 · 周末学习项目"
     )}</h2></div>
     <div className="hc-weekend-copy">

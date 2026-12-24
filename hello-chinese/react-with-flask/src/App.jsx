@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   HashRouter,
@@ -30,6 +31,7 @@ import Terms from "./pages/Terms";
 
 import { SiteLayout, SiteHome, SitePrograms, SiteWeekend, SiteCampus, SitePersonalized, SiteWhy, SiteFAQ, SiteAbout, SiteTrial, SiteCelebration } from "./site/Site";
 import ScrollToTop from "./components/ScrollToTop";
+const PlacementPage = lazy(() => import("./site/PlacementPage"));
 const Router = import.meta.env.MODE === "hc-preview" ? HashRouter : BrowserRouter;
 function App() {
   return (
@@ -58,6 +60,11 @@ function App() {
             <Route path="/events/lunar-new-year" element={<SiteCelebration />} />
             <Route path="/free-trial" element={<SiteTrial />} />
           </Route>
+          <Route path="/placement" element={
+            <Suspense fallback={<div className="hc-site" role="status">Loading… / 加载中…</div>}>
+              <PlacementPage />
+            </Suspense>
+          } />
           <Route path="/Enroll" element={<EnrollOverview />} />
           <Route path="/Enroll/Saturday" element={<EnrollSaturday />} />
           <Route path="/Enroll/Private" element={<EnrollPrivate />} />

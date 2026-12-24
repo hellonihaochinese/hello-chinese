@@ -372,6 +372,18 @@ html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:bal
 .hc-offer-title p:not(.hc-kicker) {margin-top:8px;color:var(--hc-muted);font-size:18px;}
 .hc-offer-title .hc-kicker {margin-bottom:9px;}
 .hc-keep {white-space:nowrap;}
+/* The heading font has a rising hyphen. Keep the text and use two level strokes. */
+.hc-title-dashes {
+  display:inline-block;
+  width:.68em;
+  height:.075em;
+  border-inline:.29em solid currentColor;
+  vertical-align:.23em;
+  overflow:hidden;
+  white-space:nowrap;
+  text-indent:1em;
+}
+.hc-event-edition {display:inline-block;vertical-align:top;max-width:100%;text-wrap:balance;}
 .hc-weekend-copy {margin-bottom:22px;max-width:870px;}
 .hc-weekend-offer .hc-offer-title h2 {font-size:clamp(30px,3.6vw,48px);line-height:1.12;text-wrap:balance;}
 .hc-weekend-offer .hc-program-name {display:inline-block;max-width:100%;vertical-align:top;text-wrap:balance;}

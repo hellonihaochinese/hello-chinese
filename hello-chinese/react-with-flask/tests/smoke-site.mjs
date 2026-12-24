@@ -125,7 +125,8 @@ try {
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("从你好开始，与世界相见！"));
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("从一间课堂，到一个不断成长的语言文化社区。"));
       assert.equal(markup.match(/class="hc-sc-punct" lang="zh-CN">[，。！]/g)?.length, 4);
-      assert.ok(markup.includes("<h3>Lunar New Year Celebration -- Year of the Dragon</h3>"));
+      assert.ok(markup.replace(/<[^>]+>/g, "").includes("Lunar New Year Celebration -- Year of the Dragon"));
+      assert.equal(markup.split('<span class="hc-title-dashes">--</span>').length - 1, 3);
       assert.ok(markup.includes('<p class="hc-event-place">The Yard, Washington, DC</p>'));
       assert.match(markup, /Hello Journey Program · International Study Tours<\/p>\s*<h2>China Study Tour<\/h2>/);
       assert.ok(markup.includes("Our 2026 Journey in China"));

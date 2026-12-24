@@ -4,6 +4,9 @@ from dotenv import load_dotenv
 from services.spring_registration import validate_registration, validate_trial_date
 from services.lunar_new_year import EventClosed, normalize_event_registration
 from services.trial_interest import normalize_trial_interest
+from services.placement import PlacementClosed, normalize_placement
+from services.placement_email import send_placement_confirmation, send_placement_notification
+from services.placement_sheet import append_placement_registration
 from services.email_service import (
     check_event_destination,
     send_event_registration_email,
@@ -127,6 +130,39 @@ def saturday_interest_email():
         app.logger.exception("Saturday Interest List sheet append failed")
     
     return jsonify({"message": "OK"}), 200
+
+
+@app.route("/placement-rsvp", methods=["POST"])
+def placement_rsvp():
+    try:
+        data = normalize_placement(request.get_json(silent=True))
+    except PlacementClosed as exc:
+        return jsonify(error=str(exc)), 410
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+
+    try:
+        # Apply the same staging inbox and test-sheet restrictions before any write.
+        check_event_destination(data["email"])
+        created = append_placement_registration(data)
+    except Exception:
+        app.logger.error("Placement registration could not be saved")
+        return jsonify(error="Could not save your RSVP. Please try again or contact Hello Chinese."), 503
+
+    def deliver(send, recipient):
+        try:
+            send(data)
+            return True
+        except Exception:
+            # Never log family details or ask families to rebook a saved place.
+            app.logger.error("Placement %s email failed after save", recipient)
+            return False
+
+    return jsonify(
+        success=True, duplicate=not created,
+        emailSent=created and deliver(send_placement_confirmation, "parent"),
+        teamNotified=created and deliver(send_placement_notification, "team"),
+    )
 
 
 @app.route("/lunar-new-year-registration", methods=["POST"])

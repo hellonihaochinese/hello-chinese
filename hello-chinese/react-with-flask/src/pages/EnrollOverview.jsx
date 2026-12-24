@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import NavBar from "../components/NavBar";
+import { PlacementLink } from "../site/Placement";
 import Footer from "../components/Footer";
 import { useLanguage } from "../i18n/LanguageContext";
 import "../styles/variables.css";
@@ -21,6 +22,7 @@ function EnrollOverview() {
   return (
     <div className="enroll-overview">
       <NavBar />
+      <PlacementLink />
 
       {/* Part 1 — warm, brand-led hero (replaces the old dark header band) */}
       <section className="enroll-hero">

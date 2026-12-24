@@ -68,6 +68,7 @@ export const faqs = [
     aZh: "当然可以！家长不会中文也能支持孩子学习。我们提供适合在家使用的线上学习资源。如果您对孩子的作业或学习有任何疑问，欢迎随时发邮件给教学团队，老师会及时回复。",
   },
   {
+    placement: true,
     q: "Which level is right for my child?", qZh: "我的孩子适合哪个级别？",
     a: "We consider each child’s age, Chinese language background, prior learning experience, and current proficiency. Students will also complete a brief placement assessment to help us better understand their learning needs and recommend the most suitable class level.",
     aZh: "我们会综合考虑孩子的年龄、接触和使用中文的情况、以往的学习经历和目前的中文水平。孩子还会参加一次简短的分班测评，帮助我们了解孩子的学习需求，推荐最适合的班级。",
