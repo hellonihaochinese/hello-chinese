@@ -40,16 +40,60 @@ export const personalized = [
   ]},
 ];
 export const reasons = [
-  { title: "Experienced Teachers", zh: "专业教师", detail: "Our lead teachers bring Chinese immersion classroom experience.", detailZh: "我们的主讲教师拥有中文沉浸式课堂教学经验。" },
-  { title: "Our Own Curriculum", zh: "自主研发课程", detail: "YCT/HSK-aligned, with original picture books and practice.", detailZh: "结合 YCT/HSK 学习目标，配套原创绘本与练习。" },
-  { title: "Rich Learning Resources", zh: "丰富学习资源", detail: "Bilingual follow-up emails, YouTube learning videos, and home practice materials.", detailZh: "双语课后邮件、YouTube 学习视频及家庭练习资料。" },
-  { title: "Small Class Settings", zh: "小班教学", detail: "No more than eight students per class, with room for every child to participate and receive individual attention.", detailZh: "每班不超过八名学生，让每个孩子有更多参与和获得个别指导的机会。" },
+  {
+    title: "Professional Teachers", zh: "专业教师",
+    detail: "All our teachers have at least three years of teaching experience in Chinese immersion classrooms.",
+    detailZh: "我们的每位老师都拥有至少三年的中文沉浸式课堂教学经验。",
+  },
+  {
+    title: "Our Own Curriculum", zh: "自主研发课程",
+    detail: "HSK- and YCT-aligned curriculum featuring original picture books, classroom exercises, and take-home workbooks, all developed by our teachers with at least three years of teaching experience in Chinese immersion programs.",
+    detailZh: "我们的课程对接 HSK 和 YCT，配套原创绘本、课堂练习和课后练习册。这些教材均由拥有至少三年中文沉浸式教学经验的老师自主研发。",
+  },
+  {
+    title: "Rich Learning Resources", zh: "丰富学习资源",
+    detail: "After-class follow-up emails with lesson highlights and guidance for parents, along with a dedicated YouTube channel featuring online resources to help children reinforce their learning at home.",
+    detailZh: "课后，老师会通过邮件分享本节课的学习重点和家长辅导建议。孩子还可以通过我们的 YouTube 频道获取学习资源，在家巩固课堂所学。",
+  },
+  {
+    title: "Small Class Settings", zh: "小班教学",
+    detail: "Small class sizes with a 1:5 teacher-to-student ratio, ensuring personalized attention and meaningful learning experiences for every child.",
+    detailZh: "我们采用小班教学，师生比为 1:5。老师能根据每个孩子的需要给予个别指导，让孩子在课堂活动中学有所获。",
+  },
 ];
 export const faqs = [
-  { q: "Can I support my child if I don’t speak Chinese?", qZh: "家长不会中文，也能帮助孩子学习吗？", a: "Yes. Our bilingual follow-up materials and at-home practice help families support learning even if they do not speak Chinese.", aZh: "可以。我们的双语课后资料与家庭练习，帮助不会中文的家长也能陪伴孩子学习。" },
-  { q: "Which level is right for my child?", qZh: "我的孩子适合哪个级别？", a: "We consider current Chinese proficiency, prior experience, and developmental readiness. A free trial helps us get to know your child and recommend a suitable class.", aZh: "我们综合考虑中文水平、学习经历与发展阶段，通过试听了解孩子并推荐适合的课程。" },
-  { q: "Can my child make up a missed class?", qZh: "缺课可以补课吗？", a: "Please contact our team about the arrangements for your program. Availability and policies may differ by class.", aZh: "请联系我们了解所报名课程的具体安排，补课政策可能因课程而异。" },
-  { q: "How do we enroll after a free trial?", qZh: "试听后如何报名？", a: "After the trial, our team will discuss a suitable program with your family and share the current enrollment details.", aZh: "试听后，老师会与您沟通适合的课程及最新报名信息。" },
+  {
+    q: "Can I support my child if I don’t speak Chinese?", qZh: "家长不会中文，也能帮助孩子学习吗？",
+    a: "Absolutely! Families do not need a Chinese-speaking background. We provide online resources for at-home learning, and our dedicated teaching team offers timely email support for any questions about homework or learning.",
+    aZh: "当然可以！家长不会中文也能支持孩子学习。我们提供适合在家使用的线上学习资源。如果您对孩子的作业或学习有任何疑问，欢迎随时发邮件给教学团队，老师会及时回复。",
+  },
+  {
+    q: "Which level is right for my child?", qZh: "我的孩子适合哪个级别？",
+    a: "We consider each child’s age, Chinese language background, prior learning experience, and current proficiency. Students will also complete a brief placement assessment to help us better understand their learning needs and recommend the most suitable class level.",
+    aZh: "我们会综合考虑孩子的年龄、接触和使用中文的情况、以往的学习经历和目前的中文水平。孩子还会参加一次简短的分班测评，帮助我们了解孩子的学习需求，推荐最适合的班级。",
+  },
+  {
+    q: "Can my child make up a missed class?", qZh: "缺课可以补课吗？",
+    a: "Yes! Missed classes are recorded in our Enrollment Tracker. Families have two flexible options:",
+    aZh: "可以！我们会在 Enrollment Tracker（报名记录表）中记录孩子的缺课情况。您可以从以下两种方式中任选一种。",
+    options: [
+      {
+        label: "Make-up Class", labelZh: "本学期补课",
+        text: "Attend a class on an available date that your child has not already registered for within the same semester.",
+        textZh: "在本学期内，选择一个孩子尚未报名且有空位的上课日期补课。",
+      },
+      {
+        label: "Class Credit", labelZh: "下学期抵扣",
+        text: "Carry the unused class credit forward and apply it toward tuition for the following semester.",
+        textZh: "将未使用的课时结转到下一学期，用于抵扣下学期的学费。",
+      },
+    ],
+  },
+  {
+    q: "How do we enroll after a free trial?", qZh: "试听后如何报名？",
+    a: "After the free trial, our team will recommend the most suitable class level and corresponding program packages based on your child’s learning needs. Families can then enroll directly through our website.",
+    aZh: "免费试听后，老师会根据孩子的学习需求，推荐最适合的班级和相应的课程套餐。您可以直接在官网报名。",
+  },
   { q: "Are online classes available?", qZh: "可以参加线上课程吗？", a: "Yes. We offer online small-group Chinese classes and one-on-one Chinese lessons. Private math lessons are offered in person.", aZh: "可以。我们提供线上中文小组课与一对一中文课；数学一对一课程为线下教学。" },
   { q: "Where can I find current tuition and dates?", qZh: "如何了解最新学费与日期？", a: "Current Sunday and personalized program schedules and tuition are available on their enrollment pages. Please contact us for details at other locations.", aZh: "周日及个性化课程的最新课表与学费可在报名页面查看；其他教学点的详细信息请联系我们。" },
 ];
