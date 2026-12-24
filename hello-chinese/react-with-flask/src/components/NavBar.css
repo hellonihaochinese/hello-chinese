@@ -13,10 +13,16 @@
 }
 
 .navbar__brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+.navbar > .navbar__brand { min-width: 0; flex: 1; max-width: 520px; }
+@media (max-width: 400px) {
+  .navbar { gap: 8px; padding-inline: 14px; }
+  .navbar__brand { gap: 8px; }
+  .navbar .navbar__brand-sub { letter-spacing: .8px; line-height: 1.25; }
+}
 .navbar__logo { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; box-shadow: 0 4px 14px rgba(167, 38, 32, .24); }
-.navbar__brand-text { display: flex; flex-direction: column; line-height: 1; }
-.navbar__brand-name { font-family: var(--font-serif); font-size: 21px; font-weight: 600; color: var(--color-text); letter-spacing: -.2px; }
-.navbar__brand-sub { font-size: 10px; font-weight: 600; letter-spacing: 2.4px; color: var(--color-brand-dark); text-transform: uppercase; margin-top: 3px; }
+.navbar__brand-text { display: flex; flex-direction: column; min-width: 0; flex: 1; container-type: inline-size; line-height: 1; }
+.navbar__brand-name { font-family: var(--font-serif-en); font-size: clamp(15px, 9.3cqi, 21px); font-weight: 600; color: var(--color-text); letter-spacing: -.2px; line-height: 1.12; }
+.navbar__brand-sub { font-size: 10px; font-weight: 600; letter-spacing: 2.4px; color: var(--color-brand-dark); text-transform: uppercase; margin-top: 3px; text-wrap: balance; }
 
 .navbar__links { display: flex; align-items: center; gap: 2px; }
 

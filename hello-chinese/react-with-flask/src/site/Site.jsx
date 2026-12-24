@@ -7,6 +7,7 @@ import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
 import { WhatWeOffer, InOurClassroom, CampusTiles } from "./HomeOffer";
 import SharedFooter from "../components/Footer";
+import BrandName from "../components/BrandName";
 import "../styles/variables.css";
 import "../components/NavBar.css";
 import "./site.css";
@@ -28,8 +29,11 @@ function Header() {
     <div className="hc-season">{c("SPRING 2027 ENROLLMENT · AGES 2½–12", "2027 春季课程 · 2 岁半至 12 岁")}</div>
     <div className="hc-header-main hc-wrap">
       <Link to="/" className="navbar__brand">
-        <img className="navbar__logo" src={logo} alt="Hello Chinese" />
-        <span className="navbar__brand-text"><span className="navbar__brand-name">Hello Chinese</span><span className="navbar__brand-sub">{t("nav.brandSub")}</span></span>
+        <img className="navbar__logo" src={logo} alt="" />
+        <span className="navbar__brand-text">
+          <BrandName className="navbar__brand-name"/>
+          <span className="navbar__brand-sub">{t("nav.brandSub")}</span>
+        </span>
       </Link>
       <nav className="hc-nav" aria-label={c("Main navigation", "主导航")}><div className="hc-nav-links">
         <NavLink to="/programs">{c("Our Programs", "我们的课程")}</NavLink>

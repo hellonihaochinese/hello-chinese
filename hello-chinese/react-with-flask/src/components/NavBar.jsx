@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import logo from "../assets/logo-panda.png";
 import { useLanguage } from "../i18n/LanguageContext";
+import BrandName from "./BrandName";
 import "../styles/variables.css";
 import "./NavBar.css";
 
@@ -14,9 +15,9 @@ function NavBar() {
   return (
     <nav className="navbar">
       <NavLink to="/" className="navbar__brand">
-        <img className="navbar__logo" src={logo} alt="HelloChinese panda logo" />
+        <img className="navbar__logo" src={logo} alt="" />
         <span className="navbar__brand-text">
-          <span className="navbar__brand-name">Hello Chinese</span>
+          <BrandName className="navbar__brand-name" />
           <span className="navbar__brand-sub">{t("nav.brandSub")}</span>
         </span>
       </NavLink>

@@ -136,9 +136,13 @@ html[lang="zh"] .pfoot__name {
   letter-spacing: 1px;
 }
 
-/* The brand name stays Latin in both languages. */
-html[lang="zh"] .navbar__brand-name {
-  font-family: var(--font-serif-en);
+/* Match the two scripts by their visible letter height in both languages. */
+.navbar__brand-name [lang="zh-CN"],
+.footer__brand-name [lang="zh-CN"] {
+  font-family: var(--font-zh-brand);
+  font-size: .82em;
+  letter-spacing: .025em;
+  white-space: nowrap;
 }
 
 /* Descriptor / eyebrow treatment (Part 4) */

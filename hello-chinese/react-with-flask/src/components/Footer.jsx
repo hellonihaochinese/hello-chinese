@@ -1,6 +1,8 @@
 import { NavLink } from "react-router-dom";
 import logo from "../assets/logo-panda.png";
 import { useLanguage } from "../i18n/LanguageContext";
+import { translations } from "../i18n/translations";
+import BrandName from "./BrandName";
 import "../styles/variables.css";
 import "./Footer.css";
 
@@ -15,13 +17,16 @@ function Footer() {
       <div className="footer__grid">
         <div className="footer__brandblock">
           <div className="footer__brand">
-            <img className="footer__logo" src={logo} alt="Hello Chinese panda logo" />
+            <img className="footer__logo" src={logo} alt="" />
             <span className="footer__brand-text">
-              <span className="footer__brand-name">Hello Chinese</span>
+              <BrandName className="footer__brand-name" />
               <span className="footer__descriptor">{c("LANGUAGE LEARNING & CULTURAL EXCHANGE", "语言学习与跨文化交流")}</span>
             </span>
           </div>
-          <p className="footer__tagline">{t("footer.tagline")}</p>
+          <p className="footer__tagline">
+            <span lang="en">{translations.footer.tagline.en}</span>
+            <span lang="zh-CN">{translations.footer.tagline.zh}！</span>
+          </p>
           <a className="footer__youtube" href={YOUTUBE_URL} target="_blank" rel="noreferrer">
             <span className="footer__youtube-icon" aria-hidden="true">
               <svg width="20" height="14" viewBox="0 0 24 17" fill="none">

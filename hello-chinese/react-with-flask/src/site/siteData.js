@@ -42,8 +42,8 @@ export const personalized = [
 export const reasons = [
   {
     title: "Professional Teachers", zh: "专业教师",
-    detail: "All our teachers have at least three years of teaching experience in Chinese immersion classrooms.",
-    detailZh: "我们的每位老师都拥有至少三年的中文沉浸式课堂教学经验。",
+    detail: "Our teaching team brings together young, passionate educators with at least three years of classroom teaching experience in Chinese immersion programs. We share a genuine love for teaching and working with children.",
+    detailZh: "我们的团队由一群年轻、热情的老师组成，每位老师都拥有至少三年的中文沉浸式课堂教学经验。我们热爱教学，也真心喜欢和孩子们在一起。",
   },
   {
     title: "Our Own Curriculum", zh: "自主研发课程",
@@ -57,8 +57,8 @@ export const reasons = [
   },
   {
     title: "Small Class Settings", zh: "小班教学",
-    detail: "Small class sizes with a 1:5 teacher-to-student ratio, ensuring personalized attention and meaningful learning experiences for every child.",
-    detailZh: "我们采用小班教学，师生比为 1:5。老师能根据每个孩子的需要给予个别指导，让孩子在课堂活动中学有所获。",
+    detail: "We keep our classes small, aiming for a teacher-to-student ratio of 1:5 to give each child more individualized attention and support.",
+    detailZh: "我们坚持小班教学，力求将师生比保持在 1:5，让老师有更多时间关注每个孩子的需要，给予有针对性的指导和支持。",
   },
 ];
 export const faqs = [
