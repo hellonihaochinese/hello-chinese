@@ -122,7 +122,16 @@ export function InOurClassroom() {
   // The available photographs document real teachers and classroom participation.
   // A separate resource link avoids representing a generic classroom photo as a textbook sample.
   return <section className="hc-wrap hc-classroom" id="our-classroom"><div className="hc-offer-title"><p className="hc-kicker">{c("WHY HELLO CHINESE","为什么选择你好中文")}</p><h2>{c("In Our Classroom","走进我们的课堂")}</h2></div>
-    <div className="hc-classroom-feature"><img src="/assets/hc-campus-silver-spring.webp" alt={c("Families and children learning together in a real Hello Chinese classroom","你好中文真实课堂中一起学习的家庭与孩子")} loading="lazy"/><div><blockquote>{c("At Hello Chinese, everything we do begins with the child. We believe every child deserves to be seen, understood, and supported as they learn and grow in their own way.","在你好中文，我们做的每一件事都从孩子出发。我们相信，每个孩子都值得被看见、被理解，也值得在按自己的节奏学习和成长时得到支持。")}</blockquote><p>{c("Our Shared Beliefs","我们共同的教育理念")}</p><Link className="hc-text-link" to="/why-hello-chinese">{c("Explore Our Approach","了解教学理念")} →</Link></div></div>
+    <div className="hc-classroom-feature">
+      <img
+        src="/assets/hc-guided-practice-1620.webp"
+        srcSet="/assets/hc-guided-practice-810.webp 810w, /assets/hc-guided-practice-1620.webp 1620w"
+        sizes="(max-width: 850px) calc(100vw - 34px), min(59vw, 722px)"
+        width="1620" height="1080" loading="lazy"
+        alt={c("A Hello Chinese teacher points to a workbook as a child follows along with a pencil", "你好中文老师指着练习册，孩子握着铅笔跟着看")}
+      />
+      <div><blockquote>{c("At Hello Chinese, everything we do begins with the child. We believe every child deserves to be seen, understood, and supported as they learn and grow in their own way.","在你好中文，我们做的每一件事都从孩子出发。我们相信，每个孩子都值得被看见、被理解，也值得在按自己的节奏学习和成长时得到支持。")}</blockquote><p>{c("Our Shared Beliefs","我们共同的教育理念")}</p><Link className="hc-text-link" to="/why-hello-chinese">{c("Explore Our Approach","了解教学理念")} →</Link></div>
+    </div>
     <div className="hc-classroom-cards">{reasons.map((item,i) => <article key={item.title} className="hc-classroom-card">
       {i===0 && <img src="/assets/hc-teachers.webp" alt={c("Hello Chinese teaching team","你好中文教学团队")} loading="lazy"/>}
       {i===1 && <div className="hc-resource-preview"><img src="/assets/hc-classroom-2023.webp" alt={c("Early Hello Chinese language-learning activity","你好中文早期语言学习活动")} loading="lazy"/></div>}

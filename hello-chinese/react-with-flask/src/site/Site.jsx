@@ -232,7 +232,15 @@ export function SiteAbout() {
         <p>{c("Our original curriculum brings together language learning, cultural experiences, and international learning exchanges. We help children use Chinese in authentic situations and understand the diversity of the world through local cultural experiences.", "我们以自主研发课程教材为基础，融合语言学习、文化活动体验与国际游学交流，让孩子在真实场景中学习语言，在本土文化体验中理解世界的多样性。")}</p>
         <p>{c("Through language, culture, and innovative education, we hope to serve more families in the United States and China with meaningful, caring learning experiences—starting with a simple “Ni Hao.”", "未来，我们希望通过语言、文化与创新教育赋能更多中美家庭，为学生提供高质量、有温度的语言学习体验，让孩子们从一句“你好”开始，与更大的世界相见。")}</p>
       </div>
-      <div className="hc-about-art hc-story-art"><img src="/assets/hc-about-story.webp" alt={c("Watercolor brand illustration of the two Hello Chinese founders holding a red banner", "你好中文两位创办人的水彩品牌插画")}/></div>
+      <div className="hc-about-art hc-story-art">
+        <img
+          src="/assets/hc-founders-outdoors.webp"
+          srcSet="/assets/hc-founders-outdoors-810.webp 810w, /assets/hc-founders-outdoors.webp 2168w"
+          sizes="(max-width: 850px) min(100vw - 34px, 620px), min(46vw, 560px)"
+          width="2168" height="1452"
+          alt={c("The founders of Hello Chinese lead a lesson with hand gestures as children sit with them on blankets outdoors", "你好中文的两位创办人和孩子们围坐在草地上的毯子上，边做手势边上中文课")}
+        />
+      </div>
     </section>
     <section className="hc-about-values"><div className="hc-wrap hc-values-grid">
       <div className="hc-about-art hc-values-art"><img src="/assets/hc-about-values.webp" alt={c("Watercolor illustration of three children learning together", "三个孩子一起学习的水彩插画")}/></div>

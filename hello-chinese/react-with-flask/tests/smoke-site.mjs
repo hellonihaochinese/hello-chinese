@@ -88,8 +88,14 @@ try {
       assert.ok(markup.includes("1:5 teacher-to-student ratio"));
       assert.ok(!markup.includes("No more than eight students"));
     }
+    if (path === "/about-us") {
+      assert.match(markup, /class="hc-about-art hc-story-art"><img [^>]*src="\/assets\/hc-founders-outdoors\.webp"/);
+      assert.ok(markup.includes("/assets/hc-about-values.webp"));
+    }
     if (path === "/") {
       checkLocationIntro(markup);
+      assert.match(markup, /class="hc-classroom-feature"><img [^>]*src="\/assets\/hc-guided-practice-1620\.webp"/);
+      assert.ok(markup.includes("/assets/hc-campus-silver-spring.webp"), "keep the original campus photo");
       const activity = markup.match(/<article class="hc-event-next hc-panel">([\s\S]*?)<\/article>/)?.[1];
       assert.equal(activity.match(/<a /g)?.length || 0,celebrationOpen()?1:0);
       if (celebrationOpen()) {
