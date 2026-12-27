@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, useParams } from "react-router-dom";
 import logo from "../assets/logo-panda.png";
 import cover from "../assets/enroll-hero.png";
 import { useLanguage } from "../i18n/LanguageContext";
-import { campuses, levels, personalized, reasons, faqs, programPlacement, tutoring, mathProgram, assessmentContent, values } from "./siteData";
+import { campuses, levels, personalized, faqs, homeFaqs, tutoring, mathProgram, assessmentContent, values } from "./siteData";
 import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
 import { WhatWeOffer, InOurClassroom, CampusTiles } from "./HomeOffer";
@@ -126,21 +126,17 @@ function Personalized({ detail = false }) {
     {detail && <div className="hc-enroll-link"><Button to="/Enroll/Personalized" green>{c("View Tuition & Enrollment Options", "查看学费与报名选项")}</Button><p className="hc-muted hc-small">{c("See the current session packages, payment options and schedule information.", "查看最新课时套餐、付款方式与时间安排。")}</p></div>}
   </div></section>;
 }
-function Why({ detail = false }) {
-  const c = useCopy();
-  return <section className="hc-why hc-wrap"><div className="hc-section-heading"><SectionTitle title={c("Why Hello Chinese", "为什么选择你好中文")} subtitle={c("What your child gains here", "孩子在这里，获得什么")} zh="孩子在这里，获得什么"/>{!detail && <Link className="hc-text-link" to="/why-hello-chinese">{c("Explore Our Approach", "了解教学理念")} →</Link>}</div><div className="hc-reasons">{reasons.map((item, i) => <article key={item.title}><span className="hc-reason-symbol hc-kai" aria-hidden="true">{["壹","贰","叁","肆"][i]}</span><h3>{c(item.title, item.zh)}</h3><p>{c(item.detail, item.detailZh)}</p></article>)}</div></section>;
-}
 function FAQList({ detail = false }) {
   const c = useCopy();
   return <section className="hc-faq">
     <div className={"hc-wrap hc-faq-grid" + (detail ? " hc-all-faq" : "")}>
       {!detail && <div>
         <p className="hc-kicker">FAQ</p>
-        <SectionTitle title={c("Questions, answered", "家长常问")} subtitle="Frequently Asked Questions" zh="家长常问"/>
-        <Link className="hc-text-link" to="/faq">{c("View All FAQs", "查看所有问题")} →</Link>
+        <SectionTitle title={c("Questions, answered", "家长常问")}/>
+        <Link className="hc-text-link" to="/faq">{c("View All Questions", "查看所有问题")} →</Link>
       </div>}
       <div className="hc-questions">
-        {(detail ? faqs : faqs.slice(0, 6)).map(item => (
+        {(detail ? faqs : homeFaqs).map(item => (
           <details key={item.q}>
             <summary>{c(item.q, item.qZh)}<span aria-hidden="true"></span></summary>
             <p>{c(item.a, item.aZh)}</p>
@@ -209,17 +205,6 @@ export function SitePersonalized() {
   const c = useCopy();
   return <><PageHeader title={c("Personalized Programs", "个性化课程")} crumbs={[[c("Programs","课程"),"/programs"]]} subtitle={c("Learn at your child’s pace.", "因材施教，循序渐进。")}/><Personalized detail/><Invite/></>;
 }
-function LearningPathway() {
-  const c = useCopy();
-  return <section className="hc-wrap hc-pathway">
-    <SectionTitle title={c("Our Chinese Program Structure", "我们的中文课程体系")} subtitle={c(programPlacement.en,programPlacement.zh)} />
-    <div className="hc-learning-grid">{levels.slice(0,3).map(item => <article key={item.name} className="hc-panel hc-level-card"><h3>{item.name}</h3><p className="hc-level-time">{item.time}</p><p>{c(item.description,item.zh)}</p></article>)}</div>
-    <div className="hc-support-grid">
-      <article className="hc-panel"><h3>{c("Pre- & After-Class Tutoring Support", "课前与课后中文辅导")}</h3><p>{c(tutoring.en,tutoring.zh)}</p></article>
-      <article className="hc-panel"><h3>{c("Our Math Program", "我们的数学课程")}</h3><p className="hc-level-time">{levels[3].time}</p><div className="hc-grade-groups"><span>K–1</span><span>{c("Grades 2–3","2–3 年级")}</span><span>{c("Grades 4–5","4–5 年级")}</span></div><p>{c(mathProgram.en,mathProgram.zh)}</p></article>
-    </div>
-  </section>;
-}
 function Assessments() {
   const c = useCopy();
   return <section className="hc-assessments" id="yct-hsk-pathway"><div className="hc-wrap">
@@ -232,7 +217,15 @@ function Assessments() {
 }
 export function SiteWhy() {
   const c = useCopy();
-  return <><PageHeader title={c("Why Hello Chinese", "为什么选择你好中文")}/><Why detail/><LearningPathway/><Assessments/><Invite/></>;
+  return <>
+    <PageHeader title={c("Why Hello Chinese", "为什么选择你好中文")}/>
+    <section className="hc-why hc-wrap">
+      <SectionTitle title={c("What your child gains here", "孩子在这里，获得什么")}/>
+      <InOurClassroom detail/>
+    </section>
+    <Assessments/>
+    <Invite/>
+  </>;
 }
 export function SiteFAQ() {
   const c = useCopy();

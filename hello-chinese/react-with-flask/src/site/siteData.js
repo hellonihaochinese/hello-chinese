@@ -72,6 +72,7 @@ export const faqs = [
     q: "Which level is right for my child?", qZh: "我的孩子适合哪个级别？",
     a: "We consider each child’s age, Chinese language background, prior learning experience, and current proficiency. Students will also complete a brief placement assessment to help us better understand their learning needs and recommend the most suitable class level.",
     aZh: "我们会综合考虑孩子的年龄、接触和使用中文的情况、以往的学习经历和目前的中文水平。孩子还会参加一次简短的分班测评，帮助我们了解孩子的学习需求，推荐最适合的班级。",
+    homeOrder: 3,
   },
   {
     q: "Can my child make up a missed class?", qZh: "缺课可以补课吗？",
@@ -99,21 +100,23 @@ export const faqs = [
     q: "What’s the minimum age to join Hello Chinese?", qZh: "孩子最早几岁可以加入你好中文？",
     a: "Our youngest learners join Step-In between the ages of 2½ and 3. Every Step-In teacher has taught pre-K in a Chinese immersion program.",
     aZh: "孩子最早可以在两岁半到三岁之间加入 Step-In。每位 Step-In 老师都曾在中文沉浸式项目中教授学前班（Pre-K）。",
+    homeOrder: 1,
   },
   {
     q: "Can my child join if they’ve never studied Chinese?", qZh: "孩子从未学过中文，可以参加吗？",
     a: "Absolutely! Step-In offers a dedicated class for beginners. Our experienced teachers guide children through their first words and phrases in Chinese. No prior experience in a Chinese immersion program is required.",
     aZh: "当然可以！Step-In 设有专门的零基础班，由经验丰富的老师带领孩子从简单的中文词句学起。孩子无需有中文基础，也不必参加过中文沉浸式项目。",
+    homeOrder: 2,
   },
   { q: "Are online classes available?", qZh: "可以参加线上课程吗？", a: "Yes. We offer online small-group Chinese classes and one-on-one Chinese lessons. Private math lessons are offered in person.", aZh: "可以。我们提供线上中文小组课与一对一中文课；数学一对一课程为线下教学。" },
   { q: "Where can I find current tuition and dates?", qZh: "如何了解最新学费与日期？", a: "Current Sunday and personalized program schedules and tuition are available on their enrollment pages. Please contact us for details at other locations.", aZh: "周日及个性化课程的最新课表与学费可在报名页面查看；其他教学点的详细信息请联系我们。" },
 ];
 
+export const homeFaqs = faqs
+  .filter(item => item.homeOrder)
+  .sort((a, b) => a.homeOrder - b.homeOrder);
+
 // Content adapted from the provided 2027 program description and YCT & HSK guide.
-export const programPlacement = {
-  en: "We offer three levels of Chinese instruction based primarily on each child’s language foundation and proficiency, alongside developmental readiness. Our goal is to support every child at the right stage of learning.",
-  zh: "我们以孩子的中文基础与实际语言水平为主要依据，并结合发展阶段安排三个级别的中文课程，让每个孩子在适合自己的阶段学习。",
-};
 export const tutoring = {
   en: "Optional pre- and after-class tutoring sessions help students review class content, receive homework support, strengthen areas that need additional practice, and build confidence through read-alouds, role-play, guided practice, and individualized support.",
   zh: "我们提供可选的课前与课后中文辅导，通过课堂内容复习、作业支持、针对性练习、朗读、角色扮演和个别指导，帮助孩子巩固学习成果并增强自信。",

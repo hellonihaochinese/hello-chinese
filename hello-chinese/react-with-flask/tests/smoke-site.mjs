@@ -11,12 +11,16 @@ const server = await createServer({server:{middlewareMode:true}, appType:"custom
 try {
   globalThis.localStorage = {getItem(){return "en";},setItem(){}};
   const m = await server.ssrLoadModule("/src/site/Site.jsx");
+  const {default: StudyTourInterest} = await server.ssrLoadModule("/src/site/StudyTourInterest.jsx");
   const {LanguageProvider, useLanguage} = await server.ssrLoadModule("/src/i18n/LanguageContext.jsx");
   function checkBrand(html) {
     for (const name of ["navbar__brand-name", "footer__brand-name"]) {
       assert.ok(html.includes(`class="${name}" lang="en">Hello Chinese — <span lang="zh-CN">你好中文</span>`), name);
     }
     assert.ok(html.includes('<p class="footer__tagline"><span lang="en">Meet the World Through Chinese.</span><span lang="zh-CN">从你好开始，与世界相见！</span></p>'));
+  }
+  function questions(html) {
+    return Array.from(html.matchAll(/<summary>([^<]+)<span/g), match => match[1]);
   }
   function checkLocationIntro(html) {
     const intro = html.match(/<div class="hc-weekend-copy">([\s\S]*?)<\/div>/)?.[1];
@@ -45,6 +49,7 @@ try {
   registration.set("enrolled","yes");
   assert.equal(familyRegistration(registration,"zh").enrolled,true);
   const routes = [
+    ["/study-tour-interest",StudyTourInterest,"Join the interest list"],
     ["/events/lunar-new-year",m.SiteCelebration,"Lunar New Year Celebration"],
     ["/",m.SiteHome,"Meet the World"],
     ["/programs",m.SitePrograms,"Online Chinese Classes"],
@@ -54,7 +59,7 @@ try {
     ["/programs/weekend/silver-spring",m.SiteCampus,"Silver Spring"],
     ["/programs/weekend/rockville",m.SiteCampus,"Rockville"],
     ["/programs/personalized",m.SitePersonalized,"In-Person Private Classes"],
-    ["/why-hello-chinese",m.SiteWhy,"Our Chinese Program Structure"],
+    ["/why-hello-chinese",m.SiteWhy,"What your child gains here"],
     ["/faq",m.SiteFAQ,"Frequently Asked Questions"],
     ["/about-us",m.SiteAbout,"What Do We Believe?"],
     ["/free-trial?program=rockville",m.SiteTrial,"Submit Trial Request"],
@@ -76,6 +81,18 @@ try {
     const directions = new URL(footerMap.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
     assert.equal(directions.origin + directions.pathname, "https://www.google.com/maps/dir/");
     assert.equal(directions.searchParams.get("destination"), "700 Pennsylvania Ave. SE, Washington, DC 20003");
+    if (path === "/study-tour-interest") {
+      const form = markup.match(/<form[\s\S]*?<\/form>/)[0];
+      for (const field of ["name", "email", "adults", "children", "notes"]) {
+        assert.ok(form.includes('name="'+field+'"'), field);
+      }
+      const pattern = form.match(/type="email"[^>]*pattern="([^"]+)"/)[1];
+      const validEmail = new RegExp("^(?:" + pattern + ")$");
+      assert.match("parent+trip@example.org",validEmail);
+      assert.doesNotMatch("parent@example",validEmail);
+      assert.ok(!form.includes("mailto:") && !form.includes("childName"));
+      assert.ok(form.includes("does not reserve a spot") && form.includes("No payment"));
+    }
     if (path === "/events/lunar-new-year" && celebrationOpen()) {
       for (const name of ["parentName","email","phone","adults","childCount","enrolled","name-0","age-0","grade-0"]) {
         assert.ok(markup.includes('name="'+name+'"'),name);
@@ -84,17 +101,27 @@ try {
       assert.ok(markup.includes("Register My Family"));
     }
     if (path === "/" || path === "/faq") {
-      assert.equal(markup.match(/<details>/g)?.length,path === "/" ? 6 : 8);
+      assert.equal(markup.match(/<details>/g)?.length,path === "/" ? 3 : 8);
       assert.ok(markup.includes("2½ and 3") && markup.includes("has taught pre-K"));
       assert.ok(markup.includes("dedicated class for beginners") && markup.includes("No prior experience"));
+      assert.ok(markup.includes("brief placement assessment"));
+    }
+    if (path === "/faq") {
       assert.ok(markup.includes("Families do not need a Chinese-speaking background."));
       assert.ok(markup.includes("timely email support"));
-      assert.ok(markup.includes("brief placement assessment"));
       assert.ok(markup.includes("enroll directly through our website"));
       assert.ok(markup.includes("Enrollment Tracker"));
       assert.match(markup, /<ul class="hc-faq-options">\s*<li><strong>Make-up Class:<\/strong>[^<]*within the same semester\.<\/li>\s*<li><strong>Class Credit:<\/strong>[^<]*for the following semester\.<\/li>/);
     }
-    if (path === "/" || path === "/why-hello-chinese") {
+    if (path === "/why-hello-chinese") {
+      assert.equal(markup.match(/<h[12]>Why Hello Chinese<\/h[12]>/g)?.length, 1);
+      assert.equal(markup.match(/class="hc-classroom-card"/g)?.length, 4);
+      assert.match(markup, /<a class="hc-resource-preview hc-learning-resources"[^>]+@HelloChinese-ow3dw\/videos[^>]*><img/);
+      assert.ok(!markup.includes("hc-reasons") && !markup.includes("Our Chinese Program Structure"));
+      assert.ok(!markup.includes("hc-pathway") && !markup.includes("Pre- &amp; After-Class Tutoring Support"));
+      assert.ok(markup.includes('id="yct-hsk-pathway"') && markup.includes("AP Chinese"));
+      for (const name of ["YCT","HSK","Small Class Settings","Our Own Curriculum","Rich Learning Resources"]) assert.ok(markup.includes(name),name);
+      assert.ok(!markup.includes("Ages 3–6") && !markup.includes("Ages 7–10"));
       assert.ok(markup.includes("Professional Teachers") && markup.includes("Our teaching team brings together young, passionate educators with at least three years of classroom teaching experience in Chinese immersion programs. We share a genuine love for teaching and working with children."));
       assert.ok(markup.includes("HSK- and YCT-aligned curriculum") && markup.includes("take-home workbooks"));
       assert.ok(markup.includes("lesson highlights and guidance for parents") && markup.includes("dedicated YouTube channel"));
@@ -107,6 +134,14 @@ try {
     }
     if (path === "/") {
       checkLocationIntro(markup);
+      assert.deepEqual(questions(markup), [
+        "What’s the minimum age to join Hello Chinese?",
+        "Can my child join if they’ve never studied Chinese?",
+        "Which level is right for my child?",
+      ]);
+      assert.match(markup, /href="\/faq"[^>]*>View All Questions/);
+      assert.ok(!markup.includes("hc-classroom-card") && !markup.includes("Professional Teachers"));
+      assert.match(markup, /href="\/why-hello-chinese"[^>]*>Explore Our Approach/);
       assert.match(markup, /class="hc-classroom-feature"><img [^>]*src="\/assets\/hc-guided-practice-1620\.webp"/);
       assert.ok(markup.includes("/assets/hc-campus-silver-spring.webp"), "keep the original campus photo");
       const activity = markup.match(/<article class="hc-event-next hc-panel">([\s\S]*?)<\/article>/)?.[1];
@@ -117,10 +152,12 @@ try {
       }
       assert.ok(!activity.includes("Enroll for Spring") && !activity.includes("mailto:"));
       assert.ok(markup.includes("Meaningful milestones for every Chinese language learner."));
-      assert.ok(markup.includes("Hello Chinese offers authorized HSK and YCT (International Chinese Proficiency Tests) examination services and helps students prepare for these internationally recognized assessments, sponsored by <strong>the Center for Language Education and Cooperation (CLEC) under China’s Ministry of Education</strong>."));
+      assert.ok(markup.includes("Hello Chinese offers authorized HSK and YCT examination services."));
+      assert.ok(markup.includes("<strong>sponsored by the Center for Language Education and Cooperation (CLEC) under China’s Ministry of Education</strong>"));
+      assert.ok(markup.includes("We welcome all Chinese language learners to take these exams, earn official certificates, and celebrate their progress."));
+      assert.ok(markup.includes('href="/why-hello-chinese#yct-hsk-pathway"'));
       assert.ok(markup.includes('<strong>YCT</strong><span>(Youth Chinese Test)</span><span lang="zh-CN">青少年汉语考试</span>'));
       assert.ok(markup.includes('<strong>HSK</strong><span>(Chinese Proficiency Test)</span><span lang="zh-CN">汉语水平考试</span>'));
-      assert.match(markup, /<a class="hc-resource-preview hc-learning-resources"[^>]+@HelloChinese-ow3dw\/videos[^>]*><img/);
       assert.match(markup, /class="hc-hero-photo"><img [^>]*src="\/assets\/hc-hero-classroom\.webp"/);
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("从你好开始，与世界相见！"));
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("从一间课堂，到一个不断成长的语言文化社区。"));
@@ -130,6 +167,10 @@ try {
       assert.ok(markup.includes('<p class="hc-event-place">The Yard, Washington, DC</p>'));
       assert.match(markup, /Hello Journey Program · International Study Tours<\/p>\s*<h2>China Study Tour<\/h2>/);
       assert.ok(markup.includes("Our 2026 Journey in China"));
+      const tour = markup.match(/<section id="china-study-tour"[\s\S]*?<\/section>/)[0];
+      assert.ok(tour.includes("In the summer of 2026, our inaugural study tour brought families to Beijing, Jinan, Qufu, and Tai’an to experience China’s rich history and culture firsthand."));
+      assert.match(tour, /href="\/study-tour-interest"[^>]*>I’m Interested/);
+      assert.ok(!tour.includes("mailto:"));
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("Find a Location Near You -- Weekend Chinese Learning Programs"));
       assert.ok(activity.replace(/<[^>]+>/g, "").includes("Hello Chinese Lunar New Year Celebration 2027 -- Year of the Goat"));
       assert.ok(markup.includes('<p class="hc-hero-sub">At Hello Chinese, we inspire the next generation through meaningful language learning and authentic cultural experiences, empowering them to explore, understand, and connect with the world.</p>'));
@@ -139,7 +180,7 @@ try {
       ]);
       assert.ok(cards[0].includes('<span class="hc-campus-badge">The Yard</span>'));
       assert.ok(cards.every(card => !card.includes("<p>")), "Avoid repeated locations on the home cards");
-      for (const name of ["Our Chinese Cultural Events","Bringing culture into students’ lives to be seen, experienced, and truly understood.","Embassy of the People&#x27;s Republic of China, Washington, DC","LANGUAGE · CULTURE · CONNECTION","four learning locations","February 2024","February 2026","April 2026","Explore Our Programs","Chinese Proficiency Certificates","authorized HSK and YCT","cross-cultural exchange","everything we do begins with the child","Our Shared Beliefs","Enroll for Spring 2027","The Yard","Georgetown","Silver Spring","Rockville","Cultural Events","China Study Tour","Authorized YCT &amp; HSK Exam Services","Learning at Hello Chinese","Small Class Settings","13 days"]) assert.ok(markup.includes(name),name);
+      for (const name of ["Our Chinese Cultural Events","Bringing culture into students’ lives to be seen, experienced, and truly understood.","Embassy of the People&#x27;s Republic of China, Washington, DC","LANGUAGE · CULTURE · CONNECTION","four learning locations","February 2024","February 2026","April 2026","Explore Our Programs","Chinese Proficiency Certificates","authorized HSK and YCT","cross-cultural exchange","everything we do begins with the child","Our Shared Beliefs","Enroll for Spring 2027","The Yard","Georgetown","Silver Spring","Rockville","Cultural Events","China Study Tour","Authorized YCT &amp; HSK Exam Services","Learning at Hello Chinese","13 days"]) assert.ok(markup.includes(name),name);
       const main=markup.match(/<main id="hc-main">[\s\S]*?<\/main>/)[0];
       assert.ok(!main.split('<section class="hc-faq"')[0].includes("Step-In") && !main.includes("Personalized Programs"), "homepage excludes timetable and personalized cards");
       for (const id of ["dc-the-yard","georgetown","silver-spring","rockville"]) assert.ok(main.includes('href="/programs/weekend/'+id+'"'));
@@ -164,6 +205,7 @@ try {
       assert.ok(flagship.includes('href="/free-trial?program=dc-the-yard"'));
     }
     if (path === "/programs/weekend/dc-the-yard") {
+      for (const name of ["Step-In","Step-Up","Step-Beyond","Learning Support Session","Math Enrichment"]) assert.ok(markup.includes(name), name);
       assert.ok(markup.includes('href="/Enroll/Sunday"'), "legacy Sunday registration retained");
       assert.ok(markup.includes('href="/free-trial?program=dc-the-yard"'), "unified dated trial link");
     }
@@ -183,10 +225,6 @@ try {
         const expected = new Intl.DateTimeFormat("en-US", {timeZone:"UTC", month:"short", day:"numeric"}).format(new Date(iso));
         assert.equal(label, expected, iso);
       }
-    }
-    if (path === "/why-hello-chinese") {
-      for (const name of ["YCT","HSK","AP Chinese","Grades 2–3","Grades 4–5","Pre- &amp; After-Class Tutoring Support"]) assert.ok(markup.includes(name),name);
-      assert.ok(!markup.includes("Ages 3–6") && !markup.includes("Ages 7–10"));
     }
     if (path === "/") {
       checkLocationIntro(markup);
@@ -216,13 +254,28 @@ try {
   checkLocationIntro(chinese);
   checkBrand(chinese);
   assert.ok(chinese.includes("The Yard 旗舰教学点") && chinese.includes("马里兰州") && !chinese.includes("Silver Spring, MD"));
-  for (const phrase of ["线上学习资源", "课后练习册", "家长辅导建议", "Hello Journey Program", "力求将师生比保持在 1:5", "至少三年", "分班测评", "本学期补课", "下学期抵扣", "直接在官网报名"]) {
-    assert.ok(chinese.includes(phrase), phrase);
+  assert.deepEqual(questions(chinese), [
+    "孩子最早几岁可以加入你好中文？",
+    "孩子从未学过中文，可以参加吗？",
+    "我的孩子适合哪个级别？",
+  ]);
+  assert.ok(chinese.includes("分班测评") && !chinese.includes("hc-classroom-card"));
+  assert.match(chinese, /href="\/study-tour-interest"[^>]*>我感兴趣/);
+  const whyZh = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,null,h(m.SiteWhy))));
+  const faqZh = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,null,h(m.SiteFAQ))));
+  assert.equal(whyZh.match(/class="hc-classroom-card"/g)?.length, 4);
+  assert.ok(!whyZh.includes("我们的中文课程体系") && whyZh.includes("小班教学"));
+  for (const phrase of ["课后练习册", "家长辅导建议", "力求将师生比保持在 1:5", "至少三年"]) {
+    assert.ok(whyZh.includes(phrase), phrase);
+  }
+  assert.equal(questions(faqZh).length, 8);
+  for (const phrase of ["线上学习资源", "本学期补课", "下学期抵扣", "直接在官网报名"]) {
+    assert.ok(faqZh.includes(phrase), phrase);
   }
   if (celebrationOpen()) assert.ok(chinese.includes("其他家庭每户 20 美元。"));
   assert.ok(chinese.includes("两岁半到三岁") && chinese.includes("专门的零基础班"));
   assert.ok(chinese.replace(/<[^>]+>/g, "").includes("从你好开始，与世界相见！"));
-  assert.ok(chinese.includes("查找附近的教学点 · 周末学习项目") && chinese.includes("2026 年 4 月") && chinese.includes("文化活动") && chinese.includes("中国文旅游学") && chinese.includes("免费试听") && chinese.includes("小班教学"));
+  assert.ok(chinese.includes("查找附近的教学点 · 周末学习项目") && chinese.includes("2026 年 4 月") && chinese.includes("文化活动") && chinese.includes("中国文旅游学") && chinese.includes("免费试听") && chinese.includes("走进我们的课堂"));
   assert.ok(chinese.includes("我们的课程") && chinese.includes("家长常见问题") && chinese.includes("关于我们") && chinese.includes("预约免费试听"));
   console.log("PASS Chinese homepage and updated bilingual navigation");
   function DateProbe() {

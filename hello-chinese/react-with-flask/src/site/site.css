@@ -80,13 +80,7 @@
 .hc-symbol {font-size:25px;display:grid;place-items:center;border-radius:7px;background:#e5e9dd;color:var(--hc-green);width:48px;height:48px;flex:none;border:1px solid #c9d2c3;}
 .hc-personal-card > .hc-text-link {border-top:1px solid var(--hc-line);padding-top:13px;width:100%;}
 .hc-why {padding-block:36px 40px;}
-.hc-section-heading {display:flex;justify-content:space-between;align-items:flex-end;gap:24px;}
-.hc-reasons {display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:24px;padding-top:23px;border-top:1px solid var(--hc-line);}
-.hc-reasons article {padding-right:18px;}
-.hc-reasons article+article {border-left:1px solid var(--hc-line);padding-left:26px;}
-.hc-reason-symbol {display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #ab9462;border-radius:4px;color:#846c40;font-size:22px;margin-bottom:10px;}
-.hc-reasons h3 {font-size:29px;margin-bottom:9px;}
-.hc-reasons p {color:var(--hc-muted);}
+.hc-why .hc-section-title h2 {font-size:clamp(29px,3.4vw,44px);text-wrap:balance;}
 .hc-faq {background:#eeeadd;border-block:1px solid var(--hc-line);padding-block:34px 39px;}
 .hc-faq-grid {display:grid;grid-template-columns:36% 1fr;gap:30px;}
 .hc-faq-grid .hc-text-link {margin-top:17px;}
@@ -150,7 +144,6 @@
 .hc-campus-detail .hc-schedule-row p {margin-top:6px;color:var(--hc-muted);font-size:15px;}
 .hc-campus-image {width:100%;height:100%;max-height:480px;object-fit:cover;object-position:80%;border-radius:10px;}
 .hc-notice {font-size:15px;background:#e7eadf;border-left:3px solid var(--hc-green);padding:14px 16px;border-radius:3px;margin-top:20px!important;}
-.hc-pathway {padding:28px 0 42px;}
 .hc-trial-section {max-width:800px;padding-block:25px 45px;}
 .hc-form {display:grid;gap:20px;}
 .hc-form .hc-notice {margin-top:0!important;}
@@ -235,13 +228,6 @@ html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:bal
   .hc-personal-grid {grid-template-columns:1fr;gap:15px;margin-top:20px;}
   .hc-personal-card h3 {font-size:32px;}
   .hc-why {padding-block:27px;}
-  .hc-section-heading {display:block;}
-  .hc-section-heading > a {margin-top:12px;}
-  .hc-reasons {grid-template-columns:1fr;gap:0;margin-top:20px;padding-top:0;}
-  .hc-reasons article {padding:15px 0 15px 54px;position:relative;}
-  .hc-reasons article+article {border-left:0;border-top:1px solid var(--hc-line);padding-left:54px;}
-  .hc-reason-symbol {position:absolute;left:0;top:18px;}
-  .hc-reasons h3 {font-size:27px;margin-bottom:5px;}
   .hc-faq {padding-block:25px;}
   .hc-faq-grid {grid-template-columns:1fr;gap:18px;}
   .hc-questions summary {font-size:15px;padding-block:13px;}
@@ -304,13 +290,8 @@ html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:bal
   .hc-personal-grid {grid-template-rows:auto auto auto auto auto;row-gap:0;}
   .hc-personal-card {grid-row:span 5;grid-template-rows:subgrid;}
 }
-.hc-learning-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px;}
-.hc-level-card {border-top:3px solid var(--hc-green);}
-.hc-learning-grid h3,.hc-support-grid h3,.hc-assessment-grid h3 {font-size:29px;line-height:1.12;margin-bottom:11px;}
-.hc-level-time {font-weight:700;color:var(--hc-green);margin-bottom:12px!important;}
-.hc-support-grid,.hc-assessment-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px;}
-.hc-grade-groups {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
-.hc-grade-groups span {border:1px solid #bac8ba;color:var(--hc-green);background:#e4e9dc;padding:6px 10px;border-radius:5px;font-weight:600;font-size:15px;}
+.hc-assessment-grid h3 {font-size:29px;line-height:1.12;margin-bottom:11px;}
+.hc-assessment-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px;}
 .hc-assessments {background:#e4e8dd;border-block:1px solid var(--hc-line);padding:36px 0 42px;}
 .hc-assessment-goal {margin-top:15px!important;border-top:1px solid var(--hc-line);padding-top:15px;color:var(--hc-green);}
 .hc-roadmap-heading {font-size:29px;margin-top:27px!important;}
@@ -352,7 +333,7 @@ html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:bal
 .hc-date-choice small {display:block;font-weight:400;}
 .hc-trial-success {max-width:1220px;}
 @media (max-width:850px) {
-  .hc-learning-grid,.hc-support-grid,.hc-assessment-grid,.hc-roadmap,.hc-yard-fields {grid-template-columns:1fr;}
+  .hc-assessment-grid,.hc-roadmap,.hc-yard-fields {grid-template-columns:1fr;}
   .hc-about-story,.hc-values-grid {gap:24px;grid-template-columns:1fr;}
   .hc-values-art {max-width:500px;order:2;}
   .hc-story-art {width:100%;max-width:620px;justify-self:center;}
@@ -450,7 +431,8 @@ html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:bal
 }
 .hc-classroom {padding-block:46px;}
 .hc-classroom .hc-offer-title h2 {text-wrap:balance;}
-.hc-classroom-feature {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch;background:#e5e9dc;border:1px solid var(--hc-line);border-radius:11px;overflow:hidden;}
+.hc-classroom-feature {position:relative;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch;background:#e5e9dc;border:1px solid var(--hc-line);border-radius:11px;overflow:hidden;}
+.hc-classroom-feature .hc-text-link::after {content:"";position:absolute;inset:0;}
 .hc-classroom-feature img {width:100%;height:100%;min-height:0;object-fit:cover;object-position:55% 28%;display:block;}
 .hc-classroom-feature > div {padding:clamp(22px,4vw,48px);display:flex;flex-direction:column;justify-content:center;gap:15px;}
 .hc-classroom-feature blockquote {margin:0;font-family:var(--font-serif);font-size:clamp(22px,2.1vw,31px);line-height:1.28;color:var(--hc-green);}
@@ -476,7 +458,6 @@ html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:bal
 .hc-learning-resources:hover .hc-channel-link {text-decoration:underline;text-underline-offset:3px;}
 .hc-classroom-card h3 {font-size:clamp(23px,2.5vw,29px);margin:13px 0 7px;}
 .hc-classroom-card p {font-size:15px;color:var(--hc-muted);text-wrap:pretty;}
-.hc-reasons {grid-template-columns:repeat(4,minmax(0,1fr));}
 .hc-location-directory {padding-block:30px 40px;}
 .hc-location-directory .hc-campus-tiles {margin:22px 0;}
 .hc-location-directory > .hc-small {margin-top:12px;}
@@ -488,7 +469,7 @@ html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:bal
 .hc-site .hc-field-title {font-family:var(--font-sans);font-size:20px;line-height:1.25;letter-spacing:0;color:var(--hc-green);margin:0 0 12px;}
 .hc-personal-card {grid-template-rows:auto auto repeat(2,minmax(0,1fr)) auto;}
 @media(min-width:651px){.hc-personal-card{grid-template-rows:subgrid;}}
-@media(max-width:900px){.hc-campus-tiles,.hc-classroom-cards{grid-template-columns:repeat(2,minmax(0,1fr));}.hc-event-timeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;}.hc-event-timeline::before{display:none;}.hc-event-timeline li:nth-child(even){margin-top:0;}.hc-reasons{grid-template-columns:repeat(2,minmax(0,1fr));}.hc-reasons article+article{border-left:0;padding-left:0;}}
+@media(max-width:900px){.hc-campus-tiles,.hc-classroom-cards{grid-template-columns:repeat(2,minmax(0,1fr));}.hc-event-timeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;}.hc-event-timeline::before{display:none;}.hc-event-timeline li:nth-child(even){margin-top:0;}}
 @media(max-width:650px){
   .hc-offer-section,.hc-classroom {padding-block:29px;}
   .hc-offer-title {margin-bottom:18px;}
@@ -521,9 +502,12 @@ html[lang=zh] .hc-site .hc-hero h1 {font-size:clamp(42px,5vw,69px);text-wrap:bal
   .hc-classroom-cards {gap:18px 12px;}
   .hc-classroom-card h3 {font-size:23px;}
   .hc-classroom-card p {font-size:14px;}
-  .hc-reasons {grid-template-columns:1fr;gap:0;}
-  .hc-reasons article+article {padding-left:54px;}
   .hc-schedule-row p {font-size:13px;}
   .hc-personal-card {grid-template-rows:auto;}
 }
-@media(max-width:380px){.hc-event-timeline li{grid-template-columns:86px minmax(0,1fr);}.hc-campus-tile-copy h3{font-size:23px;}.hc-classroom-card h3{font-size:21px;}}
+@media(max-width:440px){
+  .hc-classroom-cards {grid-template-columns:1fr;gap:26px;}
+  .hc-classroom-card h3 {font-size:26px;}
+  .hc-classroom-card p {font-size:16px;}
+}
+@media(max-width:380px){.hc-event-timeline li{grid-template-columns:86px minmax(0,1fr);}.hc-campus-tile-copy h3{font-size:23px;}}

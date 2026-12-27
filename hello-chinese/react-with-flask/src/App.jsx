@@ -28,6 +28,7 @@ import EnrollMath from "./pages/EnrollMath";
 import EnrollSelectDates from "./pages/EnrollSelectDates";
 import EnrollRegistration from "./pages/EnrollRegistration";
 import Terms from "./pages/Terms";
+import StudyTourInterest from "./site/StudyTourInterest";
 
 import { SiteLayout, SiteHome, SitePrograms, SiteWeekend, SiteCampus, SitePersonalized, SiteWhy, SiteFAQ, SiteAbout, SiteTrial, SiteCelebration } from "./site/Site";
 import ScrollToTop from "./components/ScrollToTop";
@@ -57,6 +58,7 @@ function App() {
             <Route path="/why-hello-chinese" element={<SiteWhy />} />
             <Route path="/faq" element={<SiteFAQ />} />
             <Route path="/about-us" element={<SiteAbout />} />
+            <Route path="/study-tour-interest" element={<StudyTourInterest />} />
             <Route path="/events/lunar-new-year" element={<SiteCelebration />} />
             <Route path="/free-trial" element={<SiteTrial />} />
           </Route>

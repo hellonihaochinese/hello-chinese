@@ -22,6 +22,8 @@ from services.sheets_service import (
     append_private_lessons,
     append_free_trial,
 )
+from services.study_tour import normalize_tour_interest, send_tour_email
+from services.study_tour_sheet import save_tour_interest
 import os
 
 load_dotenv()
@@ -81,6 +83,37 @@ def send_trial_interest_email():
     except Exception:
         app.logger.exception("Trial interest sheet append failed")
     return jsonify({"message": "Request received; date not confirmed"}), 200
+
+
+@app.route("/study-tour-interest", methods=["POST"])
+def study_tour_interest():
+    request.max_content_length = 16 * 1024
+    try:
+        contact = normalize_tour_interest(request.get_json(silent=True))
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+
+    try:
+        # Enforce staging restrictions on both destinations before any write.
+        check_event_destination(contact["email"])
+        created = save_tour_interest(contact)
+    except Exception:
+        app.logger.error("Could not save study tour interest")
+        return jsonify(error="Could not save your interest. Please try again."), 503
+
+    def deliver(internal):
+        try:
+            send_tour_email(contact, internal=internal)
+            return True
+        except Exception:
+            # The list is durable. A mail failure must not trigger another signup.
+            app.logger.error("Study tour %s email failed after save", "team" if internal else "family")
+            return False
+
+    return jsonify(
+        success=True, duplicate=not created,
+        emailSent=created and deliver(False), teamNotified=created and deliver(True),
+    )
 
 
 @app.route("/private-lesson-email", methods=["POST"])

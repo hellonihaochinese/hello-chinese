@@ -4,9 +4,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { campuses, reasons } from "./siteData";
 
-const email = "hello.nihao.chinese@gmail.com";
 export const channel = "https://www.youtube.com/@HelloChinese-ow3dw/videos";
-const interest = (subject) => `mailto:${email}?subject=${encodeURIComponent(subject)}`;
 const campusLink = (id) => "/programs/weekend/" + id;
 const useCopy = () => { const {lang} = useLanguage(); return (en,zh) => lang === "zh" ? zh : en; };
 const events = [
@@ -83,7 +81,22 @@ export function StudyTour() {
       <p>{c("At Hello Chinese, we believe children learn Chinese through authentic experiences and grow through cross-cultural exchange.","在你好中文，我们相信孩子能在真实的生活体验中学习中文，在跨文化交流中成长。")}</p>
     </div>
     <div className="hc-tour-grid"><div className="hc-tour-media"><iframe title={c("Hello Chinese 2026 China Study Tour video","你好中文 2026 中国游学视频")} src="https://www.youtube-nocookie.com/embed/07ic7HG2bL4?start=28" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/><a className="hc-text-link" href="https://www.youtube.com/watch?v=07ic7HG2bL4&t=28s" target="_blank" rel="noopener noreferrer">{c("Watch on YouTube","在 YouTube 观看")} ↗</a></div>
-    <div className="hc-tour-copy"><p className="hc-kicker">{c("Our 2026 Journey in China","2026 年首期游学")}</p><h3>{c("13 days. Three families. Four cities.","13 天 · 3 组家庭 · 4 座城市")}</h3><p>{c("In June–July 2026, our first study tour connected families with China through Beijing, Jinan, Qufu and Tai’an: from the Great Wall and traditional crafts to local life, family exchanges and a climb up Mount Tai.","2026 年 6–7 月，首期游学带领家庭走进北京、济南、曲阜与泰安，从长城、传统非遗手作，到在地生活、中美家庭交流与登泰山。")}</p><div className="hc-tour-next"><p className="hc-kicker">{c("SUMMER 2027","2027 年暑期")}</p><h3>{c("Beijing & Shandong","北京与山东")}</h3><p className="hc-tour-period">{c("June–July 2027 · 13 days","2027 年 6–7 月 · 13 天")}</p><p>{c("Our next journey is taking shape. Details will be shared as they are finalized.","新一年的游学正在筹备中，详细安排确认后将陆续发布。")}</p><a className="hc-button hc-green" href={interest("Summer 2027 China Study Tour – interest")}>{c("I’m Interested","我感兴趣")} →</a></div></div></div>
+      <div className="hc-tour-copy">
+        <p className="hc-kicker">{c("Our 2026 Journey in China","2026 年首期游学")}</p>
+        <h3>{c("13 days. Three families. Four cities.","13 天 · 3 组家庭 · 4 座城市")}</h3>
+        <p>{c(
+          "In the summer of 2026, our inaugural study tour brought families to Beijing, Jinan, Qufu, and Tai’an to experience China’s rich history and culture firsthand.",
+          "2026 年夏天，首期游学带领家庭走进北京、济南、曲阜和泰安，亲身感受中国悠久的历史与丰富的文化。"
+        )}</p>
+        <div className="hc-tour-next">
+          <p className="hc-kicker">{c("SUMMER 2027","2027 年暑期")}</p>
+          <h3>{c("Beijing & Shandong","北京与山东")}</h3>
+          <p className="hc-tour-period">{c("June–July 2027 · 13 days","2027 年 6–7 月 · 13 天")}</p>
+          <p>{c("Our next journey is taking shape. Details will be shared as they are finalized.","新一年的游学正在筹备中，详细安排确认后将陆续发布。")}</p>
+          <Link className="hc-button hc-green" to="/study-tour-interest">{c("I’m Interested","我感兴趣")} →</Link>
+        </div>
+      </div>
+    </div>
   </section>;
 }
 
@@ -96,10 +109,10 @@ export function TestCenter() {
         <h2>{c("Authorized YCT & HSK Exam Services","YCT 与 HSK 考试")}</h2>
         <p>{c("Meaningful milestones for every Chinese language learner.","让每位学习者都能看见自己的进步。")}</p>
         <p>{c(
-          <>Hello Chinese offers authorized HSK and YCT (International Chinese Proficiency Tests) examination services and helps students prepare for these internationally recognized assessments, sponsored by <strong>the Center for Language Education and Cooperation (CLEC) under China’s Ministry of Education</strong>.</>,
-          <>你好中文提供经授权的 HSK 和 YCT 考试服务，并帮助学生备考。这两项国际认可的中文水平考试由<strong>中国教育部中外语言交流合作中心（CLEC）</strong>主办。</>
+          <>Hello Chinese offers authorized HSK and YCT examination services. These internationally recognized Chinese proficiency tests are <strong>sponsored by the Center for Language Education and Cooperation (CLEC) under China’s Ministry of Education</strong>.</>,
+          <>你好中文提供经授权的 HSK 和 YCT 考试服务。这两项国际认可的中文水平考试<strong>由中国教育部中外语言交流合作中心（CLEC）主办</strong>。</>
         )}</p>
-        <p>{c("Students have the opportunity to earn official certificates and celebrate their progress in Chinese language learning. Students outside Hello Chinese are also welcome to inquire about testing.","学生有机会获得官方证书，庆祝自己在中文学习中取得的进步。我们也欢迎校外学生咨询考试事宜。")}</p>
+        <p>{c("We welcome all Chinese language learners to take these exams, earn official certificates, and celebrate their progress.","我们欢迎所有中文学习者参加考试，获得官方证书，一起庆祝学习中的每一次进步。")}</p>
         <Link className="hc-button hc-green" to="/why-hello-chinese#yct-hsk-pathway">{c("What are YCT & HSK?","了解 YCT 与 HSK")} →</Link>
       </div>
       <div className="hc-test-marks" lang="en">
@@ -138,11 +151,11 @@ export function WhatWeOffer() {
   </div>;
 }
 
-export function InOurClassroom() {
+export function InOurClassroom({ detail = false }) {
   const c = useCopy();
+  if (detail) return <ClassroomCards/>;
   // The available photographs document real teachers and classroom participation.
-  // A separate resource link avoids representing a generic classroom photo as a textbook sample.
-  return <section className="hc-wrap hc-classroom" id="our-classroom"><div className="hc-offer-title"><p className="hc-kicker">{c("WHY HELLO CHINESE","为什么选择你好中文")}</p><h2>{c("Learning at Hello Chinese","走进我们的课堂")}</h2></div>
+  return <section className="hc-wrap hc-classroom" id="our-classroom"><div className="hc-offer-title"><h2>{c("Learning at Hello Chinese","走进我们的课堂")}</h2></div>
     <div className="hc-classroom-feature">
       <img
         src="/assets/hc-guided-practice-1620.webp"
@@ -153,21 +166,25 @@ export function InOurClassroom() {
       />
       <div><blockquote>{c("At Hello Chinese, everything we do begins with the child. We believe every child deserves to be seen, understood, and supported as they learn and grow in their own way.","在你好中文，我们做的每一件事都从孩子出发。我们相信，每个孩子都值得被看见、被理解，也值得在按自己的节奏学习和成长时得到支持。")}</blockquote><p>{c("Our Shared Beliefs","我们共同的教育理念")}</p><Link className="hc-text-link" to="/why-hello-chinese">{c("Explore Our Approach","了解教学理念")} →</Link></div>
     </div>
-    <div className="hc-classroom-cards">{reasons.map((item,i) => <article key={item.title} className="hc-classroom-card">
-      {i===0 && <img src="/assets/hc-teachers.webp" alt={c("Hello Chinese teaching team","你好中文教学团队")} loading="lazy"/>}
-      {i===1 && <div className="hc-resource-preview"><img src="/assets/hc-classroom-2023.webp" alt={c("Early Hello Chinese language-learning activity","你好中文早期语言学习活动")} loading="lazy"/></div>}
-      {i===2 && <a className="hc-resource-preview hc-learning-resources" href={channel}
-        target="_blank" rel="noopener noreferrer" aria-label={c("Visit the Hello Chinese YouTube channel (opens in a new tab)", "在新标签页打开你好中文 YouTube 频道")}>
-        <img src={logo} alt="" loading="lazy"/>
-        <span className="hc-channel-name">Hello Chinese</span>
-        <span className="hc-channel-link">
-          <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#c6231c"/><path fill="#fff" d="M11 5l8 5-8 5z"/></svg>
-          {c("YouTube Channel", "YouTube 频道")}
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-        </span>
-      </a>}
-      {i===3 && <img src="/assets/hc-small-class.webp" alt={c("A teacher working with a small group of students","老师指导中文小班学生")} loading="lazy"/>}
-      <h3>{c(item.title,item.zh)}</h3><p>{c(item.detail,item.detailZh)}</p>
-    </article>)}</div>
   </section>;
+}
+
+function ClassroomCards() {
+  const c = useCopy();
+  return <div className="hc-classroom-cards">{reasons.map((item,i) => <article key={item.title} className="hc-classroom-card">
+    {i===0 && <img src="/assets/hc-teachers.webp" alt={c("Hello Chinese teaching team","你好中文教学团队")} loading="lazy"/>}
+    {i===1 && <div className="hc-resource-preview"><img src="/assets/hc-classroom-2023.webp" alt={c("Early Hello Chinese language-learning activity","你好中文早期语言学习活动")} loading="lazy"/></div>}
+    {i===2 && <a className="hc-resource-preview hc-learning-resources" href={channel}
+      target="_blank" rel="noopener noreferrer" aria-label={c("Visit the Hello Chinese YouTube channel (opens in a new tab)", "在新标签页打开你好中文 YouTube 频道")}>
+      <img src={logo} alt="" loading="lazy"/>
+      <span className="hc-channel-name">Hello Chinese</span>
+      <span className="hc-channel-link">
+        <svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#c6231c"/><path fill="#fff" d="M11 5l8 5-8 5z"/></svg>
+        {c("YouTube Channel", "YouTube 频道")}
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+      </span>
+    </a>}
+    {i===3 && <img src="/assets/hc-small-class.webp" alt={c("A teacher working with a small group of students","老师指导中文小班学生")} loading="lazy"/>}
+    <h3>{c(item.title,item.zh)}</h3><p>{c(item.detail,item.detailZh)}</p>
+  </article>)}</div>;
 }
