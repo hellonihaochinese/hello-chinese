@@ -52,12 +52,14 @@ try {
     ["/study-tour-interest",StudyTourInterest,"Join the interest list"],
     ["/events/lunar-new-year",m.SiteCelebration,"Lunar New Year Celebration"],
     ["/",m.SiteHome,"Meet the World"],
-    ["/programs",m.SitePrograms,"Online Chinese Classes"],
+    ["/programs",m.SitePrograms,"Online Classes"],
     ["/programs/weekend",m.SiteWeekend,"Learning Support Session"],
     ["/programs/weekend/dc-the-yard",m.SiteCampus,"Sunday Programs"],
     ["/programs/weekend/georgetown",m.SiteCampus,"Georgetown"],
     ["/programs/weekend/silver-spring",m.SiteCampus,"Silver Spring"],
     ["/programs/weekend/rockville",m.SiteCampus,"Rockville"],
+    ["/programs/personalized#online-classes",m.SitePersonalized,"Online Classes"],
+    ["/programs/personalized#in-person-classes",m.SitePersonalized,"In-Person Private Classes"],
     ["/programs/personalized",m.SitePersonalized,"In-Person Private Classes"],
     ["/why-hello-chinese",m.SiteWhy,"What your child gains here"],
     ["/faq",m.SiteFAQ,"Frequently Asked Questions"],
@@ -66,7 +68,7 @@ try {
     ["/free-trial?program=dc-the-yard",m.SiteTrial,"Select Your Trial Date"],
   ];
   for (const [path, component, expected] of routes) {
-    const routePath = path.startsWith("/programs/weekend/") ? "/programs/weekend/:campusId" : path.split("?")[0];
+    const routePath = path.startsWith("/programs/weekend/") ? "/programs/weekend/:campusId" : path.split(/[?#]/)[0];
     const markup = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,{initialEntries:[path]},h(Routes,null,h(Route,{element:h(m.SiteLayout)},h(Route,{path:routePath,element:h(component)}))))));
     assert.ok(markup.includes(expected), path);
     assert.ok(markup.includes("hello.nihao.chinese@gmail.com"), path);
@@ -193,6 +195,27 @@ try {
       assert.ok(markup.includes("<h1>Weekend Chinese Learning Programs</h1>"));
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("因为教育，我们相遇。因为同行，我们成长。"));
       assert.equal(markup.match(/class="hc-sc-punct" lang="zh-CN">[，。]/g)?.length, 4);
+    }
+    if (path === "/programs") {
+      const main = markup.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
+      assert.doesNotMatch(main, /Personalized Programs|Learn at your child’s pace|因材施教，循序渐进/);
+      assert.ok(main.includes('href="/programs/weekend"'));
+      for (const [id, title] of [["online-classes","Online Classes"], ["in-person-classes","In-Person Private Classes"]]) {
+        const section = main.split('<section id="' + id + '"')[1]?.split("</section>")[0];
+        assert.ok(section?.includes(title));
+        const target = 'href="/programs/personalized#' + id + '"';
+        assert.ok(section.includes(target));
+        assert.equal(main.split(target).length - 1, 2, "Both entries open " + title);
+      }
+    }
+    if (path.startsWith("/programs/personalized#")) {
+      const main = markup.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
+      const online = path.endsWith("#online-classes");
+      assert.ok(main.includes("<h1>" + expected + "</h1>"));
+      assert.doesNotMatch(main, /Personalized Programs/);
+      const trials = [...main.matchAll(/href="\/free-trial\?program=([^"]+)"/g)].map(m => m[1]);
+      assert.deepEqual(trials, online ? ["online-group","online-private"] : ["in-person-chinese","in-person-math"]);
+      assert.ok(main.includes('href="/Enroll/Personalized#personalized-' + (online ? "online" : "private") + '"'));
     }
     if (path === "/programs/weekend" || path === "/programs") {
       for (const place of ["Georgetown Neighborhood Library, Washington, DC", "Rockville Memorial Library, MD"]) {

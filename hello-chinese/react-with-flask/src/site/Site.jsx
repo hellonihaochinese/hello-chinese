@@ -6,6 +6,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { campuses, levels, personalized, faqs, homeFaqs, tutoring, mathProgram, assessmentContent, values } from "./siteData";
 import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
+import { classPath, tuitionPath, useClassGroup } from "./classLinks";
 import { WhatWeOffer, InOurClassroom, CampusTiles } from "./HomeOffer";
 import { PlacementCard, PlacementLink } from "./Placement";
 import SharedFooter from "../components/Footer";
@@ -128,13 +129,37 @@ function Locations() {
     <p className="hc-muted hc-small">{c("Spring schedules and enrollment details outside The Yard are to be confirmed.", "The Yard 以外的春季课表及报名信息待确认。")}</p>
   </section>;
 }
-function Personalized({ detail = false }) {
+function ClassOptions({ detail = false, selected }) {
   const c = useCopy();
-  return <section className="hc-personal"><div className="hc-wrap">
-    {!detail && <SectionTitle title={c("Personalized Programs", "个性化课程")} subtitle={c("Learn at your child’s pace", "尊重每个孩子的学习节奏")} zh="因材施教，循序渐进" center/>}
-    <div className="hc-personal-grid" id="personalized-programs">{personalized.map(group => <article className="hc-panel hc-personal-card" id={group.tag==="ONLINE"?"online-classes":"in-person-classes"} key={group.tag}><p className="hc-kicker">{c(group.tag, group.tagZh)}</p><h3>{c(group.title, group.zh)}</h3>{group.subtitle && <p className="hc-muted">{c(group.subtitle, group.subtitleZh)}</p>}{group.items.map(item => <div className="hc-personal-item" key={item.id}><div><h4>{c(item.title, item.zh)}</h4><p>{c(item.detail, item.detailZh)}</p>{detail && <Link className="hc-text-link" to={trialPath(item.id)}>{c("Request a Free Trial", "申请免费试听")} →</Link>}</div></div>)}{!detail && <Link className="hc-text-link" to="/programs/personalized">{c("Learn More", "了解更多")} →</Link>}</article>)}</div>
-    {detail && <div className="hc-enroll-link"><Button to="/Enroll/Personalized" green>{c("View Tuition & Enrollment Options", "查看学费与报名选项")}</Button><p className="hc-muted hc-small">{c("See the current session packages, payment options and schedule information.", "查看最新课时套餐、付款方式与时间安排。")}</p></div>}
-  </div></section>;
+  const groups = selected ? [selected] : personalized;
+  const ItemTitle = selected ? "h2" : "h3";
+  return <div className="hc-personal">
+    <div className="hc-wrap">
+      <div className="hc-personal-grid" id="personalized-programs">
+        {groups.map(group => <section id={selected ? undefined : group.id} key={group.id}
+          className="hc-panel hc-personal-card" aria-label={c(group.title, group.zh)}>
+          {!selected && <h2>{c(group.title, group.zh)}</h2>}
+          {group.items.map(item => <div className="hc-personal-item" key={item.id}>
+            <ItemTitle>{c(item.title, item.zh)}</ItemTitle>
+            <p>{c(item.detail, item.detailZh)}</p>
+            {detail && <Link className="hc-text-link" to={trialPath(item.id)}>
+              {c("Request a Free Trial", "申请免费试听")} →
+            </Link>}
+          </div>)}
+          {!detail && <Link className="hc-text-link" to={classPath(group)}
+            aria-label={c("Learn more about " + group.title, "了解" + group.zh)}>
+            {c("Learn More", "了解更多")} →
+          </Link>}
+        </section>)}
+      </div>
+      {detail && <div className="hc-enroll-link">
+        <Button to={tuitionPath(selected)} green>
+          {c("View Tuition & Enrollment Options", "查看学费与报名选项")}
+        </Button>
+        <p className="hc-muted hc-small">{c("See the current session packages, payment options and schedule information.", "查看最新课时套餐、付款方式与时间安排。")}</p>
+      </div>}
+    </div>
+  </div>;
 }
 function FAQList({ detail = false }) {
   const c = useCopy();
@@ -197,7 +222,24 @@ function PageHeader({ title, subtitle, crumbs = [] }) {
 }
 export function SitePrograms() {
   const c = useCopy();
-  return <><PageHeader title={c("Programs", "课程")} subtitle={c("Find the right way for your child to learn.", "找到适合孩子的学习方式。")}/><div className="hc-wrap hc-program-options"><article className="hc-panel"><h2>{c("Weekend Programs", "周末课程")}</h2><p>{c("Explore our flagship campus and three other locations.", "探索旗舰教学点与其他三个教学点。")}</p><Button to="/programs/weekend" green>{c("Find a Class", "查找课程")} →</Button></article><article className="hc-panel"><h2>{c("Online Chinese Classes", "线上中文课程")}</h2><p>{c("Small-group Chinese and one-on-one online lessons.", "线上中文小组课和一对一课程。")}</p><Button to="/programs/personalized#online-classes" green>{c("Learn More", "了解更多")} →</Button></article><article className="hc-panel"><h2>{c("In-Person Private Classes", "线下一对一课程")}</h2><p>{c("Individualized Chinese or math lessons.", "个性化中文或数学课程。")}</p><Button to="/programs/personalized#in-person-classes" green>{c("Learn More", "了解更多")} →</Button></article></div><Locations/><Personalized/><Invite/></>;
+  return <>
+    <PageHeader title={c("Programs", "课程")} subtitle={c("Find the right way for your child to learn.", "找到适合孩子的学习方式。")}/>
+    <div className="hc-wrap hc-program-options">
+      <article className="hc-panel">
+        <h2>{c("Weekend Programs", "周末课程")}</h2>
+        <p>{c("Explore our flagship campus and three other locations.", "探索旗舰教学点与其他三个教学点。")}</p>
+        <Button to="/programs/weekend" green>{c("Find a Class", "查找课程")} →</Button>
+      </article>
+      {personalized.map(group => <article className="hc-panel" key={group.id}>
+        <h2>{c(group.title, group.zh)}</h2>
+        <p>{c(group.intro, group.introZh)}</p>
+        <Button to={classPath(group)} green>{c("Learn More", "了解更多")} →</Button>
+      </article>)}
+    </div>
+    <Locations/>
+    <ClassOptions/>
+    <Invite/>
+  </>;
 }
 export function SiteWeekend() {
   const c = useCopy();
@@ -213,7 +255,15 @@ export function SiteCampus() {
 }
 export function SitePersonalized() {
   const c = useCopy();
-  return <><PageHeader title={c("Personalized Programs", "个性化课程")} crumbs={[[c("Programs","课程"),"/programs"]]} subtitle={c("Learn at your child’s pace.", "因材施教，循序渐进。")}/><Personalized detail/><Invite/></>;
+  const selected = useClassGroup();
+  return <>
+    <div id={selected?.id}>
+      <PageHeader title={selected ? c(selected.title, selected.zh) : c("Online & In-Person Classes", "线上与线下课程")}
+        crumbs={[[c("Programs","课程"),"/programs"]]} subtitle={selected && c(selected.intro, selected.introZh)}/>
+      <ClassOptions detail selected={selected}/>
+    </div>
+    <Invite/>
+  </>;
 }
 function Assessments() {
   const c = useCopy();

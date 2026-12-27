@@ -30,13 +30,17 @@ export const levels = descriptions.map(({ key, ...extra }) => {
   };
 });
 export const personalized = [
-  { tag: "ONLINE", tagZh: "线上", title: "Online Classes", zh: "线上课程", items: [
-    { id: "online-group", title: "Group Classes", zh: "中文小组课", detail: "Small-group Chinese classes grouped by language proficiency.", detailZh: "分级中文小组课程。" },
-    { id: "online-private", title: "Private Chinese", zh: "一对一中文", detail: "One-on-one support, wherever you are.", detailZh: "不受地域限制的一对一中文学习。" },
+  { id: "online-classes", tuition: "personalized-online", title: "Online Classes", zh: "线上中文课程",
+    intro: "Learn Chinese in a small group or one-on-one.", introZh: "可选择中文小组课或一对一课程。",
+    items: [
+    { id: "online-group", title: "Group Classes", zh: "中文小组课", detail: "Practice Chinese with children at a similar level.", detailZh: "和中文水平相近的孩子一起练习。" },
+    { id: "online-private", title: "Private Chinese", zh: "一对一中文", detail: "Meet online with a teacher who adapts each lesson to your child.", detailZh: "老师根据孩子的学习进度安排每节线上课。" },
   ]},
-  { tag: "IN PERSON", tagZh: "线下", title: "In-Person Private Classes", zh: "线下一对一课程", items: [
-    { id: "in-person-chinese", title: "Private Chinese", zh: "一对一中文", detail: "Personalized lessons with our teachers.", detailZh: "根据孩子的能力与需求定制课程。" },
-    { id: "in-person-math", title: "Private Math", zh: "一对一数学", detail: "Concept-first math, in Chinese or English.", detailZh: "注重概念理解，可使用中文或英文教学。" },
+  { id: "in-person-classes", tuition: "personalized-private", title: "In-Person Private Classes", zh: "线下一对一课程",
+    intro: "Work one-on-one with a Chinese or math teacher.", introZh: "可选择一对一中文课或数学课。",
+    items: [
+    { id: "in-person-chinese", title: "Private Chinese", zh: "一对一中文", detail: "Work with a teacher on your child’s Chinese learning goals.", detailZh: "根据孩子的能力与需求定制课程。" },
+    { id: "in-person-math", title: "Private Math", zh: "一对一数学", detail: "Explore math concepts in Chinese or English.", detailZh: "注重概念理解，可使用中文或英文教学。" },
   ]},
 ];
 export const reasons = [
