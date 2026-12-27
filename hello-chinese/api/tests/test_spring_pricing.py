@@ -14,7 +14,7 @@ def enrollment(plan, n, components, level="step-in"):
     total = sum(row["price"] for row in rows)
     return {
         "sessionDates": list(DATES[-n:]), "planId": plan, "levelKey": level,
-        "student": {"grade": "Grade 2"},
+        "student": {"name": "Test Student", "dob": "2019-04-24", "grade": "Grade 2"},
         "pricing": {
             "components": rows, "sundays": n, "perSundayRate": regular // n,
             "regularTotal": regular, "total": total, "savings": regular - total,
@@ -29,6 +29,8 @@ def household(*children):
     sibling = 30 * (len(children) - 1)
     return {
         "term": TERM, "children": list(children),
+        "parent": {"name": "Test Parent", "email": "parent@example.org", "phone": "2025550100"},
+        "policyAcknowledged": True, "termsAccepted": True, "privacy": {"mediaConsent": False},
         "householdSubtotal": subtotal, "siblingDiscount": sibling,
         "packageSavings": savings, "householdSavings": savings + sibling,
         "householdTotal": subtotal - sibling,
@@ -56,7 +58,7 @@ class SpringPricingTest(unittest.TestCase):
             for grade in ("Pre-K", "Kindergarten", "Grade 1", "Grade 2", "Grade 3",
                           "Grade 4", "Grade 5", "Grade 6+"):
                 with self.subTest(plan=child["planId"], grade=grade):
-                    child["student"] = {"grade": grade}
+                    child["student"]["grade"] = grade
                     self.validate(data)
             for student in (None, [], {}, {"grade": ""}, {"grade": "   "}, {"grade": 2},
                             {"grade": "K–1"}, {"grade": "Grade 9"}, {"grade": ["Grade 1"]}):
@@ -76,7 +78,9 @@ class SpringPricingTest(unittest.TestCase):
         two = household(full_course(), full_course("step-up"))
         self.assertEqual(two["householdTotal"], 2130)
         self.validate(two)
-        two["payment"] = {"method": "plan", "installments": [{"amount": 710}] * 3}
+        two["payment"] = {"method": "plan", "installments": [
+            {"amount": 710, "iso": d} for d in ("2027-01-24", "2027-03-07", "2027-04-11")
+        ]}
         self.validate(two)
 
     def test_legacy_zero_fields_allowed_but_discounts_rejected(self):
@@ -121,9 +125,35 @@ class SpringPricingTest(unittest.TestCase):
     def test_payment_split_and_rounding(self):
         data = household(enrollment(1, 8, [("chinese", 8, 320, 320)]))
         def payment(*amounts):
-            return {"method": "plan", "installments": [{"amount": a} for a in amounts]}
+            dates = ["2027-01-24", "2027-03-07", "2027-04-11"][-len(amounts):]
+            return {"method": "plan", "installments": [
+                {"amount": a, "iso": d} for a, d in zip(amounts, dates)
+            ]}
         self.validate(dict(data, payment=payment(108, 106, 106)))
         self.validate(dict(data, payment=payment(160, 160)), "2027-02-01")
         for amounts in ((106, 106, 108), (100, 100, 100), (320,), (320, 0)):
             with self.subTest(amounts=amounts), self.assertRaises(ValueError):
                 self.validate(dict(data, payment=payment(*amounts)))
+
+    def test_due_dates_roll_over_and_plan_closes(self):
+        def payment(dates):
+            return {"method": "plan", "installments": [
+                {"amount": 120, "iso": day} for day in dates
+            ]}
+        data = household(enrollment(1, 10, [("chinese", 10, 400, 360)]))
+        stale = payment(["2027-01-24", "2027-03-07", "2027-04-11"])
+        current = payment(["2027-01-31", "2027-03-07", "2027-04-11"])
+        with self.assertRaisesRegex(ValueError, "installment"):
+            self.validate(dict(data, payment=stale), "2027-01-25")
+        self.validate(dict(data, payment=current), "2027-01-25")
+        with self.assertRaisesRegex(ValueError, "installment"):
+            self.validate(dict(data, payment=current), "2027-02-01")
+
+        data = household(enrollment(1, 7, [("chinese", 7, 280, 280)]))
+        late = {"method": "plan", "installments": [
+            {"iso": "2027-03-14", "amount": 140}, {"iso": "2027-04-11", "amount": 140}
+        ]}
+        self.validate(dict(data, payment=late), "2027-03-08")
+        data = household(enrollment(1, 6, [("chinese", 6, 240, 240)]))
+        with self.assertRaisesRegex(ValueError, "installment"):
+            self.validate(dict(data, payment=payment(["2027-03-14", "2027-04-11"])), "2027-03-15")

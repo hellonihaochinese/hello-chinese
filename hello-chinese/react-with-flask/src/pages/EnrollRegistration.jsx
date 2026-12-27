@@ -5,7 +5,7 @@ import {
   PLANS,
   SIBLING_DISCOUNT,
   householdQuote,
-  ageFromDOB,
+  ageFromDOB, parentWarning, studentWarning,
   paymentSchedule,
   TERMS, festivalOpen, eventRsvpPayload, validateDateSelectionInfo, planConflict,
 } from "../data/enrollment";
@@ -25,14 +25,8 @@ import { apiRequest } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
 import FestivalRsvpFields from "../components/FestivalRsvpFields";
 import MathGradeSelect from "../components/MathGradeSelect";
-import { gradeLabel, validGrade } from "../data/grades";
+import { gradeLabel } from "../data/grades";
 import "./EnrollRegistration.css";
-
-function hasStudentDetails(entry) {
-  const student = entry.student;
-  return student?.name && student.dob &&
-    (PLANS[entry.planId]?.math ? validGrade(student.grade) : student.grade);
-}
 
 // Copy lives in i18n/translations.js under enrollReg. Steps carry only a key.
 const STEPS = [
@@ -61,12 +55,7 @@ export default function EnrollRegistration({ onSubmit }) {
       Math.max(0, initial.enrollments.length - 1),
     );
   });
-  const parentDone = !!(
-    initial.parent.name &&
-    initial.parent.email &&
-    initial.parent.phone
-  );
-  const [step, setStep] = useState(parentDone ? "student" : "parent");
+  const [step, setStep] = useState(() => parentWarning(initial.parent) ? "parent" : "student");
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [payment, setPayment] = useState("full");
   const [mediaConsent, setMediaConsent] = useState(false);
@@ -264,8 +253,17 @@ export default function EnrollRegistration({ onSubmit }) {
       setWarning({ code: eventRsvp.responded ? "warnEventCount" : "warnEventChoice", vars: {} });
       return;
     }
-    if (!enrollments.every(hasStudentDetails)) {
-      setWarning({ code: "warnMissingChild", vars: {} });
+    const parentError = parentWarning(parent);
+    if (parentError) {
+      setStep("parent");
+      setWarning({ code: parentError });
+      return;
+    }
+    const incomplete = enrollments.findIndex(entry => studentWarning(entry, todayISO));
+    if (incomplete !== -1) {
+      setChildIndex(incomplete);
+      setStep("student");
+      setWarning({ code: studentWarning(enrollments[incomplete], todayISO) });
       return;
     }
     if (!policyAccepted) {
@@ -283,9 +281,12 @@ export default function EnrollRegistration({ onSubmit }) {
       // Recorded so the confirmation email can be sent in the language the
       // family actually enrolled in.
       language: lang,
-      parent,
+      parent: { ...parent, name: parent.name.trim(), email: parent.email.trim(), phone: parent.phone.trim() },
       children: enrollments.map((e, i) => ({
-        student: { ...e.student, age: ageFromDOB(e.student?.dob) },
+        student: {
+          ...e.student, name: e.student.name.trim(), grade: e.student.grade.trim(),
+          age: ageFromDOB(e.student.dob, todayISO),
+        },
         levelKey: e.levelKey,
         levelName: e.levelName,
         planId: e.planId,
@@ -378,6 +379,7 @@ export default function EnrollRegistration({ onSubmit }) {
                   <span>{t("enrollReg.parentEmail")}</span>
                   <input
                     type="email"
+                    aria-invalid={warning?.code === "warnParentEmail"}
                     value={parent.email}
                     onChange={updateParent("email")}
                     placeholder={t("enrollReg.parentEmailPlaceholder")}
@@ -387,6 +389,7 @@ export default function EnrollRegistration({ onSubmit }) {
                   <span>{t("enrollReg.parentPhone")}</span>
                   <input
                     type="tel"
+                    aria-invalid={warning?.code === "warnParentPhone"}
                     value={parent.phone}
                     onChange={updateParent("phone")}
                     placeholder={t("enrollReg.parentPhonePlaceholder")}
@@ -403,17 +406,14 @@ export default function EnrollRegistration({ onSubmit }) {
                 />
               </label>
             </section>
-            {warning && <p className="reg__warning">{msg(warning)}</p>}
+            {warning && <p className="reg__warning" role="alert">{msg(warning)}</p>}
             <button
               type="button"
               className="reg__primary"
               onClick={() => {
-                if (
-                  !parent.name.trim() ||
-                  !parent.email.trim() ||
-                  !parent.phone.trim()
-                ) {
-                  setWarning({ code: "warnParentFields", vars: {} });
+                const code = parentWarning(parent);
+                if (code) {
+                  setWarning({ code });
                   return;
                 }
                 persist();
@@ -551,17 +551,14 @@ export default function EnrollRegistration({ onSubmit }) {
               </label>
             </section>
 
-            {warning && <p className="reg__warning">{msg(warning)}</p>}
+            {warning && <p className="reg__warning" role="alert">{msg(warning)}</p>}
             <button
               type="button"
               className="reg__primary"
               onClick={() => {
-                if (!hasStudentDetails(current)) {
-                  setWarning({ code: "warnStudentFields", vars: {} });
-                  return;
-                }
-                if (ageFromDOB(student.dob) === null) {
-                  setWarning({ code: "warnDob", vars: {} });
+                const code = studentWarning(current, todayISO);
+                if (code) {
+                  setWarning({ code });
                   return;
                 }
                 persist();
@@ -970,7 +967,7 @@ export default function EnrollRegistration({ onSubmit }) {
               </label>
             </section>
 
-            {warning && <p className="reg__warning">{msg(warning)}</p>}
+            {warning && <p className="reg__warning" role="alert">{msg(warning)}</p>}
             <button
               type="button"
               className="reg__primary"

@@ -402,7 +402,7 @@ def append_free_trial(payload):
     stamped on arrival."""
     sheets = _sheets()
     if not sheets:
-        return
+        raise RuntimeError("No trial spreadsheet connection.")
 
     parent = payload.get("parent") or {}
     child = payload.get("child") or {}

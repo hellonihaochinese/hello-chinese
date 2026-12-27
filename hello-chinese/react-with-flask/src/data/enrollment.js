@@ -1,3 +1,5 @@
+import { validEmail, validPhone } from "./contact.js";
+import { validGrade } from "./grades.js";
 import { CHILD_PRIVACY_COPY } from "./legal.js";
 
 // Shared enrollment business logic: levels, plan definitions, pricing, conflict
@@ -463,17 +465,29 @@ export const PRIVACY_CONSENT_HINT = CHILD_PRIVACY_COPY.privacyHint.en;
 // Date of birth
 // ---------------------------------------------------------------------------
 
-// Age in whole years on `today`. Returns null for a missing or unparseable date.
-export function ageFromDOB(iso, today = new Date()) {
-  if (!iso) return null;
-  const [y, m, d] = String(iso).split("-").map(Number);
-  if (!y || !m || !d) return null;
-  const birth = new Date(y, m - 1, d);
-  if (isNaN(birth.getTime()) || birth > today) return null;
-  let age = today.getFullYear() - birth.getFullYear();
-  const beforeBirthday =
-    today.getMonth() < birth.getMonth() ||
-    (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate());
-  if (beforeBirthday) age -= 1;
-  return age < 0 || age > 120 ? null : age;
+// Use the school day for both the date field and the age, even outside DC.
+export function ageFromDOB(iso, today = schoolDate()) {
+  const day = schoolDate(today);
+  if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso) ||
+      toISODate(parseISODate(iso)) !== iso || iso > day) return null;
+  const age = Number(day.slice(0, 4)) - Number(iso.slice(0, 4)) -
+    (day.slice(5) < iso.slice(5) ? 1 : 0);
+  return age > 120 ? null : age;
+}
+
+const filled = value => typeof value === "string" && value.trim().length > 0;
+
+// Draft restoration, step changes and final submission share the same checks.
+export function parentWarning(parent) {
+  if (![parent.name, parent.email, parent.phone].every(filled)) return "warnParentFields";
+  const email = parent.email.trim();
+  if (!validEmail(email)) return "warnParentEmail";
+  if (!validPhone(parent.phone)) return "warnParentPhone";
+  return null;
+}
+
+export function studentWarning({ student, planId }, today = schoolDate()) {
+  if (!student || ![student.name, student.dob, student.grade].every(filled) ||
+      (PLANS[planId]?.math && !validGrade(student.grade))) return "warnStudentFields";
+  return ageFromDOB(student.dob, today) === null ? "warnDob" : null;
 }

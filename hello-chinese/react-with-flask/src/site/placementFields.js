@@ -1,3 +1,4 @@
+import { validEmail } from "../data/contact.js";
 import { validGrade } from "../data/grades.js";
 export { grades } from "../data/grades.js";
 
@@ -6,15 +7,6 @@ export const years = [
   ["3-4", "3–4 years", "3–4 年"], ["5+", "5+ years", "5 年及以上"],
 ];
 export const programs = ["Step-In", "Step-Up", "Step-Beyond"];
-
-function validEmail(email) {
-  const [local, domain, extra] = email.split("@");
-  if (email.length > 254 || !local || !domain || extra !== undefined) return false;
-  if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local) || /^\.|\.\.|\.$/.test(local)) return false;
-  return domain.includes(".") && domain.split(".").every(part =>
-    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part)
-  );
-}
 
 const clean = value => typeof value === "string" ? value.trim() : "";
 const validText = value => value.length > 0 && value.length <= 100 && !/[\p{Cc}]/u.test(value);

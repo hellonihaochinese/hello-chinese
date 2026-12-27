@@ -1,7 +1,8 @@
 """Server-side Spring 2027 date, tuition and household event validation."""
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
+from services.contact import checked_email, checked_phone
 from services.placement import GRADES
 
 TERM = "Spring Term 2027"
@@ -12,6 +13,7 @@ DATES = (
 )
 EVENT_DATE = "2027-02-07"
 MIN_SESSIONS = 8
+PAYMENT_DUE_DATES = ("2027-01-24", "2027-03-07", "2027-04-11")
 
 def today_et():
     return datetime.now(ZoneInfo("America/New_York")).date().isoformat()
@@ -19,11 +21,58 @@ def today_et():
 def validate_trial_date(value, today=None):
     return isinstance(value, str) and value in DATES and value >= (today or today_et())
 
+def _required_text(record, field):
+    value = record.get(field) if isinstance(record, dict) else None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"Missing or invalid {field}.")
+    return value.strip()
+
+
+def _validate_family(payload):
+    parent = payload.get("parent")
+    parent["name"] = _required_text(parent, "name")
+    parent["phone"] = checked_phone(_required_text(parent, "phone"))
+    parent["email"] = checked_email(_required_text(parent, "email"))
+    if payload.get("termsAccepted") is not True or payload.get("policyAcknowledged") is not True:
+        raise ValueError("Please confirm the terms and enrollment policy.")
+    privacy = payload.get("privacy")
+    if not isinstance(privacy, dict) or type(privacy.get("mediaConsent")) is not bool:
+        raise ValueError("Invalid media consent choice.")
+
+
+def _validate_student(student, today):
+    student["name"] = _required_text(student, "name")
+    student["grade"] = _required_text(student, "grade")
+    dob = _required_text(student, "dob")
+    try:
+        born = date.fromisoformat(dob)
+    except ValueError:
+        raise ValueError("Invalid date of birth.") from None
+    on = date.fromisoformat(today)
+    age = on.year - born.year - ((on.month, on.day) < (born.month, born.day))
+    if dob != born.isoformat() or not 0 <= age <= 120:
+        raise ValueError("Invalid date of birth.")
+    student["age"] = age
+
+
+def _payment_dates(today):
+    # Match paymentSchedule: move a past due date to the next Sunday in its
+    # original month. Skip months without a remaining class.
+    dates = []
+    for due in PAYMENT_DUE_DATES:
+        for day in DATES:
+            if day[:7] == due[:7] and day >= max(today, due):
+                dates.append(day)
+                break
+    return dates
+
+
 def validate_registration(payload, today=None):
     """Return normalized household RSVP; ValueError for invalid requests."""
     today = today or today_et()
     if payload.get("term") != TERM:
         raise ValueError("Invalid enrollment term.")
+    _validate_family(payload)
     eligible = {d for d in DATES if d >= today}
     children = payload.get("children")
     if not isinstance(children, list) or not children or not eligible:
@@ -46,7 +95,8 @@ def validate_registration(payload, today=None):
             student = child.get("student")
             if not isinstance(student, dict) or student.get("grade") not in GRADES:
                 raise ValueError("Select the current school grade for each student taking math.")
-    validate_pricing(payload, children)
+        _validate_student(child.get("student"), today)
+    validate_pricing(payload, children, today)
     rsvp = payload.get("eventRsvp")
     if not isinstance(rsvp, dict) or rsvp.get("eventDate") != EVENT_DATE or type(rsvp.get("attending")) is not bool:
         raise ValueError("Missing or invalid celebration RSVP.")
@@ -125,7 +175,7 @@ def _validate_child_price(child):
     return total, savings
 
 
-def validate_pricing(payload, children):
+def validate_pricing(payload, children, today):
     # Older clients may still send empty fields for the retired discounts.
     coupon = payload.get("coupon")
     if isinstance(coupon, dict):
@@ -156,16 +206,21 @@ def validate_pricing(payload, children):
     if not isinstance(payment, dict):
         raise ValueError("Invalid payment selection.")
     if payment.get("method") == "full":
-        if not _matches(payment, amount=total):
+        if payment.get("installments") or not _matches(payment, amount=total):
             raise ValueError("Incorrect payment amount.")
     elif payment.get("method") == "plan":
         rows = payment.get("installments")
-        if not isinstance(rows, list) or len(rows) not in (2, 3):
+        dates = _payment_dates(today)
+        if not isinstance(rows, list) or len(dates) < 2 or len(rows) != len(dates):
             raise ValueError("Invalid installment count.")
         # paymentSchedule puts any rounding remainder in the first installment.
         base, remainder = divmod(total, len(rows))
         for index, row in enumerate(rows):
-            if not _matches(row, amount=base + (remainder if index == 0 else 0)):
-                raise ValueError("Incorrect installment amounts.")
+            if not _matches(row, iso=dates[index], amount=base + (remainder if index == 0 else 0)):
+                raise ValueError("Incorrect installment date or amount.")
+            # The receipt and spreadsheet must both use the checked date.
+            due = date.fromisoformat(dates[index])
+            row["due"] = (f"{due.month}月{due.day}日" if payload.get("language") == "zh"
+                          else f"{due:%b} {due.day}")
     else:
         raise ValueError("Invalid payment selection.")

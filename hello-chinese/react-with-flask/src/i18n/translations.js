@@ -744,6 +744,14 @@ enrollReg: {
       en: "Please add your name, email, and phone number.",
       zh: "请填写您的姓名、电子邮箱和联系电话。",
     },
+    warnParentEmail: {
+      en: "Please enter a valid email address.",
+      zh: "请填写有效的电子邮箱地址。",
+    },
+    warnParentPhone: {
+      en: "Enter a phone number with 7 to 15 digits.",
+      zh: "请输入包含 7 至 15 位数字的电话号码。",
+    },
     warnStudentFields: {
       en: "Please add the child's name, date of birth, and grade.",
       zh: "请填写孩子的姓名、出生日期和年级。",

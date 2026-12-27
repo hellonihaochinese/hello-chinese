@@ -1,11 +1,15 @@
 from datetime import datetime
+from html import escape
+from zoneinfo import ZoneInfo
+import re
 from jinja2 import Template
 from services.trial_interest import consent_label
-import logging 
+import logging
 import resend
 import os
 
-# Public URL of the Hello Chinese header logo (override per-send with payload["logoUrl"])
+EASTERN = ZoneInfo("America/New_York")
+# Configure the public logo on the server for all receipts.
 LOGO_URL = os.environ.get(
     "HELLO_CHINESE_LOGO_URL", "https://hellochinese.info/assets/logo-panda.png"
 )
@@ -89,9 +93,9 @@ def _schedule_lines(schedule):
     if not schedule:
         return "Schedule to be confirmed"
     if isinstance(schedule, str):
-        return schedule
+        return escape(schedule)
     return "<br>".join(
-        f"{s.get('time', '')} &mdash; {s.get('label', '')}".strip(" &mdash;")
+        " &mdash; ".join(escape(str(part).strip()) for part in (s.get("time"), s.get("label")) if part)
         for s in schedule
     )
 
@@ -99,11 +103,22 @@ def _schedule_lines(schedule):
 def _format_timestamp(value):
     """Turn an ISO timestamp from the frontend into a readable string."""
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00")).strftime(
-            "%B %d, %Y at %I:%M %p"
-        )
-    except (AttributeError, ValueError):
+        instant = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if instant.tzinfo is None:
+            instant = instant.replace(tzinfo=EASTERN)
+        return instant.astimezone(EASTERN).strftime("%B %d, %Y at %I:%M %p %Z")
+    except (AttributeError, ValueError, OverflowError):
         return value or ""
+
+
+def _receipt_html(template, fields, *, html_fields=()):
+    """Render tokens once so names and notes always remain plain text."""
+    def substitute(match):
+        key = match.group()
+        value = str(fields[key])
+        return value if key in html_fields else escape(value)
+    return re.sub(r"{{\w+}}", substitute, template)
+
 
 def _email_delivery(recipients, subject):
     """Keep test sends confined to a single authorized test inbox.
@@ -143,10 +158,10 @@ def send_email(recipients, html_content, subject):
 
     try:
         email = resend.Emails.send(params)
-        logger.info("Resend id=%s to=%s", email.get("id"), recipients)
+        logger.info("Resend id=%s", email.get("id"))
         return email
-    except Exception as e:
-        logger.error("Resend failed to=%s: %s", recipients, e)
+    except Exception:
+        logger.error("Resend delivery failed")
         raise
 
 def check_event_destination(email):
@@ -203,11 +218,10 @@ def send_saturday_interest_email(payload):
         "{{comments}}": payload.get("comments") or "No comments provided.",
         "{{ctaHref}}": f"mailto:{payload.get('email')}" if payload.get("email") else "https://hellochinese.info/",
         "{{ctaLabel}}": f"Reply to {payload.get('parentName')}" if payload.get("parentName") else "Browse our programs",
-        "{{logoUrl}}": payload.get("logoUrl") or LOGO_URL,
+        "{{logoUrl}}": LOGO_URL,
         "{{submittedAt}}": _format_timestamp(payload.get("submittedAt")),
     }
-    for token, value in fields.items():
-        html_content = html_content.replace(token, str(value))
+    html_content = _receipt_html(html_content, fields)
 
     subject = "You're on the Saturday interest list - Hello Chinese"
     recipients = [r for r in [payload.get("email"), NOTIFY] if r]
@@ -230,14 +244,18 @@ def send_free_trial_email(payload):
         childName=child.get("name") or "",
         childAge=child.get("age") or "",
         childGrade=child.get("grade") or "Not specified",
-        childExperience=child.get("experience") or "Not specified",
+        childExperience={
+            "none": "No prior Chinese learning experience", "lt1": "Less than 1 year",
+            "1-2": "1–2 years", "3+": "3+ years",
+        }.get(child.get("experience"), child.get("experience") or "Not specified"),
         trialPreference=payload.get("trialPreference") or "No preference given",
         chinesePlacementConsent=consent_label(payload.get("chinesePlacementConsent")),
         mathInterest=payload.get("mathInterest") or "Not answered",
         mathPlacementConsent=consent_label(payload.get("mathPlacementConsent")),
         trialDateLabel=payload.get("trialDateLabel") or payload.get("trialDate") or "TBD",
         notes=payload.get("notes") or "No notes provided.",
-        submittedAt=datetime.now().strftime("%B %d, %Y at %I:%M %p"),
+        logoUrl=LOGO_URL,
+        submittedAt=_format_timestamp(datetime.now(EASTERN).isoformat()),
     )
 
     subject = "Your free trial request - Hello Chinese"
@@ -261,20 +279,19 @@ def send_private_lessons_email(payload):
         "{{dob}}": payload.get("dob") or "",
         "{{age}}": payload.get("age") or "",
         "{{currentlyEnrolled}}": enrolled.title() if enrolled else "Not answered",
-        "{{currentClass}}": payload.get("currentClass") or "&mdash;",
+        "{{currentClass}}": payload.get("currentClass") or "—",
         "{{lessonType}}": payload.get("lessonType") or "",
         "{{lessonLength}}": payload.get("lessonLength") or "",
         "{{format}}": payload.get("format") or "No preference",
         "{{preferredDays}}": ", ".join(days) if days else "No preference",
         "{{preferredTime}}": payload.get("preferredTime") or "No preference",
-        "{{specificTimes}}": payload.get("specificTimes") or "&mdash;",
+        "{{specificTimes}}": payload.get("specificTimes") or "—",
         "{{experience}}": payload.get("experience") or "Not provided.",
         "{{goals}}": payload.get("goals") or "Not provided.",
-        "{{logoUrl}}": payload.get("logoUrl") or LOGO_URL,
+        "{{logoUrl}}": LOGO_URL,
         "{{submittedAt}}": _format_timestamp(payload.get("submittedAt")),
     }
-    for token, value in fields.items():
-        html_content = html_content.replace(token, str(value))
+    html_content = _receipt_html(html_content, fields)
 
     subject = "Your private lessons inquiry - Hello Chinese"
     recipients = [r for r in [payload.get("email"), NOTIFY] if r]
@@ -381,11 +398,11 @@ def send_sunday_program_email(payload):
         pricing = c.get("pricing") or {}
         cards += child_card.format(
             index=i,
-            name=student.get("name", ""),
-            age=student.get("age", ""),
-            levelName=c.get("levelName", ""),
-            placementStatus=c.get("placementStatus") or "Pending Review",
-            enrollmentLabel=c.get("enrollmentLabel") or c.get("planName") or "",
+            name=escape(str(student.get("name", ""))),
+            age=escape(str(student.get("age", ""))),
+            levelName=escape(str(c.get("levelName", ""))),
+            placementStatus=escape(str(c.get("placementStatus") or "Pending Review")),
+            enrollmentLabel=escape(str(c.get("enrollmentLabel") or c.get("planName") or "")),
             schedule=_schedule_lines(c.get("schedule")),
             sessions=len(dates),
             dates=_group_dates_by_month(dates),
@@ -413,7 +430,7 @@ def send_sunday_program_email(payload):
         plan_line = payment.get("planName") or f"You selected the {len(installments)}-Payment Installment Plan."
         installment_rows = "".join(
             installment_row.format(
-                due=i.get("due", i.get("label", "")), amount=_money(i.get("amount"))
+                due=escape(str(i.get("due", i.get("label", "")))), amount=_money(i.get("amount"))
             )
             for i in installments
         )
@@ -449,12 +466,14 @@ def send_sunday_program_email(payload):
         "{{parentEmail}}": parent.get("email") or "",
         "{{parentPhone}}": parent.get("phone") or "",
         "{{policyAcknowledged}}": "Accepted" if payload.get("policyAcknowledged") else "Not accepted",
-        "{{mediaConsent}}": "Granted" if (payload.get("privacy") or {}).get("mediaConsent") else "Declined",
-        "{{logoUrl}}": payload.get("logoUrl") or LOGO_URL,
+        "{{mediaConsent}}": "Granted" if (payload.get("privacy") or {}).get("mediaConsent") is True else "Declined",
+        "{{logoUrl}}": LOGO_URL,
         "{{submittedAt}}": _format_timestamp(payload.get("submittedAt")),
     }
-    for token, value in fields.items():
-        html_content = html_content.replace(token, str(value))
+    html_content = _receipt_html(html_content, fields, html_fields={
+        "{{children_cards}}", "{{packageSavingsRow}}", "{{siblingDiscountRow}}",
+        "{{installment_rows}}", "{{eventRsvpBlock}}",
+    })
 
     subject = "Your Hello Chinese Sunday Program Enrollment"
     recipients = [r for r in [parent.get("email"), NOTIFY] if r]

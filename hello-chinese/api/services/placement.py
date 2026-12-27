@@ -1,8 +1,9 @@
 """Spring Placement Days 2027. Only whitelisted, active fields reach staff."""
 import os
-import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
+
+from services.contact import checked_email
 
 EASTERN = ZoneInfo("America/New_York")
 SCHEDULE = {
@@ -15,10 +16,6 @@ SLOT_LABELS = {
 YEARS_LABELS = {"<1": "Less than 1 year", "1-2": "1–2 years", "3-4": "3–4 years", "5+": "5+ years"}
 GRADES = ("Pre-K", "Kindergarten", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6+")
 PROGRAMS = ("Step-In", "Step-Up", "Step-Beyond")
-LOCAL_PART = re.compile(r"[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+")
-DOMAIN_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
-
-
 class PlacementClosed(ValueError):
     pass
 
@@ -59,12 +56,7 @@ def normalize_placement(data, now=None):
     if os.getenv("PLACEMENT_ENABLED", "true").strip().lower() in ("false", "0", "off", "no") or now >= start:
         raise PlacementClosed("This placement session is closed.")
 
-    email = _text(data, "email", 254)
-    local, _, domain = email.partition("@")
-    if (not LOCAL_PART.fullmatch(local) or local.startswith(".") or local.endswith(".")
-            or ".." in local or "." not in domain
-            or not all(DOMAIN_LABEL.fullmatch(part) for part in domain.split("."))):
-        raise ValueError("Invalid email.")
+    email = checked_email(_text(data, "email", 254))
     age = data.get("age")
     if type(age) not in (int, float) or not 2 <= age <= 13:
         raise ValueError("Invalid age.")

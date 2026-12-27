@@ -40,6 +40,17 @@ if FRONTEND_URL:
 app = Flask(__name__)
 CORS(app, origins=allowed_origins, supports_credentials=True)
 
+def _trial_receipt(data, message):
+    # A delivered request is already in the team's inbox. Report any sheet
+    # failure separately so staff can reconcile it without a second email.
+    try:
+        append_free_trial(data)
+    except Exception:
+        app.logger.error("Trial email delivered but sheet write unconfirmed. Check Free Trial Requests.")
+        return jsonify(message=message, sheetSaved=False), 200
+    return jsonify(message=message, sheetSaved=True), 200
+
+
 @app.route("/trial-email", methods=["POST"])
 def send_trial_email():
     request.max_content_length = 16 * 1024
@@ -54,13 +65,7 @@ def send_trial_email():
         app.logger.exception("Free trial email failed")
         return jsonify({"error": "Could not send confirmation email"}), 500
 
-    try:
-        append_free_trial(data)
-    except Exception:
-        # The family and school already have the request. Do not trigger a resubmit.
-        app.logger.error("Free trial sheet append failed after email delivery")
-
-    return jsonify({"message": "OK"}), 200
+    return _trial_receipt(data, "OK")
 
 
 @app.route("/trial-interest-email", methods=["POST"])
@@ -76,11 +81,7 @@ def send_trial_interest_email():
     except Exception:
         app.logger.exception("Trial interest email failed")
         return jsonify({"error": "Could not send request email"}), 500
-    try:
-        append_free_trial(data)
-    except Exception:
-        app.logger.exception("Trial interest sheet append failed")
-    return jsonify({"message": "Request received; date not confirmed"}), 200
+    return _trial_receipt(data, "Request received; date not confirmed")
 
 
 @app.route("/study-tour-interest", methods=["POST"])

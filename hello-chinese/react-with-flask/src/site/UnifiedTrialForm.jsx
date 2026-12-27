@@ -5,6 +5,7 @@ import { apiRequest } from "../api/client";
 import { useSchoolDay } from "../data/useSchoolDay";
 import { TERMS, sundaysByMonth } from "../data/enrollment";
 import { grades } from "../data/grades";
+import { validEmail, validPhone } from "../data/contact";
 import { YARD, options, experiences, trialSubmission } from "./trialData";
 
 export function UnifiedTrialForm() {
@@ -74,7 +75,17 @@ function TrialForm({ initial }) {
     if (!options.some(item => item.id === program)) return setStatus("program");
     if (isYard && !eligible.some(day => day.iso === date)) return setStatus("date");
     const data = Object.fromEntries(new FormData(e.currentTarget));
-    if (!data.parentName.trim() || !data.childName.trim() || (isYard && !data.phone.trim())) return setStatus("fields");
+    if (!data.parentName.trim() || !data.childName.trim()) return setStatus("fields");
+    data.email = data.email.trim();
+    data.phone = data.phone.trim().replace(/[\u00a0\u202f\u3000]/g, " ");
+    if (!validEmail(data.email)) {
+      e.currentTarget.elements.namedItem("email").focus();
+      return setStatus("email");
+    }
+    if ((isYard || data.phone) && !validPhone(data.phone)) {
+      e.currentTarget.elements.namedItem("phone").focus();
+      return setStatus("phone");
+    }
     if (preview) { setStatus("preview"); return; }
     setSending(true); setStatus("");
     try {
@@ -108,8 +119,18 @@ function TrialForm({ initial }) {
       {program && <p className="hc-notice">{isYard ? c("Choose a Sunday trial date below. Our team will confirm the class arrangement based on your child’s information.","请在下方选择一个周日试听日期，老师将根据孩子的情况确认课程安排。") : c("Our team will contact you within one business day to arrange a date. This is a request, not a confirmed reservation.","我们将在一个工作日内与您联系安排试听日期。本表单为申请，并非已确认预约。")}</p>}
       <div className="hc-form-grid">
         <label>{c("Parent / guardian name","家长姓名")}<input name="parentName" required maxLength={100} autoComplete="name"/></label>
-        <label>{c("Email","邮箱")}<input name="email" type="email" required maxLength={254} autoComplete="email"/></label>
-        <label>{isYard ? c("Phone","联系电话") : c("Phone (optional)","电话（选填）")}<input name="phone" type="tel" required={isYard} maxLength={40} autoComplete="tel"/></label>
+        <label>{c("Email","邮箱")}
+          <input name="email" type="email" required maxLength={254} autoComplete="email"
+            aria-invalid={status==="email" || undefined} aria-describedby={status==="email" ? "hc-trial-email-error" : undefined}
+            onChange={() => status==="email" && setStatus("")}/>
+          {status==="email" && <span id="hc-trial-email-error" className="hc-error" role="alert">{c("Enter a valid email address.","请输入有效的电子邮箱地址。")}</span>}
+        </label>
+        <label>{isYard ? c("Phone","联系电话") : c("Phone (optional)","电话（选填）")}
+          <input name="phone" type="tel" required={isYard} maxLength={40} autoComplete="tel"
+            aria-invalid={status==="phone" || undefined} aria-describedby={status==="phone" ? "hc-trial-phone-error" : undefined}
+            onChange={() => status==="phone" && setStatus("")}/>
+          {status==="phone" && <span id="hc-trial-phone-error" className="hc-error" role="alert">{c("Enter a phone number with 7 to 15 digits.","请输入包含 7 至 15 位数字的电话号码。")}</span>}
+        </label>
         <label>{c("Child’s first name","孩子名字")}<input name="childName" required maxLength={100}/></label>
         {program === "silver-spring"
           ? <label key="months">{t("enrollPersonalized.ageMonths")}<input name="ageMonths" type="number" min="6" max="36" step="1" inputMode="numeric" required/></label>

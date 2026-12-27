@@ -85,6 +85,30 @@ class DatedTrialTest(unittest.TestCase):
         self.mail.assert_not_called()
         self.sheets.assert_not_called()
 
+    def test_invalid_trial_contact_never_sends_or_saves(self):
+        undated = {"parentName": "Test", "email": "parent@example.org", "childName": "Student",
+                   "program": "online-group", "age": "7"}
+        for change in ({"phone": "xyz"}, {"phone": "123456"}, {"phone": "1234567890123456"},
+                       {"phone": "+12025550100x"}, {"email": "qa@invalid"},
+                       {"email": "name..test@example.org"}, {"email": "a" * 65 + "@example.org"}):
+            with self.subTest(change=change):
+                dated = FORM | {"parent": FORM["parent"] | change}
+                self.assertEqual(self.client.post(PATH, json=dated).status_code, 400)
+                self.assertEqual(self.client.post("/trial-interest-email", json=undated | change).status_code, 400)
+        self.mail.assert_not_called()
+        self.sheets.assert_not_called()
+
+    def test_phone_required_only_for_dated_trial(self):
+        undated = {"parentName": "Test", "email": "parent+trial@example.org", "childName": "Student",
+                   "program": "online-group", "age": "7"}
+        for number in ("", "555-0100", "+1 (202) 555-0100", "202.555.0100", "+8613800000000"):
+            with self.subTest(number=number):
+                dated = FORM | {"parent": FORM["parent"] | {"phone": number}}
+                self.assertEqual(self.client.post(PATH, json=dated).status_code, 200 if number else 400)
+                response = self.client.post("/trial-interest-email", json=undated | {"phone": number})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(self.mail.call_args.args[0]["parent"]["phone"], number)
+
     def test_only_eligible_sundays_and_server_derived_label(self):
         self.clock.return_value = DATES[1]
         for day in (DATES[0], "2027-02-07", "2027-03-01", "", []):
@@ -119,6 +143,19 @@ class DatedTrialTest(unittest.TestCase):
         self.assertEqual(header["body"]["values"], [LEGACY + EXTRA])
         self.assertEqual(header["valueInputOption"], "RAW")
         self.assertEqual(len(self.row()), len(FREE_TRIAL_HEADERS))
+
+    def test_logged_sheet_outage_does_not_request_resubmission_after_email(self):
+        self.assertTrue(self.client.post(PATH, json=FORM).json["sheetSaved"])
+        self.sheets.return_value = None
+        undated = {"parentName": "Test", "email": "parent@example.org", "childName": "Jo",
+                   "program": "georgetown", "age": "7"}
+        for path, body in ((PATH, FORM), ("/trial-interest-email", undated)):
+            self.mail.reset_mock()
+            with self.assertLogs(app.logger, level="ERROR"):
+                response = self.client.post(path, json=body)
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(response.json["sheetSaved"])
+            self.mail.assert_called_once()
 
     def test_sheet_conflict_does_not_overwrite_staff_data_or_repeat_email(self):
         for reads in ([{"values": [LEGACY + ["Staff notes"]]}],

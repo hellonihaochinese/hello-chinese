@@ -18,6 +18,7 @@ def form():
             "student": {"name": name, "age": 7, "dob": "2019-04-24", "grade": "2"},
             "planId": 1, "levelKey": "step-in", "levelName": "Step-In",
             "sessionDates": list(DATES[:10]),
+            "schedule": [{"time": "9:00–10:00", "label": "Chinese Class"}],
             "pricing": {
                 "components": [{"key": "chinese", "qty": 10, "regular": 400,
                                 "price": 360, "savings": 40}],
@@ -32,7 +33,9 @@ def form():
         "householdSubtotal": 720, "packageSavings": 80, "siblingDiscount": 30,
         "householdTotal": 690, "householdSavings": 110,
         "payment": {"method": "plan", "installments": [
-            {"amount": 230, "due": d} for d in ("Jan 24", "Mar 7", "Apr 11")]},
+            {"amount": 230, "iso": iso, "due": d} for iso, d in (
+                ("2027-01-24", "Jan 24"), ("2027-03-07", "Mar 7"), ("2027-04-11", "Apr 11")
+            )]},
         "policyAcknowledged": True, "termsAccepted": True, "privacy": {"mediaConsent": False},
         "eventRsvp": {"eventDate": EVENT_DATE, "attending": True, "adults": 1, "children": 2},
     }
@@ -106,7 +109,7 @@ class SundayRegistrationTest(unittest.TestCase):
         self.assertEqual(values(event["rows"][0])[4:], [EVENT_DATE, "Yes", 1, 2, 3])
         message = self.send.call_args.args[0]
         self.assertEqual(message["to"], ["parent@example.org", "team@example.org"])
-        for text in ("Test One", "Test Two", "$800", "&minus;$80", "&minus;$30", "$690", "$230"):
+        for text in ("Test One", "Test Two", "Chinese Class", "$800", "&minus;$80", "&minus;$30", "$690", "$230"):
             self.assertIn(text, message["html"])
         self.assertTrue(self.post().json["duplicate"])
         self.write.assert_called_once()
@@ -114,8 +117,6 @@ class SundayRegistrationTest(unittest.TestCase):
 
     def test_language_switch_does_not_duplicate_the_same_draft(self):
         plan = form()["payment"]
-        for item, due in zip(plan["installments"], ["2027-01-24", "2027-03-07", "2027-04-11"]):
-            item["iso"] = due
         self.assertTrue(self.post(payment=plan).json["emailSent"])
         plan["installments"][0]["due"] = "1月24日"
         self.assertTrue(self.post(payment=plan, language="zh").json["duplicate"])
@@ -170,3 +171,52 @@ class SundayRegistrationTest(unittest.TestCase):
             os.environ["STAGING_TEST_EMAIL"] = "parent@example.org"
             self.assertTrue(self.post().json["emailSent"])
             self.assertEqual(self.send.call_args.args[0]["to"], ["parent@example.org"])
+
+    def test_required_fields_and_consent_checked_before_writes(self):
+        parent = form()["parent"]
+        for address in ["not-an-email", "name@domain", ".parent@example.org", "parent@example..org",
+                        "a" * 65 + "@example.org", "a@@example.org"]:
+            with self.subTest(address=address):
+                self.assertEqual(self.post(parent=parent | {"email": address}).status_code, 400)
+        for number in ("abc", "123", "1234567890123456"):
+            self.assertEqual(self.post(parent=parent | {"phone": number}).status_code, 400)
+        for key in ("name", "phone"):
+            self.assertEqual(self.post(parent=parent | {key: "  "}).status_code, 400)
+        for changes in [{"termsAccepted": False}, {"policyAcknowledged": False},
+                        {"termsAccepted": "yes"}, {"policyAcknowledged": 1},
+                        {"privacy": {}}, {"privacy": None},
+                        {"privacy": {"mediaConsent": "false"}}, {"privacy": {"mediaConsent": 1}}]:
+            with self.subTest(changes=changes):
+                self.assertEqual(self.post(**changes).status_code, 400)
+        for field, value in (("name", " "), ("grade", "  "), ("dob", ""), ("dob", "2019-02-29"),
+                             ("dob", "2027-01-01"), ("dob", None)):
+            children = form()["children"]
+            children[-1]["student"][field] = value
+            self.assertEqual(self.post(children=children).status_code, 400)
+        children = form()["children"]
+        del children[-1]["student"]
+        self.assertEqual(self.post(children=children).status_code, 400)
+        self.write.assert_not_called()
+        self.send.assert_not_called()
+        self.assertEqual(self.post(parent=parent | {"email": "test+qa@example.org"},
+                                   privacy={"mediaConsent": True}).status_code, 200)
+        self.assertIn("Granted", self.send.call_args.args[0]["html"])
+
+    def test_payment_dates_checked_before_storage_and_receipt(self):
+        plan = form()["payment"]
+        plan["installments"][0]["iso"] = "2027-01-17"
+        self.assertEqual(self.post(payment=plan).status_code, 400)
+        del plan["installments"][0]["iso"]
+        self.assertEqual(self.post(payment=plan).status_code, 400)
+        self.write.assert_not_called()
+        self.send.assert_not_called()
+
+        plan = form()["payment"]
+        plan["installments"][0]["due"] = "Jan 17"
+        self.assertTrue(self.post(payment=plan).json["emailSent"])
+        values = self.operations[0]["appendCells"]["rows"][0]["values"]
+        stored = values[SUNDAY_HEADERS.index("Installments")]["userEnteredValue"]["stringValue"]
+        self.assertEqual(stored, "Jan 24: $230 | Mar 7: $230 | Apr 11: $230")
+        html = self.send.call_args.args[0]["html"]
+        self.assertIn("Jan 24", html)
+        self.assertNotIn("Jan 17", html)

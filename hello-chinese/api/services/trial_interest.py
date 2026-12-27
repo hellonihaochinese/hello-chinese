@@ -1,9 +1,9 @@
 """Separate a dated Chinese class trial at The Yard from undated inquiries."""
-import re
 from datetime import date
 
 from services.campus_age import month_age_label
-from services.placement import DOMAIN_LABEL, GRADES, LOCAL_PART
+from services.contact import checked_email, checked_phone
+from services.placement import GRADES
 from services.spring_registration import validate_trial_date
 
 
@@ -20,7 +20,7 @@ def _dated_text(record, key, limit):
     value = record.get(key, "")
     if not isinstance(value, str) or len(value) > limit:
         raise ValueError(f"Invalid {key}.")
-    value = value.replace("\u3000", " ").replace("\xa0", " ")
+    value = value.replace("\u3000", " ").replace("\xa0", " ").replace("\u202f", " ")
     if key == "notes":
         value = value.replace("\r\n", "\n").replace("\r", "\n")
         if not value.replace("\n", "").isprintable():
@@ -46,12 +46,8 @@ def normalize_dated_trial(data):
         raise ValueError("Invalid parent information.")
     if not isinstance(child, dict) or child.keys() != {"name", "age", "grade", "experience"}:
         raise ValueError("Invalid child information.")
-    email = _dated_text(parent, "email", 254)
-    local, _, domain = email.partition("@")
-    if (not LOCAL_PART.fullmatch(local) or len(local) > 64 or local.startswith(".")
-            or local.endswith(".") or ".." in local or "." not in domain
-            or not all(DOMAIN_LABEL.fullmatch(label) for label in domain.split("."))):
-        raise ValueError("Invalid email.")
+    email = checked_email(_dated_text(parent, "email", 254))
+    phone = checked_phone(_dated_text(parent, "phone", 40))
     age = _dated_text(child, "age", 2)
     if not age.isascii() or not age.isdigit() or not 1 <= int(age) <= 18:
         raise ValueError("Invalid age.")
@@ -71,8 +67,7 @@ def normalize_dated_trial(data):
 
     return {
         **data,
-        "parent": {"name": _dated_text(parent, "name", 100), "email": email,
-                   "phone": _dated_text(parent, "phone", 40)},
+        "parent": {"name": _dated_text(parent, "name", 100), "email": email, "phone": phone},
         "child": {**child, "name": _dated_text(child, "name", 100), "age": age},
         "trialDateLabel": f"{day:%b} {day.day}, {day.year}",
         "notes": _dated_text(data, "notes", 1000),
@@ -104,9 +99,8 @@ def normalize_trial_interest(data):
         return value
 
     name = field("parentName", 100, True)
-    email = field("email", 254, True)
-    if not re.fullmatch(r"[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+", email):
-        raise ValueError("Invalid email.")
+    email = checked_email(field("email", 254, True))
+    phone = checked_phone(field("phone", 40))
     program = field("program", 40, True)
     if program not in PROGRAMS:
         raise ValueError("Invalid program.")
@@ -118,7 +112,7 @@ def normalize_trial_interest(data):
             raise ValueError("Invalid age.")
     return {
         "type": "trial-interest",
-        "parent": {"name": name, "email": email, "phone": field("phone", 40)},
+        "parent": {"name": name, "email": email, "phone": phone},
         "child": {"name": field("childName", 100, True), "age": age},
         "trialPreference": PROGRAMS[program],
         "trialDateLabel": "To be arranged — not yet confirmed",
