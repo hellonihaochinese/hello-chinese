@@ -64,7 +64,7 @@ function Footer() {
           <NavLink to="/programs/personalized/in-person-classes" className="footer__link">{c("In-Person Private Classes","线下一对一课程")}</NavLink>
           <NavLink to="/#cultural-events" className="footer__link">{c("Cultural Events","文化活动")}</NavLink>
           <NavLink to="/#china-study-tour" className="footer__link">{c("China Study Tour","中国文旅游学")}</NavLink>
-          <NavLink to="/#yct-hsk" className="footer__link">YCT &amp; HSK</NavLink>
+          <NavLink to="/yct-hsk" className="footer__link">YCT &amp; HSK</NavLink>
         </div>
 
         <div className="footer__col footer__col--contact">

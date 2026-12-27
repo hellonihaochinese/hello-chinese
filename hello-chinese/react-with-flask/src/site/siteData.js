@@ -130,9 +130,25 @@ export const mathProgram = {
   en: "Our three grade-level groups run at the same time from 11:00 AM–12:00 PM. Lessons align with Common Core standards and grade-level academic skills, focusing on major mathematical concepts and units. Guided instruction, hands-on activities, problem-solving, and targeted practice develop number sense, mathematical reasoning, confidence, and flexible strategies. Students may enroll in Math Enrichment alongside their Chinese classes or as a standalone class, depending on their learning needs and schedule.",
   zh: "三个年级组均在上午 11 点至中午 12 点同时上课。课程与 Common Core 标准及各年级学习目标相衔接，聚焦核心数学概念与单元，通过引导教学、动手活动、问题解决和针对性练习培养数感、数学推理、自信与灵活的解题策略。学生可根据学习需求与时间安排，将数学拓展与中文课程搭配报名，或单独报名。",
 };
-export const assessmentContent = [
-  { title: "YCT · Youth Chinese Test", zh: "YCT · 青少年汉语考试", detail: "An internationally recognized Chinese proficiency assessment for young learners of Chinese as a second language. Its four written levels help students track listening and reading development, vocabulary, and everyday communication foundations.", detailZh: "面向中文非母语青少年学习者的国际中文水平评估。笔试设四个级别，帮助孩子了解听力、阅读、词汇及日常交流基础的发展。", goal: "A meaningful first milestone: build confidence, identify progress, and work toward a recognized record of achievement.", goalZh: "通过适合孩子的学习里程碑，建立自信、了解学习进步，并逐步获得具有认可度的学习成果记录。" },
-  { title: "HSK · Chinese Proficiency Test", zh: "HSK · 汉语水平考试", detail: "An internationally recognized Chinese proficiency assessment for non-native speakers. As students develop stronger language skills, HSK can help them set goals in listening, reading, and writing appropriate to their level.", detailZh: "面向中文非母语学习者的国际中文水平评估。随着语言能力提升，学生可通过 HSK 在相应级别设立听力、阅读与写作学习目标。", goal: "An opportunity to continue developing Chinese proficiency and build foundations for future academic pathways, including AP Chinese.", goalZh: "持续提升中文能力，为未来的学术学习路径（包括 AP 中文）建立基础。" },
+export const learningStages = [
+  {
+    id: "step-in", name: LEVELS["step-in"].name,
+    goal: "Chinese Language Foundations", goalZh: "中文启蒙与基础",
+    detail: "Build foundational listening, speaking, and character recognition skills through stories, games, and hands-on activities.",
+    detailZh: "在听故事、做游戏和动手实践中，打好中文听说和识字基础。",
+  },
+  {
+    id: "step-up", name: LEVELS["step-up"].name,
+    goal: "YCT Levels 1–4", goalZh: "YCT 一至四级",
+    detail: "Strengthen Chinese communication, reading, and writing skills while working toward YCT certification.",
+    detailZh: "在准备 YCT 考试的过程中，提升中文交流、阅读和写作能力。",
+  },
+  {
+    id: "step-beyond", name: LEVELS["step-beyond"].name,
+    goal: "HSK & AP Chinese", goalZh: "HSK 与 AP 中文",
+    detail: "Transition from YCT to HSK, develop advanced Chinese proficiency, and build the skills needed for AP Chinese Language and Culture.",
+    detailZh: "从 YCT 逐步过渡到 HSK，进一步提升中文综合运用能力，为学习 AP 中文语言与文化课程打好基础。",
+  },
 ];
 export const values = [
   { title: "Child First", zh: "孩子优先", detail: "Every decision starts with the child.", detailZh: "每一个决定，都从孩子出发。" },

@@ -33,6 +33,7 @@ import Terms from "./pages/Terms";
 import StudyTourInterest from "./site/StudyTourInterest";
 
 import { SiteLayout, SiteHome, SitePrograms, SiteWeekend, SiteCampus, SitePersonalized, SiteWhy, SiteFAQ, SiteAbout, SiteTrial, SiteCelebration, SitePastEvent } from "./site/Site";
+import TestingPage from "./site/TestingPage";
 import PageMetadata from "./components/PageMetadata";
 import ScrollToTop from "./components/ScrollToTop";
 const EnrollPersonalized = lazy(() => import("./pages/EnrollPersonalized"));
@@ -75,6 +76,7 @@ function App() {
             <Route path="/programs/personalized" element={<SitePersonalized />} />
             <Route path="/programs/personalized/online-classes" element={<SitePersonalized />} />
             <Route path="/programs/personalized/in-person-classes" element={<SitePersonalized />} />
+            <Route path="/yct-hsk" element={<TestingPage />} />
             <Route path="/why-hello-chinese" element={<SiteWhy />} />
             <Route path="/faq" element={<SiteFAQ />} />
             <Route path="/about-us" element={<SiteAbout />} />

@@ -1,9 +1,9 @@
 import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { Fragment, lazy, Suspense } from "react";
 import logo from "../assets/logo-panda.png";
 import cover from "../assets/enroll-hero.png";
 import { useLanguage } from "../i18n/LanguageContext";
-import { campuses, levels, personalized, faqs, homeFaqs, tutoring, mathProgram, assessmentContent, values } from "./siteData";
+import { campuses, levels, personalized, faqs, homeFaqs, tutoring, mathProgram, learningStages, values } from "./siteData";
 import { useSundayEnrollmentOpen } from "../data/useSchoolDay";
 import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
@@ -399,16 +399,50 @@ export function SitePersonalized() {
     <Invite/>
   </>;
 }
-function Assessments() {
+const learningIcons = {
+  "step-in": <path d="M12 41h24M24 41v-9c0-7-3-10-9-13M23 28C13 30 6 24 5 13c10-1 17 4 18 15ZM24 32c0-9 4-14 10-18M25 23C24 13 30 6 43 6c-1 12-7 18-18 17Z"/>,
+  "step-up": <path d="M24 43V20M24 20C17 14 18 8 24 3c6 5 7 11 0 17ZM24 28C13 28 8 23 7 14c9 0 15 4 17 14ZM24 28c11 0 16-5 17-14-9 0-15 4-17 14ZM24 39C13 40 7 36 4 28c10-2 17 3 20 11ZM24 39c11 1 17-3 20-11-10-2-17 3-20 11Z"/>,
+  "step-beyond": <path d="M2 18 24 7l22 11-22 11L2 18Zm9 5v10c8 7 18 7 26 0V23M24 18l18 6v9m0 0-2 6h4l-2-6Z"/>,
+};
+
+function LearningPathway() {
   const c = useCopy();
-  return <section className="hc-assessments" id="yct-hsk-pathway"><div className="hc-wrap">
-    <SectionTitle title={c("YCT & HSK: A Long-Term Learning Path", "YCT 与 HSK：长期中文学习路径")} subtitle={c("We help students prepare for and participate in YCT and HSK examinations when they are ready, with meaningful goals at each stage of learning.", "我们根据孩子的学习进度，帮助学生准备并参加 YCT 和 HSK 考试，让每个阶段的学习都有明确目标。")} />
-    <div className="hc-assessment-grid">{assessmentContent.map(item => <article className="hc-panel" key={item.title}><h3>{c(item.title,item.zh)}</h3><p>{c(item.detail,item.detailZh)}</p><p className="hc-assessment-goal">{c(item.goal,item.goalZh)}</p></article>)}</div>
-    <h3 className="hc-roadmap-heading">{c("A possible progression", "参考成长路径")}</h3>
-    <ol className="hc-roadmap"><li>{c("Build language foundations & explore YCT", "打好中文基础，逐步准备 YCT")}</li><li>{c("Develop literacy & transition toward HSK", "提升读写能力，逐步过渡至 HSK")}</li><li>{c("Advance Chinese proficiency & prepare for future AP Chinese opportunities", "深化中文能力，为未来 AP 中文学习做好准备")}</li></ol>
-    <p className="hc-muted hc-small">{c("Exam participation and progression depend on each learner’s readiness; this is not a fixed age-based sequence.", "考试参与和进阶安排以孩子的实际能力与准备情况为准，并非固定的年龄分段。")}</p>
-  </div></section>;
+  return <section id="yct-hsk-pathway" className="hc-learning-path" aria-labelledby="hc-learning-title">
+    <div className="hc-wrap">
+      <h2 id="hc-learning-title">{c("A Clear Chinese Learning Pathway at Hello Chinese", "你好中文课程进阶路径")}</h2>
+      <p className="hc-learning-intro">{c(
+        "Our programs guide students from their first steps in Chinese to advanced language proficiency, with clear learning goals and meaningful milestones along the way.",
+        "从初识中文到熟练运用，我们为孩子每个阶段的学习设定清晰的目标，让他们看见自己的进步。"
+      )}</p>
+      <div className="hc-learning-stages">
+        {learningStages.map((stage, index) => <Fragment key={stage.id}>
+          {index > 0 && <svg className="hc-learning-arrow" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M3 14h21m-8-8 8 8-8 8"/>
+          </svg>}
+          <article>
+            <header>
+              <svg className="hc-learning-icon" viewBox="0 0 48 48" aria-hidden="true">{learningIcons[stage.id]}</svg>
+              <h3>{stage.name} {c("Program", "课程")}</h3>
+              <p>{c(stage.goal, stage.goalZh)}</p>
+            </header>
+            <p>{c(stage.detail, stage.detailZh)}</p>
+            {stage.id === "step-beyond" && <p className="hc-learning-steps">
+              <span>{c("YCT Level 4", "YCT 四级")}</span> → <span>{c("HSK Levels 1–9", "HSK 一至九级")}</span> → <span>{c("AP Chinese", "AP 中文")}</span>
+            </p>}
+          </article>
+        </Fragment>)}
+      </div>
+      <p className="hc-learning-note">{c(
+        "Program placement is based on each student's Chinese proficiency and individual learning needs.",
+        "我们会根据每位学生的中文水平和个人学习需要安排合适的课程。"
+      )}</p>
+      <Link className="hc-button hc-green" to="/yct-hsk" state={{ returnAnchor: "yct-hsk-pathway" }}>
+        {c("Learn More About YCT & HSK", "了解更多 YCT 与 HSK 考试信息")} →
+      </Link>
+    </div>
+  </section>;
 }
+
 export function SiteWhy() {
   const c = useCopy();
   return <>
@@ -420,7 +454,7 @@ export function SiteWhy() {
       />
       <InOurClassroom detail/>
     </section>
-    <Assessments/>
+    <LearningPathway/>
     <Invite/>
   </>;
 }

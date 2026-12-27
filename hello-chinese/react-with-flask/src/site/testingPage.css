@@ -1,0 +1,121 @@
+.hc-exams {
+  --exam-gap:clamp(22px,3vw,38px);
+  --exam-space:clamp(34px,4.6vw,62px);
+  --exam-paper:#fffcf4;
+  color:var(--hc-muted);
+  font-size:clamp(16px,1.35vw,18px);
+  line-height:1.54;
+}
+.hc-exams .hc-wrap {max-width:1160px;}
+.hc-exams .hc-crumb {margin:20px 0 16px;}
+.hc-exams h2 {font-size:clamp(32px,3.4vw,44px);color:var(--hc-ink);text-wrap:balance;}
+.hc-exams h3 {font-size:clamp(22px,2vw,26px);color:var(--hc-green);line-height:1.16;text-wrap:balance;}
+.hc-exams p {text-wrap:pretty;}
+.hc-exams p + p,.hc-exams h2 + p {margin-top:13px;}
+.hc-exams img {display:block;width:100%;height:100%;object-fit:cover;}
+.hc-exams .hc-exam-hero {
+  display:grid;
+  grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);
+  color:#fbf6e9;
+  background:var(--hc-green);
+  border-radius:13px;
+  overflow:hidden;
+}
+.hc-exam-hero > div {padding:clamp(24px,3.1vw,44px);}
+.hc-exam-hero h1 {font-size:clamp(38px,3.85vw,50px);margin-bottom:18px;text-wrap:balance;}
+.hc-exam-hero strong {color:#fff;}
+.hc-exam-hero .hc-button {background:var(--exam-paper);color:var(--hc-green)!important;border-color:transparent;margin-top:23px;}
+.hc-exam-hero .hc-button:hover {background:#f8e8c8;}
+.hc-exam-hero .hc-button:focus-visible {outline-color:#ffdc92;}
+.hc-exam-hero img {min-height:0;object-position:57% 25%;}
+.hc-exam-pair {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 clamp(18px,2vw,26px);
+  margin:var(--exam-gap) 0 var(--exam-space);
+}
+.hc-exam-card {
+  --accent:var(--hc-green);
+  display:grid;
+  grid-row:span 5;
+  grid-template-rows:subgrid;
+  background:var(--exam-paper);
+  border:1px solid var(--hc-line);
+  border-top:4px solid var(--accent);
+  border-radius:11px;
+  padding:clamp(21px,2.5vw,32px);
+}
+.hc-exam-card#hsk {--accent:var(--hc-red);}
+.hc-exam-card h2,.hc-exam-card li::marker {color:var(--accent);}
+.hc-exam-card h3 {color:var(--hc-ink);font:700 1.08em/1.35 var(--font-sans);letter-spacing:normal;margin-bottom:7px;}
+.hc-exam-card .hc-exam-name {font-size:.95em;color:var(--accent);font-weight:600;margin:8px 0 17px;}
+.hc-exam-name span {display:inline-block;}
+.hc-exam-card > div + div {padding:18px 0 0;margin-top:18px;border-top:1px solid #e2d9c6;}
+.hc-exam-card ul {padding-left:1.24em;margin:0;}
+.hc-exam-card li + li {margin-top:3px;}
+.hc-exam-card .hc-exam-note {color:var(--accent);font-weight:600;margin-top:16px;}
+.hc-exam-benefits,.hc-exam-path {padding-block:var(--exam-space);border-block:1px solid var(--hc-line);}
+.hc-exam-benefits {background:#e6e9de;}
+.hc-exam-benefits .hc-wrap > p,.hc-exam-path .hc-wrap > p {max-width:860px;}
+.hc-exam-benefits ul,.hc-exam-path ol {display:grid;gap:var(--exam-gap);margin:var(--exam-gap) 0 0;list-style:none;padding:0;}
+.hc-exam-benefits ul {grid-template-columns:repeat(4,minmax(0,1fr));}
+.hc-exam-benefits svg {display:block;color:var(--hc-green);margin-bottom:13px;}
+.hc-exam-benefits h3,.hc-exam-path h3 {margin-bottom:9px;}
+.hc-exam-benefits li p,.hc-exam-path li p {font-size:.96em;}
+.hc-exam-results {display:grid;grid-template-columns:2fr 3fr;gap:var(--exam-space);align-items:center;padding-block:var(--exam-space);}
+.hc-exam-results img {border-radius:11px;max-height:350px;}
+.hc-exam-path {background:linear-gradient(90deg,#f9f3e8 15%,#f9f3e8ca 80%,#f9f3e84d),url(/assets/bg-wide-2.png) center bottom/cover;}
+.hc-exam-path ol {grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:stage;}
+.hc-exam-path li {position:relative;padding:0 var(--exam-gap) 0 0;counter-increment:stage;}
+.hc-exam-path li:last-child {padding-right:0;}
+.hc-exam-path li::before {
+  content:counter(stage,decimal-leading-zero);display:grid;place-items:center;
+  width:38px;height:38px;border-radius:50%;margin-bottom:15px;
+  color:var(--exam-paper);background:var(--hc-green);font:600 16px/1 var(--font-sans-en);
+}
+.hc-exam-path li:not(:last-child)::after {content:"";position:absolute;top:19px;left:38px;right:0;border-top:1px solid #a7b4a0;}
+.hc-exam-path li:last-child::before {background:var(--hc-red);}
+.hc-exam-path .hc-exam-variation {font-size:.94em;border-top:1px solid var(--hc-line);margin-top:var(--exam-gap);padding-top:20px;}
+.hc-exam-path a {font-weight:700;color:var(--hc-green);text-underline-offset:3px;}
+@media(max-width:1000px) {
+  .hc-exam-benefits ul {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .hc-exam-results {gap:var(--exam-gap);}
+}
+@media(max-width:860px) {
+  .hc-exams .hc-exam-hero {grid-template-columns:1fr;}
+  .hc-exam-hero img {height:auto;aspect-ratio:2.25;object-position:50% 36%;}
+  .hc-exam-hero h1 {font-size:clamp(34px,6.6vw,44px);}
+  .hc-exam-pair {grid-template-columns:1fr;gap:18px;}
+  .hc-exam-card {display:block;grid-row:auto;}
+  .hc-exam-results {grid-template-columns:1fr;}
+  .hc-exam-results img {height:auto;aspect-ratio:2.25;object-position:50% 43%;order:1;}
+  .hc-exam-path ol {grid-template-columns:1fr;}
+  .hc-exam-path li {padding:3px 0 23px 53px;}
+  .hc-exam-path li::before {position:absolute;left:0;top:0;}
+  .hc-exam-path li:not(:last-child)::after {left:19px;top:38px;bottom:0;border-left:1px solid #a7b4a0;border-top:none;}
+  .hc-exam-path li:last-child {padding-bottom:0;}
+  .hc-exam-path h3 {text-wrap:pretty;}
+}
+@media(max-width:650px) {
+  .hc-exams .hc-crumb {margin:15px 0 12px;}
+  .hc-exam-hero > div,.hc-exam-card {padding:20px;}
+  .hc-exam-hero h1 {margin-bottom:14px;}
+  .hc-exam-hero .hc-button {margin-top:18px;}
+  .hc-exams p + p {margin-top:11px;}
+  .hc-exam-card .hc-exam-note {margin-top:16px;}
+}
+@media(max-width:500px) {
+  .hc-test-inner .hc-button {padding-inline:11px;font-size:15px;}
+  .hc-exam-hero {font-size:15.5px;line-height:1.44;}
+  .hc-exam-hero h1 {font-size:32px;margin-bottom:12px;}
+  .hc-exam-hero .hc-button {margin-top:15px;}
+  .hc-exams .hc-crumb {margin:12px 0 10px;}
+  .hc-exams h2 {font-size:30px;}
+  .hc-exam-hero > div,.hc-exam-card {padding:18px;}
+  .hc-exam-hero img,.hc-exam-results img {aspect-ratio:1.8;}
+  .hc-exam-benefits ul {grid-template-columns:1fr;}
+  .hc-exam-benefits li {display:grid;grid-template-columns:34px 1fr;gap:0 13px;}
+  .hc-exam-benefits svg {grid-row:span 2;width:32px;height:32px;}
+  .hc-exam-benefits h3 {margin-bottom:6px;}
+  .hc-exam-card .hc-exam-name {font-size:14px;}
+}

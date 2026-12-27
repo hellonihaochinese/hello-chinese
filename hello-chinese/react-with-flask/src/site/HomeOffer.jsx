@@ -104,13 +104,13 @@ export function TestCenter() {
           <>你好中文提供经授权的 HSK 和 YCT 考试服务。这两项国际认可的中文水平考试<strong>由中国教育部中外语言交流合作中心（CLEC）主办</strong>。</>
         )}</p>
         <p>{c("We welcome all Chinese language learners to take these exams, earn official certificates, and celebrate their progress.","我们欢迎所有中文学习者参加考试，获得官方证书，一起庆祝学习中的每一次进步。")}</p>
-        <Link className="hc-button hc-green" to="/why-hello-chinese#yct-hsk-pathway">{c("What are YCT & HSK?","了解 YCT 与 HSK")} →</Link>
+        <Link className="hc-button hc-green" to="/yct-hsk" state={{returnAnchor:"yct-hsk"}}>{c("More Details About YCT & HSK","了解 YCT 与 HSK 详情")} →</Link>
       </div>
       <div className="hc-test-marks" lang="en">
         <div>
           <strong>YCT</strong>
           <span>(Youth Chinese Test)</span>
-          <span lang="zh-CN">青少年汉语考试</span>
+          <span lang="zh-CN">中小学生汉语考试</span>
         </div>
         <div>
           <strong>HSK</strong>

@@ -14,6 +14,7 @@ try {
   mock.timers.enable({apis:["Date"], now:Date.parse("2027-01-01T12:00:00-05:00")});
   globalThis.localStorage = {getItem(){return "en";},setItem(){}};
   const m = await server.ssrLoadModule("/src/site/Site.jsx");
+  const {default: TestingPage} = await server.ssrLoadModule("/src/site/TestingPage.jsx");
   const {default: StudyTourInterest} = await server.ssrLoadModule("/src/site/StudyTourInterest.jsx");
   const {LanguageProvider, useLanguage} = await server.ssrLoadModule("/src/i18n/LanguageContext.jsx");
   function checkBrand(html) {
@@ -107,6 +108,7 @@ try {
     ["/programs/personalized#online-classes",m.SitePersonalized,"Online Classes"],
     ["/programs/personalized#in-person-classes",m.SitePersonalized,"In-Person Private Classes"],
     ["/programs/personalized",m.SitePersonalized,"In-Person Private Classes"],
+    ["/yct-hsk",TestingPage,"YCT &amp; HSK at Hello Chinese"],
     ["/why-hello-chinese",m.SiteWhy,"What Makes Us Different"],
     ["/faq",m.SiteFAQ,"Frequently Asked Questions"],
     ["/about-us",m.SiteAbout,"What Do We Believe?"],
@@ -129,6 +131,18 @@ try {
     const directions = new URL(footerMap.match(/href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
     assert.equal(directions.origin + directions.pathname, "https://www.google.com/maps/dir/");
     assert.equal(directions.searchParams.get("destination"), "700 Pennsylvania Ave. SE, Washington, DC 20003");
+    if (path === "/yct-hsk") {
+      const headings = [...markup.matchAll(/<h[12]>(.*?)<\/h[12]>/g)].map(m => m[1]);
+      assert.deepEqual(headings, [
+        "YCT &amp; HSK at Hello Chinese", "What Is YCT?", "What Is HSK?", "Why Do These Tests Matter?",
+        "Recognizing Every Achievement", "From YCT to HSK and Beyond",
+      ]);
+      assert.ok(markup.includes("<strong>Center for Language Education and Cooperation (CLEC) under China’s Ministry of Education</strong>"));
+      assert.match(markup, /href="\/yct-hsk"[^>]*>YCT &amp; HSK<\/a>/);
+      assert.ok(markup.includes("Inquire About Testing") && markup.includes("outside our program"));
+      assert.ok(markup.includes("Basic writing skills at Level 4") && markup.includes("three proficiency stages and nine levels"));
+      assert.doesNotMatch(markup, /Understanding YCT|Meaningful milestones/);
+    }
     if (path === "/study-tour-interest") {
       const form = markup.match(/<form[\s\S]*?<\/form>/)[0];
       for (const field of ["name", "email", "adults", "children", "notes"]) {
@@ -170,8 +184,18 @@ try {
       assert.equal(markup.match(/class="hc-classroom-card"/g)?.length, 4);
       assert.match(markup, /<a class="hc-resource-preview hc-learning-resources"[^>]+@HelloChinese-ow3dw\/videos[^>]*><img/);
       assert.ok(!markup.includes("hc-reasons") && !markup.includes("Our Chinese Program Structure"));
-      assert.ok(!markup.includes("hc-pathway") && !markup.includes("Pre- &amp; After-Class Tutoring Support"));
-      assert.ok(markup.includes('id="yct-hsk-pathway"') && markup.includes("AP Chinese"));
+      assert.ok(!markup.includes("Pre- &amp; After-Class Tutoring Support"));
+      const pathway = markup.match(/<section id="yct-hsk-pathway"[\s\S]*?<\/section>/)?.[0];
+      assert.ok(pathway && markup.indexOf(pathway) > markup.lastIndexOf('class="hc-classroom-card"'));
+      assert.equal(pathway.match(/<article>/g)?.length, 3);
+      assert.equal(pathway.match(/class="hc-learning-arrow"/g)?.length, 2);
+      assert.equal(pathway.match(/class="hc-learning-icon"/g)?.length, 3);
+      assert.match(pathway, /Step-In Program.*Chinese Language Foundations.*Step-Up Program.*YCT Levels 1–4.*Step-Beyond Program.*HSK &amp; AP Chinese/s);
+      for (const phrase of ["A Clear Chinese Learning Pathway at Hello Chinese", "YCT Level 4", "HSK Levels 1–9", "Program placement is based on each student"]) {
+        assert.ok(pathway.includes(phrase), phrase);
+      }
+      assert.match(pathway, /href="\/yct-hsk"[^>]*>Learn More About YCT &amp; HSK →/);
+      assert.doesNotMatch(pathway, /A Long-Term Learning Path|\bages?\s*\d|elementary school|middle school|high school/i);
       for (const name of ["YCT","HSK","Small Class Sizes","Our Own Curriculum","Rich Learning Resources"]) assert.ok(markup.includes(name),name);
       assert.ok(!markup.includes("Ages 3–6") && !markup.includes("Ages 7–10"));
       assert.ok(markup.includes("Professional Teachers") && markup.includes("Our teaching team brings together young, passionate educators with at least three years of classroom teaching experience in Chinese immersion programs. We share a genuine love for teaching and working with children."));
@@ -206,8 +230,9 @@ try {
       assert.ok(markup.includes("Hello Chinese offers authorized HSK and YCT examination services."));
       assert.ok(markup.includes("<strong>sponsored by the Center for Language Education and Cooperation (CLEC) under China’s Ministry of Education</strong>"));
       assert.ok(markup.includes("We welcome all Chinese language learners to take these exams, earn official certificates, and celebrate their progress."));
-      assert.ok(markup.includes('href="/why-hello-chinese#yct-hsk-pathway"'));
-      assert.ok(markup.includes('<strong>YCT</strong><span>(Youth Chinese Test)</span><span lang="zh-CN">青少年汉语考试</span>'));
+      assert.match(markup, /id="yct-hsk"[\s\S]*?class="hc-button hc-green" href="\/yct-hsk"[^>]*>More Details About YCT &amp; HSK →/);
+      assert.ok(!markup.includes('/why-hello-chinese#yct-hsk-pathway'));
+      assert.ok(markup.includes('<strong>YCT</strong><span>(Youth Chinese Test)</span><span lang="zh-CN">中小学生汉语考试</span>'));
       assert.ok(markup.includes('<strong>HSK</strong><span>(Chinese Proficiency Test)</span><span lang="zh-CN">汉语水平考试</span>'));
       assert.match(markup, /class="hc-hero-photo"><img [^>]*src="\/assets\/hc-hero-classroom\.webp"/);
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("从你好开始，与世界相见！"));
@@ -356,6 +381,15 @@ try {
     const page = (path, component) => renderToStaticMarkup(h(LanguageProvider,null,
       h(MemoryRouter,{initialEntries:[path]},h(component))));
     const home = page("/", m.SiteHome);
+    const testing = page("/yct-hsk", TestingPage);
+    assert.ok(home.includes('href="/yct-hsk"') && page("/why-hello-chinese", m.SiteWhy).includes('href="/yct-hsk"'));
+    assert.ok(testing.includes(lang === "zh" ? "咨询考试事宜" : "Inquire About Testing"));
+    assert.ok(testing.includes("中小学生汉语考试") && testing.includes("汉语水平考试"));
+    assert.ok(testing.includes("AP Chinese") || testing.includes("AP 中文"));
+    assert.ok(testing.includes('href="https://www.chinesetest.cn"'));
+    const inquiry = new URL(testing.match(/href="(mailto:[^"]+)"/)[1].replaceAll("&amp;", "&"));
+    assert.equal(inquiry.pathname, "hello.nihao.chinese@gmail.com");
+    assert.ok(inquiry.searchParams.get("subject").includes("HSK") && inquiry.searchParams.get("body").includes("YCT"));
     assert.match(page("/Enroll/Sunday", Sunday), /class="enroll-back__link"[^>]*href="\/programs"/);
     // Include the shared header, footer and sticky actions on both language versions.
     const campusPage = id => renderToStaticMarkup(h(LanguageProvider,null,
@@ -433,6 +467,8 @@ try {
   const faqZh = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,null,h(m.SiteFAQ))));
   assert.ok(whyZh.includes("<h1>我们的教学特色</h1>") && !whyZh.includes("孩子在这里，获得什么"));
   assert.equal(whyZh.match(/class="hc-classroom-card"/g)?.length, 4);
+  assert.ok(whyZh.includes("你好中文课程进阶路径") && whyZh.includes("HSK 一至九级"));
+  assert.match(whyZh, /href="\/yct-hsk"[^>]*>了解更多 YCT 与 HSK 考试信息 →/);
   assert.ok(!whyZh.includes("我们的中文课程体系") && whyZh.includes("小班教学"));
   for (const phrase of ["课后练习册", "家长辅导建议", "力求将师生比保持在 1:5", "至少三年"]) {
     assert.ok(whyZh.includes(phrase), phrase);
