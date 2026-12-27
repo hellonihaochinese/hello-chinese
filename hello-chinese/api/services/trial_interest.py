@@ -2,6 +2,7 @@
 import re
 from datetime import date
 
+from services.campus_age import month_age_label
 from services.placement import DOMAIN_LABEL, GRADES, LOCAL_PART
 from services.spring_registration import validate_trial_date
 
@@ -106,12 +107,15 @@ def normalize_trial_interest(data):
     email = field("email", 254, True)
     if not re.fullmatch(r"[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+", email):
         raise ValueError("Invalid email.")
-    age = field("age", 2, True)
-    if not age.isascii() or not age.isdigit() or not 1 <= int(age) <= 18:
-        raise ValueError("Invalid age.")
     program = field("program", 40, True)
     if program not in PROGRAMS:
         raise ValueError("Invalid program.")
+    if "ageMonths" in data:
+        age = month_age_label(data, program)
+    else:
+        age = field("age", 2, True)
+        if not age.isascii() or not age.isdigit() or not 1 <= int(age) <= 18:
+            raise ValueError("Invalid age.")
     return {
         "type": "trial-interest",
         "parent": {"name": name, "email": email, "phone": field("phone", 40)},

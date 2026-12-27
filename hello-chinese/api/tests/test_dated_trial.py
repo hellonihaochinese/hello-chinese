@@ -140,6 +140,20 @@ class DatedTrialTest(unittest.TestCase):
         self.assertEqual(self.client.post(PATH, json=FORM).status_code, 200)
         self.values.append.assert_called_once()
 
+    def test_silver_spring_trial_age_in_months(self):
+        data = {"parentName": "Test", "email": "test@example.org", "childName": "Student",
+                "program": "silver-spring", "ageMonths": 9}
+        for change in ({"age": "2"}, {"program": "georgetown"}, {"ageMonths": "9"},
+                       {"ageMonths": 5}, {"ageMonths": 37}, {"ageMonths": 9.5}):
+            self.assertEqual(self.client.post("/trial-interest-email", json=data | change).status_code, 400)
+        self.mail.assert_not_called()
+        self.sheets.assert_not_called()
+        for months in (6, 9, 24, 36):
+            data["ageMonths"] = months
+            self.assertEqual(self.client.post("/trial-interest-email", json=data).status_code, 200)
+            self.assertEqual(self.mail.call_args.args[0]["child"]["age"], f"{months} months")
+            self.assertEqual(self.row()[5:8], [f"{months} months", "", "Silver Spring"])
+
     def test_undated_programs_do_not_record_assessment_answers(self):
         for program in PROGRAMS.keys() - {"dc-the-yard"}:
             data = {"parentName": "Test", "email": "test@example.org", "childName": "Student",

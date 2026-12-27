@@ -21,7 +21,8 @@ export function trialSubmission(data, program, date) {
   if (program !== YARD) {
     return { endpoint: "/trial-interest-email", payload: {
       parentName:data.parentName, email:data.email, phone:data.phone, childName:data.childName,
-      age:data.age, program, notes:data.notes,
+      ...(program === "silver-spring" ? {ageMonths:Number(data.ageMonths)} : {age:data.age}),
+      program, notes:data.notes,
     }};
   }
   if (!validGrade(data.grade)) throw new TypeError("Choose a grade.");

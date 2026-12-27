@@ -7,6 +7,27 @@ export const campuses = [
     note: "Location details provided upon registration.", noteZh: "报名后提供具体上课地址。", image: "hc-campus-silver-spring.webp", imageAlt: "Silver Spring classroom", imageAltZh: "Silver Spring 真实课堂" },
   { id: "rockville", locationTitle: "Rockville Town Center, MD", name: "Rockville Town Center", zh: "Rockville Town Center", place: "Rockville Memorial Library", region: "MD", placeZh: "Rockville 纪念图书馆，马里兰州", image: "hc-campus-rockville.webp", imageAlt: "Rockville Memorial Library entrance", imageAltZh: "Rockville Memorial 图书馆入口" },
 ];
+export const saturdayClasses = {
+  "silver-spring": {
+    title: "Chinese for Babies & Toddlers", titleZh: "婴幼儿中文启蒙课",
+    intro: "Babies and toddlers ages 6–36 months get to know the sounds of Mandarin and begin to recognize everyday words.",
+    introZh: "适合 6–36 个月的宝宝。孩子在轻松的互动中熟悉中文的声音，慢慢听懂日常生活中的词语。",
+    frequency: "Monthly class", frequencyZh: "每月一次",
+    day: "Second Saturday of each month", dayZh: "每月第二个周六",
+    time: "40–45 minutes", timeZh: "每节 40–45 分钟",
+    single: 35, pack: 300,
+  },
+  georgetown: {
+    title: "Chinese Classes", titleZh: "中文分级课程",
+    intro: "We offer three levels of Chinese classes. Our teachers use your child’s age and a Chinese placement assessment to recommend Step-In, Step-Up, or Step-Beyond.",
+    introZh: "我们开设 Step-In、Step-Up 和 Step-Beyond 三个级别的中文课。老师会为孩子做中文分班测评，并结合孩子的年龄推荐合适的班级。",
+    frequency: "Weekly class", frequencyZh: "每周一次",
+    day: "Every Saturday", dayZh: "每周六",
+    time: "4:30–5:30 PM", timeZh: "下午 4:30–5:30",
+    single: 40, pack: 360,
+  },
+};
+
 // Public program descriptions: placements are based on readiness rather than fixed ages.
 const descriptions = [
   { key: "step-in", planPath: "/Enroll/Step-In", description: "Build a strong foundation through vocabulary, sentence formation, and early literacy skills such as character recognition and stroke order. We emphasize confidence, engagement, and a natural feel for Chinese.", zh: "通过词汇积累、句子表达、汉字识读与笔顺打下扎实基础，培养孩子的自信、学习兴趣和中文语感。" },
@@ -26,7 +47,9 @@ function formatTimeRange(range) {
 export const levels = descriptions.map(({ key, ...extra }) => {
   const level = LEVELS[key];
   return {
-    ...extra, name: level.name,
+    ...extra,
+    name: key === "math" ? level.name : `${level.name} Chinese Program`,
+    nameZh: key === "math" ? extra.nameZh : `${level.name} 中文课程`,
     time: formatTimeRange(key === "math" ? level.math : level.chinese),
   };
 });
@@ -103,8 +126,8 @@ export const faqs = [
   },
   {
     q: "What’s the minimum age to join Hello Chinese?", qZh: "孩子最早几岁可以加入你好中文？",
-    a: "Our youngest learners join Step-In between the ages of 2½ and 3. Every Step-In teacher has taught pre-K in a Chinese immersion program.",
-    aZh: "孩子最早可以在两岁半到三岁之间加入 Step-In。每位 Step-In 老师都曾在中文沉浸式项目中教授学前班（Pre-K）。",
+    a: "Our monthly Silver Spring class welcomes babies and toddlers ages 6–36 months. Children can start Step-In between the ages of 2½ and 3. Every Step-In teacher has taught pre-K in a Chinese immersion program.",
+    aZh: "Silver Spring 的婴幼儿中文启蒙课面向 6–36 个月的宝宝。孩子可以在两岁半到三岁之间加入 Step-In。每位 Step-In 老师都曾在中文沉浸式项目中教授学前班（Pre-K）。",
     homeOrder: 1,
   },
   {
@@ -114,7 +137,9 @@ export const faqs = [
     homeOrder: 2,
   },
   { q: "Are online classes available?", qZh: "可以参加线上课程吗？", a: "Yes. We offer online small-group Chinese classes and one-on-one Chinese lessons. Private math lessons are offered in person.", aZh: "可以。我们提供线上中文小组课与一对一中文课；数学一对一课程为线下教学。" },
-  { q: "Where can I find current tuition and dates?", qZh: "如何了解最新学费与日期？", a: "Current Sunday and personalized program schedules and tuition are available on their enrollment pages. Please contact us for details at other locations.", aZh: "周日及个性化课程的最新课表与学费可在报名页面查看；其他教学点的详细信息请联系我们。" },
+  { q: "Where can I find current tuition and dates?", qZh: "如何了解最新学费与日期？",
+    a: "See the Georgetown and Silver Spring location pages for Saturday classes. Sunday and personalized programs list schedules and tuition on their enrollment pages. Please contact us for Rockville details.",
+    aZh: "周六课的时间和学费请查看 Georgetown 和 Silver Spring 教学点页面。周日课及个性化课程请查看对应的报名页面。Rockville 的课程详情请联系我们。" },
 ];
 
 export const homeFaqs = faqs

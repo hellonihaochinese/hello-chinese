@@ -7,8 +7,8 @@ const page = (title, description, zhTitle, zhDescription) =>
 
 const publicPages = {
   "/": page("Chinese Classes for Kids in the DC Area",
-    "Explore weekend Chinese classes for ages 2½–12 in Washington, DC and Maryland, plus online lessons, private tutoring and family cultural events.",
-    "大华盛顿地区少儿中文课", "了解适合 2 岁半至 12 岁孩子的周末中文课程、线上课、一对一辅导和亲子文化活动。"),
+    "Explore weekend Chinese classes for babies, toddlers and older children in Washington, DC and Maryland, plus online lessons, tutoring and cultural events.",
+    "大华盛顿地区少儿中文课", "了解婴幼儿中文启蒙课、少儿周末中文课程、线上课、一对一辅导和亲子文化活动。"),
   "/programs": page("Chinese Programs for Children",
     "Compare weekend classes, online Chinese lessons and in-person private tutoring. Find a program that fits your child’s interests and schedule.",
     "少儿课程总览", "比较周末班、线上中文课和线下一对一辅导，选择适合孩子的学习方式。"),
@@ -19,11 +19,11 @@ const publicPages = {
     "Explore Sunday Chinese classes from Step-In to Step-Beyond, learning support and math enrichment at our Eastern Market flagship campus.",
     "The Yard 周日中文与数学课", "查看 Eastern Market 旗舰校区的三级中文课、学习辅导、数学拓展和报名信息。"),
   "/programs/weekend/georgetown": page("Chinese Classes in Georgetown, Washington DC",
-    "Explore weekend Chinese classes at Georgetown Neighborhood Library and let us know if your family is interested.",
-    "Georgetown 中文课", "了解 Georgetown 社区图书馆的周末中文课，提交报名意向或申请试听。"),
+    "Explore weekly Step-In, Step-Up and Step-Beyond Chinese classes on Saturdays from 4:30–5:30 PM at Georgetown Neighborhood Library.",
+    "Georgetown 中文课", "了解 Georgetown 社区图书馆每周六下午 4:30–5:30 的中文分级课程、分班测评和学费。"),
   "/programs/weekend/silver-spring": page("Chinese Classes in Silver Spring, MD",
-    "Explore Chinese classes for children in the Sligo Creek area of Silver Spring. Location details are provided upon registration.",
-    "Silver Spring 中文课", "了解马里兰州 Silver Spring 的 Sligo Creek 一带的少儿中文课。报名后提供具体上课地址。"),
+    "Monthly Chinese classes for babies and toddlers ages 6–36 months in Silver Spring’s Sligo Creek area. Classes meet on the second Saturday of each month.",
+    "Silver Spring 中文课", "Silver Spring 婴幼儿中文启蒙课适合 6–36 个月的宝宝，每月第二个周六上课。报名后提供具体地址。"),
   "/programs/weekend/rockville": page("Chinese Classes in Rockville Town Center, MD",
     "Learn about weekend Chinese classes for children at Rockville Memorial Library and request a free trial.",
     "Rockville Town Center 中文课", "了解 Rockville 纪念图书馆的周末少儿中文课，申请试听或提交报名意向。"),
@@ -86,9 +86,9 @@ for (const [slug, label, zh] of [
   otherPages["/Enroll" + slug] = page(label, label + " at Hello Chinese. Review program details and enrollment options.", zh, "查看你好中文的" + zh + "信息与报名安排。");
 }
 for (const [id, name] of [["georgetown","Georgetown"],["silver-spring","Silver Spring"],["rockville","Rockville Town Center"]]) {
-  otherPages["/programs/weekend/" + id + "/apply"] = page(name + " Class Interest Form",
-    "Let us know you’re interested in weekend classes in " + name + ". We’ll email you when details are ready.",
-    name + " 课程意向登记", "登记 " + name + " 周末班报名意向，课程信息确定后会通过邮件通知您。");
+  otherPages["/programs/weekend/" + id + "/apply"] = page(name + " Class Enrollment Form",
+    "Request enrollment in weekend classes in " + name + ". Our team will contact you to confirm class arrangements.",
+    name + " 课程报名", "提交 " + name + " 周末班报名申请，老师将通过邮件联系您确认课程安排。");
 }
 export const publicPaths = Object.keys(publicPages);
 const pages = {...publicPages, ...otherPages};

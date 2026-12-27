@@ -50,8 +50,13 @@ try {
     for (const [i, name] of ["Step-In", "Step-Up", "Step-Beyond", null, "Math"].entries()) {
       const row = rows[i].split("</div>")[0];
       assert.equal(row.match(/<a /g)?.length ?? 0, name ? 1 : 0);
-      if (!name) continue;
-      const course = name === "Math" ? (zh ? "数学拓展" : "Math Enrichment") : name;
+      if (!name) {
+        const support = zh ? "中文学习辅导课" : "Chinese Learning Support Session";
+        assert.ok(row.includes(`<strong>${support}</strong>`));
+        continue;
+      }
+      const course = name === "Math" ? (zh ? "数学拓展" : "Math Enrichment")
+        : name + (zh ? " 中文课程" : " Chinese Program");
       assert.ok(row.includes(`<strong>${course}</strong>`));
       assert.ok(row.includes(`href="/Enroll/${name}"`));
       assert.ok(row.includes(zh ? `选择课程方案 · ${course}` : `Select Plan for ${course}`));
@@ -145,6 +150,7 @@ try {
     const routePath = path.startsWith("/programs/weekend/") ? "/programs/weekend/:campusId" : path.split(/[?#]/)[0];
     const markup = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,{initialEntries:[path]},h(Routes,null,h(Route,{element:h(m.SiteLayout)},h(Route,{path:routePath,element:h(component)}))))));
     assert.ok(markup.includes(expected), path);
+    assert.ok(markup.includes('class="hc-season">SPRING 2027 ENROLLMENT · JOIN US NOW!</div>'), path);
     assert.ok(markup.includes("hello.nihao.chinese@gmail.com"), path);
     checkBrand(markup);
     const nav = markup.match(/<nav class="hc-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
@@ -210,7 +216,7 @@ try {
     }
     if (path === "/" || path === "/faq") {
       assert.equal(markup.match(/<details>/g)?.length,path === "/" ? 3 : 8);
-      assert.ok(markup.includes("2½ and 3") && markup.includes("has taught pre-K"));
+      assert.ok(markup.includes("6–36 months") && markup.includes("2½ and 3") && markup.includes("has taught pre-K"));
       assert.ok(markup.includes("dedicated class for beginners") && markup.includes("No prior experience"));
       assert.ok(markup.includes("brief placement assessment"));
     }
@@ -370,7 +376,7 @@ try {
       checkPlanLinks(flagship);
     }
     if (path === "/programs/weekend/dc-the-yard") {
-      for (const name of ["Step-In","Step-Up","Step-Beyond","Learning Support Session","Math Enrichment"]) assert.ok(markup.includes(name), name);
+      for (const name of ["Step-In Chinese Program","Step-Up Chinese Program","Step-Beyond Chinese Program","Chinese Learning Support Session","Math Enrichment"]) assert.ok(markup.includes(name), name);
       checkYard(markup.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1], "Sunday Program Enrollment");
       assert.ok(markup.includes('href="/free-trial?program=dc-the-yard"'), "unified dated trial link");
     }
@@ -423,7 +429,14 @@ try {
   assert.equal(dated.payload.child.experience,"none");
   const undated = ["georgetown","silver-spring","rockville","online-group","online-private","in-person-chinese","in-person-math","unsure"];
   for(const program of undated) {
-    const result = trialSubmission(yardData,program,"2027-01-24");
+    const result = trialSubmission({...yardData, ageMonths:"6"},program,"2027-01-24");
+    if (program === "silver-spring") {
+      assert.equal(result.payload.ageMonths, 6);
+      assert.ok(!("age" in result.payload));
+    } else {
+      assert.equal(result.payload.age, yardData.age);
+      assert.ok(!("ageMonths" in result.payload));
+    }
     assert.equal(result.endpoint,"/trial-interest-email");
     assert.equal(result.payload.program,program);
     for (const field of ["trialDate","experience","grade","chinesePlacementConsent","mathInterest","mathPlacementConsent"]) assert.ok(!(field in result.payload));
@@ -511,13 +524,41 @@ try {
       const card = locations.split('id="home-' + campus.id + '"')[1]?.split("</a>")[0];
       assert.ok(card?.includes('href="' + path + '"') && card.includes('src="/assets/' + campus.image + '"'));
       assert.ok(card.includes(campus.locationTitle));
-      checkTrialLinks(campusPage(campus.id), campus.id, campus.flagship ? 3 : 4);
+      const campusHtml = campusPage(campus.id);
+      checkTrialLinks(campusHtml, campus.id, campus.flagship ? 3 : 4);
       if (campus.flagship) continue;
+      const panel = campusHtml.match(/<article class="hc-panel">([\s\S]+?)<\/article>/)[1];
+      const zh = lang === "zh";
+      const enroll = panel.match(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/);
+      assert.equal(enroll[1], path + "/apply");
+      assert.equal(enroll[2], zh ? "课程报名 →" : "Enrollment for Classes →");
+      const infants = campus.id === "silver-spring";
+      if (campus.id === "rockville") {
+        assert.doesNotMatch(panel, /hc-course-facts|\$[0-9]/);
+        assert.ok(panel.includes(zh ? "课表和学费确定后" : "when dates and tuition are available"));
+      } else {
+        assert.doesNotMatch(panel, /课表和学费确定后|when dates and tuition are available/);
+        const details = infants
+          ? ["6–36", "40–45", zh ? "每月第二个周六" : "Second Saturday of each month", "$35", "$300"]
+          : ["Step-In","Step-Up","Step-Beyond",zh ? "分班测评" : "placement assessment",
+            zh ? "每周六" : "Every Saturday", zh ? "下午 4:30–5:30" : "4:30–5:30 PM", "$40", "$360"];
+        for (const text of [...details, zh ? "10 节" : "10 classes"]) assert.ok(panel.includes(text), text);
+        if (infants) assert.doesNotMatch(panel, /\d:\d\d|上午|下午/);
+      }
       const form = renderToStaticMarkup(h(LanguageProvider,null,
         h(MemoryRouter,{initialEntries:[path + "/apply"]},h(Routes,null,
           h(Route,{path:"/programs/weekend/:campusId/apply",element:h(Enrollment)})))));
       assert.ok(form.includes(campus.locationTitle) && form.includes('class="personalized-submit"'));
       checkTrialLinks(form, campus.id, 1);
+      const trial = page("/free-trial?program=" + campus.id, m.SiteTrial);
+      for (const html of [form, trial]) {
+        assert.equal(html.includes('name="age"'), !infants);
+        assert.equal(html.includes('name="ageMonths"'), infants);
+        if (infants) {
+          const input = html.match(/<input [^>]*name="ageMonths"[^>]*>/)[0];
+          for (const attr of ['min="6"', 'max="36"', 'step="1"', 'required']) assert.ok(input.includes(attr));
+        }
+      }
       assert.doesNotMatch(form, /personalized-price|name="plan"|href="\/Enroll\/Sunday"/);
     }
     console.log("PASS " + lang + " campus photos, booking copy and campus-specific forms");
@@ -586,6 +627,7 @@ try {
     assert.ok(faqZh.includes(phrase), phrase);
   }
   if (celebrationOpen()) assert.ok(chinese.includes("其他家庭每户 20 美元。"));
+  assert.ok(chinese.includes("2027 春季课程 · 立即加入我们！") && chinese.includes("6–36 个月"));
   assert.ok(chinese.includes("两岁半到三岁") && chinese.includes("专门的零基础班"));
   assert.ok(chinese.replace(/<[^>]+>/g, "").includes("从你好开始，与世界相见！"));
   assert.ok(locationsZh.includes("查找附近的教学点") && locationsZh.includes("周末学习项目") && chinese.includes("2026 年 5 月 2 日") && chinese.includes("文化活动") && chinese.includes("中国文旅游学") && chinese.includes("免费试听") && chinese.includes("走进我们的课堂"));

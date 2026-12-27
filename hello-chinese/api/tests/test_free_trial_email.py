@@ -65,6 +65,14 @@ class FreeTrialEmailTest(unittest.TestCase):
             self.assertNotIn("placement consent Yes", text)
             self.assertNotIn("next 20 minutes", text)
 
+    def test_silver_spring_receipt_includes_age_unit(self):
+        text = self.receipt(normalize_trial_interest({
+            "parentName": "Parent", "email": "parent@example.org",
+            "childName": "Jo", "ageMonths": 8, "program": "silver-spring",
+        }))
+        self.assertIn("Age 8 months", text)
+        self.assertIn("Preference Silver Spring", text)
+
     def test_undated_interest_keeps_program_and_omits_yard_questions(self):
         text = self.receipt(normalize_trial_interest({
             "parentName": "Parent", "email": "parent@example.org",

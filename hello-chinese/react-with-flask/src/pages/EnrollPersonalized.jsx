@@ -171,6 +171,8 @@ function Application({ course, campus }) {
     : "/programs/personalized/" + (online ? "online-classes" : "in-person-classes");
   const total = plan === "package" ? course?.pack : course?.single;
   const title = campus ? campus.locationTitle : copy(course.id + "Title");
+  const ageInMonths = campus?.id === "silver-spring";
+  const detailsPending = campus?.id === "rockville";
 
   useEffect(() => {
     heading.current.focus({preventScroll: true});
@@ -184,7 +186,8 @@ function Application({ course, campus }) {
     const values = Object.fromEntries(new FormData(form));
     const data = {
       parentName: values.parentName.trim(), email: values.email.trim(),
-      studentName: values.studentName.trim(), age: Number(values.age),
+      studentName: values.studentName.trim(),
+      ...(ageInMonths ? { ageMonths: Number(values.ageMonths) } : { age: Number(values.age) }),
       lang,
       ...(campus ? {campus: campus.id} : {
         course: course.id, plan, payment: plan === "single" ? "full" : values.payment,
@@ -220,13 +223,13 @@ function Application({ course, campus }) {
     {received ? <section className="personalized-selection" role="status">
       <h1 ref={heading} tabIndex={-1}>{copy("received")}</h1>
       <p><strong>{title}{course && <> · {copy(plan === "single" ? "singleSession" : "packageTitle")} · {tMoney(total)}</>}</strong></p>
-      <p>{copy(campus ? "campusReceipt" : "nextSteps")}</p>
+      <p>{copy(detailsPending ? "campusReceipt" : "nextSteps")}</p>
     </section> : <>
       <header className="personalized-intro">
         <div>
           <p className="personalized-eyebrow">{copy(campus ? "campusApplication" : online ? "onlineTitle" : "privateTitle")}</p>
           <h1 ref={heading} tabIndex={-1}>{title}</h1>
-          {campus ? <p>{copy("campusInfo")}</p> : <Facts course={course}/>}
+          {campus ? <p>{copy(detailsPending ? "campusInfo" : "contactNote")}</p> : <Facts course={course}/>}
         </div>
         <Link to={"/free-trial?program=" + (campus?.id ?? course.slug)}>{copy("bookTrial")} →</Link>
       </header>
@@ -237,7 +240,9 @@ function Application({ course, campus }) {
           <label>{copy("parentName")}<input name="parentName" required maxLength={100} autoComplete="name"/></label>
           <label>{copy("email")}<input name="email" type="email" required maxLength={254} autoComplete="email" pattern=".+@.+[.].+"/></label>
           <label>{copy("studentName")}<input name="studentName" required maxLength={100} autoComplete="off"/></label>
-          <label>{copy("age")}<input name="age" type="number" min="1" max="18" step="any" inputMode="decimal" required/></label>
+          {ageInMonths
+            ? <label>{copy("ageMonths")}<input name="ageMonths" type="number" min="6" max="36" step="1" inputMode="numeric" required/></label>
+            : <label>{copy("age")}<input name="age" type="number" min="1" max="18" step="any" inputMode="decimal" required/></label>}
         </fieldset>
         {plan && <div className="personalized-total" aria-live="polite"><span>{copy("tuitionTotal")}</span><strong>{tMoney(total)}</strong></div>}
         <button type="submit" className="personalized-submit" disabled={sending}>{copy(sending ? "submitting" : campus ? "submitCampus" : "submit")} →</button>

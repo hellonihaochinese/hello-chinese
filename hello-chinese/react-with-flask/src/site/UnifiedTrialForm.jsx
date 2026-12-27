@@ -111,7 +111,9 @@ function TrialForm({ initial }) {
         <label>{c("Email","邮箱")}<input name="email" type="email" required maxLength={254} autoComplete="email"/></label>
         <label>{isYard ? c("Phone","联系电话") : c("Phone (optional)","电话（选填）")}<input name="phone" type="tel" required={isYard} maxLength={40} autoComplete="tel"/></label>
         <label>{c("Child’s first name","孩子名字")}<input name="childName" required maxLength={100}/></label>
-        <label>{c("Child’s age","孩子年龄")}<input name="age" type="number" min="1" max="18" step="1" required/></label>
+        {program === "silver-spring"
+          ? <label key="months">{t("enrollPersonalized.ageMonths")}<input name="ageMonths" type="number" min="6" max="36" step="1" inputMode="numeric" required/></label>
+          : <label key="years">{c("Child’s age","孩子年龄")}<input name="age" type="number" min="1" max="18" step="1" required/></label>}
         {isYard && <label>{c("Child’s current grade","孩子目前的年级")}
           <select name="grade" required defaultValue="">
             <option value="">{t("enrollDates.gradePlaceholder")}</option>

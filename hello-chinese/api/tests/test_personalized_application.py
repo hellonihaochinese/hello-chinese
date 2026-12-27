@@ -217,13 +217,39 @@ class CampusApplicationTests(ApplicationFixture):
         parent, team = [c.args[0] for c in self.send.call_args_list]
         self.assertEqual((parent["to"], parent["reply_to"]), ([FORM["email"]], [NOTIFY]))
         self.assertEqual((team["to"], team["reply_to"]), ([NOTIFY], [FORM["email"]]))
-        self.assertIn("dates and tuition", parent["text"])
+        self.assertIn("confirm availability and class details", parent["text"])
         self.assertIn("no seat has been reserved", parent["text"])
         self.assertIn("Campus Applications", team["text"])
         self.assertIn(FORM["requestId"], team["text"])
         for message in (parent, team):
             self.assertIn("Georgetown", message["subject"])
+            self.assertNotIn("dates and tuition", message["text"])
             self.assertNotIn(FORM["studentName"], str(message))
+
+    def test_silver_spring_age_column_includes_months_and_receipts_confirm_availability(self):
+        del self.form["age"]
+        for months, lang in ((6, "zh"), (11, "en"), (36, "zh")):
+            response = self.post(campus="silver-spring", ageMonths=months, lang=lang, requestId=str(uuid4()))
+            self.assertEqual(response.json, {"success": True})
+            self.assertEqual(self.row()[4:6], [
+                {"stringValue": f"{months} months"}, {"stringValue": "Silver Spring, MD"},
+            ])
+            parent, team = [c.args[0]["text"] for c in self.send.call_args_list[-2:]]
+            self.assertIn("确认名额和上课安排" if lang == "zh" else "confirm availability", parent)
+            self.assertIn("不预留名额" if lang == "zh" else "no seat has been reserved", parent)
+            self.assertIn("confirm availability", team)
+            self.assertNotRegex(parent + team, r"dates and tuition|日期和学费")
+
+    def test_months_are_exclusive_to_silver_spring_and_cannot_mix_with_years(self):
+        self.assertEqual(self.post(campus="silver-spring", ageMonths=9).status_code, 400)
+        del self.form["age"]
+        for campus in ("georgetown", "rockville"):
+            self.assertEqual(self.post(campus=campus, ageMonths=9).status_code, 400)
+        for value in (None, True, "9", 6.5, 5, 37):
+            self.assertEqual(self.post(campus="silver-spring", ageMonths=value).status_code, 400)
+        self.assertEqual(self.post(campus="silver-spring").status_code, 400)
+        self.provider.assert_not_called()
+        self.send.assert_not_called()
 
     def test_retry_conflict_and_new_campus(self):
         self.assertEqual(self.post(campus="rockville", lang="zh").json, {"success": True})
@@ -234,6 +260,7 @@ class CampusApplicationTests(ApplicationFixture):
         self.batch.assert_called_once()
         self.assertEqual(self.send.call_count, 2)
         self.assertIn("Rockville Town Center, MD", self.send.call_args_list[0].args[0]["text"])
+        self.assertIn("课程日期和学费确定后", self.send.call_args_list[0].args[0]["text"])
         self.assertIn("不预留名额", self.send.call_args_list[0].args[0]["text"])
         self.assertEqual(self.post(campus="silver-spring", requestId=str(uuid4())).status_code, 200)
         self.assertEqual(self.row()[5], {"stringValue": "Silver Spring, MD"})

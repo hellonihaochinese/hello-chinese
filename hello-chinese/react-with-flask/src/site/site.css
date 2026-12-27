@@ -581,6 +581,36 @@ html[lang=zh] .hc-weekend-offer h1 {font-size:clamp(26px,8vw,40px);line-height:1
 .hc-schedule-row p {font-size:15px;color:var(--hc-muted);margin-top:4px;}
 .hc-campus-gallery {display:grid;align-content:start;gap:14px;}
 .hc-campus-gallery .hc-campus-image {height:auto;aspect-ratio:1.5;object-position:center;}
+.hc-saturday-campus .hc-page-heading {padding:16px 0 12px;}
+.hc-saturday-campus .hc-crumb {margin-bottom:10px;}
+.hc-saturday-campus .hc-page-heading p {margin-top:6px;}
+.hc-saturday-campus .hc-page-heading .hc-campus-note {margin-top:2px;}
+.hc-saturday-campus .hc-campus-detail {padding-block:14px 22px;gap:16px;align-items:start;}
+.hc-saturday-campus .hc-panel {padding:clamp(16px,2vw,24px);}
+.hc-saturday-campus .hc-panel h2 {font-size:clamp(28px,4vw,35px);text-wrap:balance;margin-bottom:8px;}
+.hc-saturday-campus .hc-panel p {text-wrap:pretty;}
+.hc-course-facts {margin:14px 0 0;border-block:1px solid var(--hc-line);font-size:16px;}
+.hc-course-facts > div {display:grid;grid-template-columns:7.5em 1fr;gap:10px;padding:10px 0;}
+.hc-course-facts > div + div {border-top:1px solid var(--hc-line);}
+.hc-course-facts dt {font-weight:700;color:var(--hc-green);}
+.hc-course-facts dd {margin:0;display:flex;flex-wrap:wrap;gap:2px 0;}
+.hc-course-facts dd span + span {border-left:1px solid var(--hc-line);padding-left:12px;margin-left:12px;white-space:nowrap;}
+.hc-course-facts dd strong {font-size:18px;line-height:1;color:var(--hc-green);}
+.hc-saturday-campus .hc-campus-actions {margin-top:16px;}
+.hc-saturday-campus .hc-campus-actions .hc-button {flex:1 1 auto;padding-inline:12px;}
+@media (min-width:651px) and (max-width:940px) {
+  .hc-saturday-campus .hc-campus-detail {grid-template-columns:1fr;}
+  .hc-saturday-campus .hc-campus-image {max-height:320px;}
+}
+@media (max-width:580px), (min-width:941px) and (max-width:1080px) {
+  .hc-course-facts > div {grid-template-columns:1fr;gap:2px;padding:8px 0;}
+  .hc-course-facts dt {font-size:14px;}
+}
+@media (max-width:410px) {
+  .hc-course-facts dd {font-size:15px;}
+  .hc-course-facts > div:first-child dd {display:grid;}
+  .hc-course-facts > div:first-child dd span + span {margin:0;padding:0;border:0;}
+}
 /* Keep Sunday registration before the building photo and the course details. */
 .hc-yard-intro {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:36px;align-items:center;padding-top:32px;}
 .hc-yard-intro .hc-page-heading {padding:0;}
@@ -601,9 +631,11 @@ html[lang=zh] .hc-weekend-offer h1 {font-size:clamp(26px,8vw,40px);line-height:1
   .hc-site .hc-plan-link {grid-column:1/-1;justify-self:start;margin-top:10px;}
   .hc-yard-detail .hc-campus-secondary {aspect-ratio:1.7;max-height:330px;}
 }
-@media(max-width:360px) {
+@media(max-width:425px) {
   .hc-schedule-row {grid-template-columns:1fr;}
   .hc-schedule-row time {justify-self:start;}
+}
+@media(max-width:360px) {
   .hc-yard-intro .hc-button {font-size:16px;padding-inline:12px;}
 }
 .hc-site .hc-field-title {font-family:var(--font-sans);font-size:20px;line-height:1.25;letter-spacing:0;color:var(--hc-green);margin:0 0 12px;}
