@@ -40,7 +40,7 @@ def normalize_contact(body, fields):
                 for label in domain.split("."))):
         raise ValueError("Invalid email.")
     data["email"] = email
-    if type(data["age"]) not in (float, int) or not 1 <= data["age"] <= 18:
+    if "age" in fields and (type(data["age"]) not in (float, int) or not 1 <= data["age"] <= 18):
         raise ValueError("Invalid age.")
     if data["lang"] not in ("en", "zh"):
         raise ValueError("Invalid language.")
@@ -51,12 +51,14 @@ def append_application(data, *, tab, headers, fields, namespace, details):
     # Never allow a retry to change the original submission. Each application
     # type owns its own namespace so one sheet cannot suppress a different form.
     identity = json.dumps({k: data[k] for k in fields}, sort_keys=True).encode()
+    if "age" in fields:
+        details = [data["age"], *details]
     return append_once(
         tab=tab, headers=headers, key=namespace + data["requestId"].replace("-", ""),
         prefix=namespace.upper(), fingerprint=sha256(identity).hexdigest(),
         values=[
             datetime.now(timezone.utc).isoformat(), data["parentName"], data["email"],
-            data["studentName"], data["age"], *details, data["lang"], data["requestId"],
+            data["studentName"], *details, data["lang"], data["requestId"],
         ],
     )
 

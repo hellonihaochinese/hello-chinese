@@ -5,7 +5,6 @@ import logo from "../assets/logo-panda.png";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translations } from "../i18n/translations";
 import BrandName from "./BrandName";
-import { useCampusTrialPath } from "../site/classLinks";
 import "../styles/variables.css";
 import "./Footer.css";
 
@@ -15,7 +14,6 @@ const destination = encodeURIComponent(`${LOCATION.street}, ${LOCATION.city}`);
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
 
 function Footer() {
-  const trial = useCampusTrialPath();
   const { t, lang } = useLanguage();
   const c = (en, zh) => lang === "zh" ? zh : en;
 
@@ -48,23 +46,20 @@ function Footer() {
 
         <div className="footer__col">
           <div className="footer__col-head">{t("footer.exploreHead")}</div>
-          <NavLink to="/programs" className="footer__link">{t("footer.linkPrograms")}</NavLink>
           <NavLink to="/about-us" className="footer__link">{c("About Us","关于我们")}</NavLink>
           <NavLink to="/why-hello-chinese" className="footer__link">{c("Why Hello Chinese","为什么选择你好中文")}</NavLink>
           <NavLink to="/faq" className="footer__link">{c("Parents FAQ","家长常见问题")}</NavLink>
-          <NavLink to={trial} className="footer__link">{t("footer.linkTrial")}</NavLink>
-          <a href="mailto:hello.nihao.chinese@gmail.com" className="footer__link">{t("footer.linkContact")}</a>
+          <NavLink to="/#cultural-events" className="footer__link">{c("Cultural Events","文化活动")}</NavLink>
+          <NavLink to="/#china-study-tour" className="footer__link">{c("China Study Tour","中国文旅游学")}</NavLink>
+          <NavLink to="/yct-hsk" className="footer__link">{c("YCT & HSK Exam Services","YCT 与 HSK 考试服务")}</NavLink>
           <NavLink to="/Terms" className="footer__link">{t("footer.linkTerms")}</NavLink>
         </div>
 
         <div className="footer__col">
           <div className="footer__col-head">{t("footer.programsHead")}</div>
-          <NavLink to="/programs/weekend" className="footer__link">{c("Weekend Programs","周末课程")}</NavLink>
+          <NavLink to="/programs/weekend" className="footer__link">{c("Weekend Learning Programs","周末课程")}</NavLink>
           <NavLink to="/programs/personalized/online-classes" className="footer__link">{c("Online Chinese Classes","线上中文课程")}</NavLink>
           <NavLink to="/programs/personalized/in-person-classes" className="footer__link">{c("In-Person Private Classes","线下一对一课程")}</NavLink>
-          <NavLink to="/#cultural-events" className="footer__link">{c("Cultural Events","文化活动")}</NavLink>
-          <NavLink to="/#china-study-tour" className="footer__link">{c("China Study Tour","中国文旅游学")}</NavLink>
-          <NavLink to="/yct-hsk" className="footer__link">YCT &amp; HSK</NavLink>
         </div>
 
         <div className="footer__col footer__col--contact">

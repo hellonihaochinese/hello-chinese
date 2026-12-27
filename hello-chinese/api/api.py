@@ -24,7 +24,7 @@ from services.sheets_service import (
 )
 from services.study_tour import normalize_tour_interest, send_tour_email
 from services.study_tour_sheet import save_tour_interest
-from services import campus_application, personalized_application
+from services import campus_application, personalized_application, testing_inquiry
 from services.sheet_append import RequestConflict
 import os
 
@@ -128,7 +128,12 @@ def apply_for_campus():
     return _submit_application(campus_application)
 
 
-def _submit_application(service):
+@app.route("/testing-inquiry", methods=["POST"])
+def inquire_about_testing():
+    return _submit_application(testing_inquiry, report_delivery=True)
+
+
+def _submit_application(service, *, report_delivery=False):
     request.max_content_length = 16 * 1024
     try:
         data = service.normalize_application(request.get_json(silent=True))
@@ -144,14 +149,20 @@ def _submit_application(service):
         app.logger.error("Could not save application to %s", service.TAB)
         return jsonify(error="Could not save the application. Please try again."), 503
 
-    if created:
-        for internal in (False, True):
-            try:
-                service.send_application_email(data, internal=internal)
-            except Exception:
-                # A saved application is valid even if a receipt could not be sent.
-                app.logger.error("%s %s email failed after save", service.TAB,
-                                 "team" if internal else "family")
+    def deliver(internal):
+        try:
+            service.send_application_email(data, internal=internal)
+            return True
+        except Exception:
+            # A saved application is valid even if a receipt could not be sent.
+            app.logger.error("%s %s email failed after save", service.TAB,
+                             "team" if internal else "family")
+            return False
+
+    receipt = created and deliver(False)
+    notification = created and deliver(True)
+    if report_delivery:
+        return jsonify(success=True, duplicate=not created, emailSent=receipt, teamNotified=notification)
     return jsonify(success=True)
 
 

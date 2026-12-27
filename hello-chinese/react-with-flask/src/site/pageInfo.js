@@ -37,8 +37,8 @@ const publicPages = {
     "Explore one-on-one Chinese and math lessons in person. Find out how a teacher can tailor lessons to your child’s needs.",
     "线下一对一中文与数学辅导", "了解老师如何根据孩子的学习目标安排线下中文课或数学辅导。"),
   "/yct-hsk": page("YCT & HSK Exams in the DC Area",
-    "Compare the YCT and HSK Chinese proficiency tests, explore test levels and ask about preparation and testing for current and visiting students.",
-    "YCT 与 HSK 考试", "了解中小学生汉语考试与汉语水平考试的适合人群、考查内容、考试级别和成绩报告。欢迎在读学生和校外学习者咨询考试安排。"),
+    "Compare YCT and HSK exams, explore the levels and request a short assessment to find the right test for you or your child.",
+    "YCT 与 HSK 考试", "了解 YCT 和 HSK 的适合人群、考试内容和级别。欢迎在读学员及校外学习者咨询考试，或申请简短的中文水平测评。"),
   "/why-hello-chinese": page("What Makes Us Different",
     "Meet our Chinese immersion teachers, explore our original curriculum and see how small classes and at-home resources support your child.",
     "我们的教学特色", "认识我们的中文沉浸式教学团队，了解原创教材、课后学习资源和小班教学。"),
@@ -66,6 +66,9 @@ for (const event of pastEvents) {
 // These links are shareable, but seasonal notices and multi-step forms should
 // never compete with public program pages in search results.
 const otherPages = {
+  "/yct-hsk/inquiry": page("YCT & HSK Testing Inquiry",
+    "Ask Hello Chinese about an exam or request a short Chinese placement assessment to choose a test and level.",
+    "YCT 与 HSK 考试咨询", "提交考试意向或申请中文水平测评，请老师协助选择合适的考试和级别。"),
   "/programs/weekend/dc-the-yard/apply": page("Enroll at The Yard", "Choose a Sunday program at our Eastern Market campus.", "The Yard 报名", "选择 Eastern Market 校区的周日课程。"),
   "/placement": page("Spring Placement Days", "Check placement session availability at The Yard for new and returning families.", "春季分班日", "新老学员家庭可查看 The Yard 春季分班场次和预约状态。"),
   "/events/lunar-new-year": page("Lunar New Year at The Yard", "Find family activities, event details and RSVP information for our Lunar New Year celebration.", "春节庆典", "查看 The Yard 春节亲子活动内容和预约信息。"),
