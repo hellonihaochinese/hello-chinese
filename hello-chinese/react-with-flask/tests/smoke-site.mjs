@@ -44,6 +44,19 @@ try {
     ]);
   }
   const {upcomingSessions} = await server.ssrLoadModule("/src/site/placementSchedule.js");
+  function checkPlanLinks(markup, zh = false) {
+    const rows = markup.split('class="hc-schedule-row"').slice(1);
+    assert.equal(rows.length, 5);
+    for (const [i, name] of ["Step-In", "Step-Up", "Step-Beyond", null, "Math"].entries()) {
+      const row = rows[i].split("</div>")[0];
+      assert.equal(row.match(/<a /g)?.length ?? 0, name ? 1 : 0);
+      if (!name) continue;
+      const course = name === "Math" ? (zh ? "数学拓展" : "Math Enrichment") : name;
+      assert.ok(row.includes(`<strong>${course}</strong>`));
+      assert.ok(row.includes(`href="/Enroll/${name}"`));
+      assert.ok(row.includes(zh ? `选择课程方案 · ${course}` : `Select Plan for ${course}`));
+    }
+  }
   function checkYard(main, label) {
     const heading = main.indexOf("<h1>The Yard · DC Eastern Market</h1>");
     const enroll = main.indexOf('href="/Enroll/Sunday"');
@@ -56,8 +69,8 @@ try {
     assert.ok(schedule < neighborhood && neighborhood < invite && invite < trial);
     assert.equal(main.match(/href="\/free-trial/g)?.length, 1);
     const courses = main.slice(schedule, neighborhood);
-    assert.equal(courses.match(/class="hc-schedule-row"/g)?.length, 5);
-    assert.equal(courses.match(/Math Enrichment|数学拓展/g)?.length, 1);
+    checkPlanLinks(courses, label === "周日课程报名");
+    assert.equal(courses.match(/<strong>(Math Enrichment|数学拓展)<\/strong>/g)?.length, 1);
     assert.doesNotMatch(courses, /<h3>|Grade-level Math Enrichment aligned|K–1 · Grades/);
     const math = courses.split('class="hc-schedule-row"').at(-1);
     assert.match(math, /<strong>(Math Enrichment|数学拓展)<\/strong>/);
@@ -279,7 +292,7 @@ try {
       const tour = markup.match(/<section id="china-study-tour"[\s\S]*?<\/section>/)[0];
       assert.ok(tour.includes("In the summer of 2026, our inaugural study tour brought families to Beijing, Jinan, Qufu, and Tai’an to experience China’s rich history and culture firsthand."));
       assert.match(tour, /class="hc-button" href="\/study-tour-interest"[^>]*>I’m Interested/);
-      assert.ok(tour.replace(/<[^>]*>/g, "").includes("Beijing (the capital of China) &amp; Shandong Province"));
+      assert.ok(tour.replace(/<[^>]*>/g, "").includes("Beijing (the Capital of China) &amp; Shandong Province"));
       assert.ok(!tour.includes("mailto:"));
       assert.ok(activity.replace(/<[^>]+>/g, "").includes("Hello Chinese Lunar New Year Celebration 2027 -- Year of the Goat"));
       assert.ok(markup.includes('<p class="hc-hero-sub">At Hello Chinese, we inspire the next generation through meaningful language learning and authentic cultural experiences, empowering them to explore, understand, and connect with the world.</p>'));
@@ -353,7 +366,8 @@ try {
       assert.ok(flagship?.includes("Flagship Campus") && flagship.includes("The Yard"));
       assert.ok(flagship.includes("View Programs at The Yard"));
       assert.ok(flagship.includes('href="/programs/weekend/dc-the-yard"'));
-      assert.equal(flagship.match(/<a /g)?.length, 1);
+      assert.equal(flagship.match(/<a /g)?.length, 5);
+      checkPlanLinks(flagship);
     }
     if (path === "/programs/weekend/dc-the-yard") {
       for (const name of ["Step-In","Step-Up","Step-Beyond","Learning Support Session","Math Enrichment"]) assert.ok(markup.includes(name), name);
@@ -369,7 +383,9 @@ try {
     }
     if (path.includes("program=dc-the-yard")) {
       assert.ok(markup.includes('name="date"') && markup.includes('name="experience"'));
-      for (const id of ["hc-trial-preference","hc-math-interest","hc-trial-date"]) assert.ok(markup.includes('aria-labelledby="'+id+'"') && markup.includes('id="'+id+'"'));
+      for (const token of ['name="grade"', 'name="chinesePlacementConsent"', 'name="math"', '15–20 minutes', '20 minutes assessing']) assert.ok(markup.includes(token), token);
+      assert.doesNotMatch(markup, /name="preference"|name="mathPlacementConsent"|Trial Class Preference|Tutoring Trial|directly bookable|checked=""/);
+      for (const id of ["hc-chinese-trial","hc-math-interest","hc-trial-date"]) assert.ok(markup.includes('aria-labelledby="'+id+'"') && markup.includes('id="'+id+'"'));
       assert.ok(markup.includes('value="dc-the-yard" selected=""'));
       const dateLabels = [...markup.matchAll(/name="date"[^>]*value="(\d{4}-\d{2}-\d{2})"[^>]*\/><span>([^<]+)/g)];
       assert.ok(dateLabels.length > 0, "date options rendered");
@@ -386,18 +402,31 @@ try {
   }
   const {trialSubmission} = await server.ssrLoadModule("/src/site/trialData.js");
   const data = {parentName:"Sample Parent",email:"parent@example.test",phone:"2025550100",childName:"Sample Child",age:"8",experience:"none",notes:"Sample notes"};
-  const dated = trialSubmission(data,"dc-the-yard","2027-01-24","tutoring","yes");
+  const yardData = {...data, grade:"Grade 2", chinesePlacementConsent:"no", math:"yes", mathPlacementConsent:"yes"};
+  const submitYard = changes => trialSubmission({...yardData, ...changes},"dc-the-yard","2027-01-24");
+  const dated = submitYard({});
   assert.equal(dated.endpoint,"/trial-email");
   assert.equal(dated.payload.trialDate,"2027-01-24");
-  assert.equal(dated.payload.trialPreference,"Chinese Class + Tutoring Trial");
+  assert.equal(dated.payload.trialPreference,"Chinese Class Trial");
+  assert.equal(dated.payload.child.grade, "Grade 2");
+  assert.equal(dated.payload.chinesePlacementConsent, false);
+  assert.equal(dated.payload.mathPlacementConsent, true);
+  assert.equal(submitYard({mathPlacementConsent:"no"}).payload.mathPlacementConsent, false);
+  const chineseOnly = submitYard({math:"no", chinesePlacementConsent:"yes"}).payload;
+  assert.equal(chineseOnly.chinesePlacementConsent, true);
+  assert.equal(chineseOnly.mathInterest, "No");
+  assert.ok(!("mathPlacementConsent" in chineseOnly));
+  for (const field of ["grade","chinesePlacementConsent","math","mathPlacementConsent"]) {
+    for (const value of [undefined, "", "invalid"]) assert.throws(() => submitYard({[field]:value}), TypeError);
+  }
   assert.equal(dated.payload.mathInterest,"Yes");
   assert.equal(dated.payload.child.experience,"none");
   const undated = ["georgetown","silver-spring","rockville","online-group","online-private","in-person-chinese","in-person-math","unsure"];
   for(const program of undated) {
-    const result = trialSubmission(data,program,"2027-01-24","tutoring","yes");
+    const result = trialSubmission(yardData,program,"2027-01-24");
     assert.equal(result.endpoint,"/trial-interest-email");
     assert.equal(result.payload.program,program);
-    assert.ok(!("trialDate" in result.payload) && !("experience" in result.payload));
+    for (const field of ["trialDate","experience","grade","chinesePlacementConsent","mathInterest","mathPlacementConsent"]) assert.ok(!(field in result.payload));
   }
   console.log("PASS all nine dated/undated request payloads");
   const {default: Enrollment} = await server.ssrLoadModule("/src/pages/EnrollPersonalized.jsx");
@@ -473,6 +502,9 @@ try {
     assert.ok(locations.includes(lang === "en" ? "Explore our Chinese learning programs across the DC area." : "了解我们在大华盛顿地区开设的中文课程。"));
     assert.match(locations, /href="\/programs"[^>]*>(More Details|更多详情) →/);
     assert.ok(locations.includes(lang === "en" ? "Flagship Campus" : "旗舰校区") && locations.includes("The Yard"));
+    assert.ok(!home.includes("春季分班日 · 找到最适合孩子的班级"));
+    assert.equal(home.includes('id="spring-placement"'), !!upcomingSessions().length);
+    assert.equal(home.includes('class="hc-placement-zh"'), !!upcomingSessions().length && lang === "zh");
     assert.doesNotMatch(home + page("/placement", PlacementPage), /hc-placement-note|No commitment/);
     for (const campus of campuses) {
       const path = "/programs/weekend/" + campus.id;
@@ -527,6 +559,7 @@ try {
       h(Routes,null,h(Route,{path:"/programs/weekend/:campusId",element:h(m.SiteCampus)})))));
   checkYard(yardZh, "周日课程报名");
   checkLocationIntro(locationsZh);
+  checkPlanLinks(locationsZh, true);
   assert.equal(locationsZh.match(/class="hc-campus-tile-copy"/g)?.length, 4);
   checkBrand(chinese);
   assert.ok(locationsZh.includes("旗舰校区") && locationsZh.includes("马里兰州 Sligo Creek 一带") && !locationsZh.includes("Silver Spring, MD"));

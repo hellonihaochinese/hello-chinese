@@ -1,9 +1,9 @@
 from flask import Flask, request, Response, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
-from services.spring_registration import validate_registration, validate_trial_date
+from services.spring_registration import validate_registration
 from services.lunar_new_year import EventClosed, normalize_event_registration
-from services.trial_interest import normalize_trial_interest
+from services.trial_interest import normalize_dated_trial, normalize_trial_interest
 from services.placement import PlacementClosed, normalize_placement
 from services.placement_email import send_placement_confirmation, send_placement_notification
 from services.placement_sheet import append_placement_registration
@@ -42,16 +42,11 @@ CORS(app, origins=allowed_origins, supports_credentials=True)
 
 @app.route("/trial-email", methods=["POST"])
 def send_trial_email():
-    data = request.get_json(silent=True)
-    if not data:
-        return jsonify({"error": "Missing or invalid JSON body"}), 400
-
-    parent = data.get("parent") or {}
-    if not parent.get("email") or not parent.get("name"):
-        return jsonify({"error": "Parent name and email are required"}), 400
-
-    if not validate_trial_date(data.get("trialDate")):
-        return jsonify({"error": "Please select an available Spring 2027 class date."}), 400
+    request.max_content_length = 16 * 1024
+    try:
+        data = normalize_dated_trial(request.get_json(silent=True))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
 
     try:
         send_free_trial_email(data)
@@ -62,7 +57,8 @@ def send_trial_email():
     try:
         append_free_trial(data)
     except Exception:
-        app.logger.exception("Free trial sheet append failed")
+        # The family and school already have the request. Do not trigger a resubmit.
+        app.logger.error("Free trial sheet append failed after email delivery")
 
     return jsonify({"message": "OK"}), 200
 

@@ -71,6 +71,17 @@ Free Trial
 </td>
 </tr>
 
+{% macro detail(label, value, last=false) %}
+<tr>
+<td style="padding: 16px 22px;{% if not last %} border-bottom: 1px solid #e7d9c2;{% endif %}" class="border-line">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td width="150" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; color: #948977; text-transform: uppercase; letter-spacing: 0.5px;">{{ label }}</td>
+<td valign="top" class="text-main" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; color: #20201f;">{{ value }}</td>
+</tr></table>
+</td>
+</tr>
+{% endmacro %}
+
 <!-- Title band -->
 <tr>
 <td class="bg-card fluid-pad" style="background-color:#fffdf8; padding: 32px 36px 8px 36px;">
@@ -128,30 +139,12 @@ We'll confirm {{childName}}'s trial class by phone or email within one business 
 <td class="bg-card fluid-pad" style="background-color:#fffdf8; padding: 24px 36px 0 36px;">
 <div class="text-main" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: 700; color: #20201f; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 10px 0;">Student</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="border-line" style="border: 1px solid #e7d9c2; border-radius: 12px;">
-<tr>
-<td style="padding: 16px 22px; border-bottom: 1px solid #e7d9c2;" class="border-line">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="150" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; color: #948977; text-transform: uppercase; letter-spacing: 0.5px;">Name</td>
-<td valign="top" class="text-main" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; color: #20201f;">{{childName}}</td>
-</tr></table>
-</td>
-</tr>
-<tr>
-<td style="padding: 16px 22px; border-bottom: 1px solid #e7d9c2;" class="border-line">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="150" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; color: #948977; text-transform: uppercase; letter-spacing: 0.5px;">Age</td>
-<td valign="top" class="text-main" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; color: #20201f;">{{childAge}}</td>
-</tr></table>
-</td>
-</tr>
-<tr>
-<td style="padding: 16px 22px;" class="border-line">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="150" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; color: #948977; text-transform: uppercase; letter-spacing: 0.5px;">Experience</td>
-<td valign="top" class="text-main" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; color: #20201f;">{{childExperience}}</td>
-</tr></table>
-</td>
-</tr>
+{{ detail("Name", childName) }}
+{{ detail("Age", childAge) }}
+{% if dated %}
+{{ detail("Grade level", childGrade) }}
+{% endif %}
+{{ detail("Experience", childExperience, last=true) }}
 </table>
 </td>
 </tr>
@@ -160,6 +153,9 @@ We'll confirm {{childName}}'s trial class by phone or email within one business 
 <td class="bg-card fluid-pad" style="background-color:#fffdf8; padding: 24px 36px 0 36px;">
 <div class="text-main" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: 700; color: #20201f; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 10px 0;">Trial Details</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="border-line" style="border: 1px solid #e7d9c2; border-radius: 12px;">
+{% if dated %}
+{{ detail("Chinese placement consent", chinesePlacementConsent) }}
+{% else %}
 <tr>
 <td style="padding: 16px 22px; border-bottom: 1px solid #e7d9c2;" class="border-line">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -168,23 +164,22 @@ We'll confirm {{childName}}'s trial class by phone or email within one business 
 </tr></table>
 </td>
 </tr>
-<tr>
-<td style="padding: 16px 22px; border-bottom: 1px solid #e7d9c2;" class="border-line">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="150" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; color: #948977; text-transform: uppercase; letter-spacing: 0.5px;">Trial Date</td>
-<td valign="top" class="text-main" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; color: #20201f;">{{trialDateLabel}}</td>
-</tr></table>
-</td>
-</tr>
-<tr>
-<td style="padding: 16px 22px;" class="border-line">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="150" valign="top" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; color: #948977; text-transform: uppercase; letter-spacing: 0.5px;">Math Interest</td>
-<td valign="top" class="text-main" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 600; color: #20201f;">{{mathInterest}}</td>
-</tr></table>
-</td>
-</tr>
+{% endif %}
+{{ detail("Requested date" if dated else "Trial Date", trialDateLabel) }}
+{% set askMath = dated and mathInterest == "Yes" %}
+{{ detail("Math Interest", mathInterest, last=not askMath) }}
+{% if askMath %}
+{{ detail("Math placement consent", mathPlacementConsent, last=true) }}
+{% endif %}
 </table>
+{% if dated %}
+<p class="text-soft" style="margin: 16px 0 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6; color: #5b5348;">
+Once we confirm your visit, your child will spend 15–20 minutes in a Step-In, Step-Up, or Step-Beyond Chinese class.
+{% if chinesePlacementConsent == "Yes" %}
+With your permission, we’ll spend the next 20 minutes assessing your child’s Chinese for placement.
+{% endif %}
+</p>
+{% endif %}
 </td>
 </tr>
 

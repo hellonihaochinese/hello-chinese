@@ -102,7 +102,7 @@ function Hero() {
       alt={c("Three children in red Hello Chinese shirts sitting together with an open picture book", "三个孩子穿着你好中文的红色校服并排坐在桌前，桌上摊着一本绘本")} />
   </div></section>;
 }
-function Schedule({ detail = false }) {
+function Schedule({ detail = false, enrolling }) {
   const c = useCopy();
   const support = {name:"Learning Support Session", nameZh:"中文学习辅导", time:"9:00 AM–12:00 PM", description:tutoring.en, zh:tutoring.zh, short:"Review, homework support and guided practice.", shortZh:"复习巩固、作业支持与引导练习。"};
   const summaries = [
@@ -113,7 +113,18 @@ function Schedule({ detail = false }) {
   ];
   const rows = levels.map((item,i) => ({...item, short:summaries[i][0], shortZh:summaries[i][1]}));
   rows.splice(3,0,support);
-  return <div className="hc-schedule">{rows.map(item => <div className="hc-schedule-row" key={item.name}><div><strong>{c(item.name, item.nameZh)}</strong><p>{detail ? c(item.description,item.zh) : c(item.short,item.shortZh)}</p></div><time>{item.time}</time></div>)}</div>;
+  return <div className="hc-schedule">{rows.map(item => {
+    const name = c(item.name, item.nameZh);
+    return <div className="hc-schedule-row" key={item.name}>
+      <strong>{name}</strong>
+      <time>{item.time}</time>
+      <p>{detail ? c(item.description,item.zh) : c(item.short,item.shortZh)}</p>
+      {enrolling && item.planPath && <Link to={item.planPath} className="hc-button hc-outline hc-plan-link"
+        aria-label={c(`Select Plan for ${name}`, `选择课程方案 · ${name}`)}>
+        {c("Select Plan", "选择课程方案")} <span aria-hidden="true">→</span>
+      </Link>}
+    </div>;
+  })}</div>;
 }
 function Locations() {
   const enrolling = useSundayEnrollmentOpen();
@@ -153,7 +164,7 @@ function Locations() {
       <h2>The Yard</h2>
       <div className="hc-campus-meta">{c("Sundays 9:00 AM–12:00 PM", "周日上午 9:00–12:00")}</div>
       <p className="hc-muted">{c("Three levels of Chinese · Additional Chinese Learning Support · Grade-Level Math", "三级中文课程 · 课前课后中文辅导 · 分年级数学拓展")}</p>
-      <Schedule/>
+      <Schedule enrolling={enrolling}/>
       <div className="hc-flagship-links">
         <Button to={campusPath("dc-the-yard")} green>{c("View Programs at The Yard", "查看 The Yard 校区课程")} →</Button>
       </div>
@@ -353,7 +364,7 @@ export function SiteCampus() {
       <article className="hc-panel">
         <PlacementLink yard/>
         <h2>{c("Sunday Programs", "周日课程")}</h2>
-        <Schedule detail/>
+        <Schedule detail enrolling={enrolling}/>
       </article>
       <img className="hc-campus-image hc-campus-secondary" src="/assets/hc-yard-neighborhood.webp"
         alt={c("An aerial architectural rendering of the Eastern Market neighborhood", "Eastern Market 社区鸟瞰建筑效果图")}

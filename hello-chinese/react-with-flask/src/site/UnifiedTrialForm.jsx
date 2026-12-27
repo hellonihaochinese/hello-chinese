@@ -4,7 +4,8 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { apiRequest } from "../api/client";
 import { useSchoolDay } from "../data/useSchoolDay";
 import { TERMS, sundaysByMonth } from "../data/enrollment";
-import { YARD, options, preferences, experiences, trialSubmission } from "./trialData";
+import { grades } from "../data/grades";
+import { YARD, options, experiences, trialSubmission } from "./trialData";
 
 export function UnifiedTrialForm() {
   const [query] = useSearchParams();
@@ -12,13 +13,49 @@ export function UnifiedTrialForm() {
   return <TrialForm key={preselected} initial={preselected}/>;
 }
 
+function YesNo({ name, question, onChange }) {
+  const { t } = useLanguage();
+  return <fieldset className="hc-trial-question">
+    <legend>{question}</legend>
+    <div className="hc-choices">
+      {["yes", "no"].map(value => <label key={value} className="hc-choice">
+        <input type="radio" name={name} value={value} required onChange={onChange}/>
+        {t("freeTrial."+value)}
+      </label>)}
+    </div>
+  </fieldset>;
+}
+
+function TrialPlacement() {
+  const { lang, t } = useLanguage();
+  const [showMathConsent, setShowMathConsent] = useState(false);
+  const zh = lang === "zh";
+  return <div className="hc-yard-preferences">
+    <section className="hc-choice-field" aria-labelledby="hc-chinese-trial">
+      <h3 className="hc-field-title" id="hc-chinese-trial">{zh ? "中文主课试听" : "Chinese Class Trial"}</h3>
+      <p>{zh
+        ? "孩子将在 Step-In、Step-Up 或 Step-Beyond 其中一个班随班试听 15–20 分钟。经您同意，老师会在接下来的 20 分钟为孩子做中文分班测评。"
+        : "Your child will join a Step-In, Step-Up, or Step-Beyond Chinese class for 15–20 minutes. With your permission, a teacher will then spend 20 minutes assessing your child’s Chinese level."}</p>
+      <YesNo name="chinesePlacementConsent" question={zh
+        ? "您是否同意老师为孩子进行中文分班测评？"
+        : "May we give your child a Chinese placement assessment?"}/>
+    </section>
+    <section className="hc-choice-field" aria-labelledby="hc-math-interest">
+      <h3 className="hc-field-title" id="hc-math-interest">{t("freeTrial.step4")}</h3>
+      <YesNo name="math" question={t("freeTrial.step4Question")}
+        onChange={event => setShowMathConsent(event.target.value === "yes")}/>
+      {showMathConsent && <YesNo name="mathPlacementConsent" question={zh
+        ? "您是否同意老师为孩子进行数学分班测评？"
+        : "May we give your child a math placement assessment?"}/>}
+    </section>
+  </div>;
+}
+
 function TrialForm({ initial }) {
   const { lang, t, tDate } = useLanguage();
   const c = (en,zh) => lang === "zh" ? zh : en;
   const [program,setProgram] = useState(initial);
   const [date,setDate] = useState("");
-  const [preference,setPreference] = useState("chinese");
-  const [math,setMath] = useState("");
   const [sending,setSending] = useState(false);
   const [status,setStatus] = useState("");
   const [confirmation,setConfirmation] = useState(null);
@@ -29,7 +66,7 @@ function TrialForm({ initial }) {
   const preview = import.meta.env.MODE === "hc-preview";
 
   function changeProgram(e) {
-    setProgram(e.target.value); setDate(""); setPreference("chinese"); setMath(""); setStatus("");
+    setProgram(e.target.value); setDate(""); setStatus("");
   }
   async function submit(e) {
     e.preventDefault();
@@ -41,7 +78,7 @@ function TrialForm({ initial }) {
     if (preview) { setStatus("preview"); return; }
     setSending(true); setStatus("");
     try {
-      const {endpoint,payload} = trialSubmission(data,program,date,preference,math);
+      const {endpoint,payload} = trialSubmission(data,program,date);
       await apiRequest(endpoint,{method:"POST",body:JSON.stringify(payload)});
       setConfirmation({program,date:isYard ? date : ""});
     } catch { setStatus("error"); }
@@ -58,7 +95,7 @@ function TrialForm({ initial }) {
   }
   return <form className="hc-panel hc-form hc-unified-trial" onSubmit={submit}>
     <h2>{c("Trial Class Request","试听申请")}</h2>
-    {preview && <p className="hc-notice">{c("Interactive preview only. Please use sample details; nothing is submitted.","交互效果预览，请使用测试信息；不会提交任何数据。")}</p>}
+    {preview && <p className="hc-notice">{c("Interactive preview only. Use sample details. Nothing will be submitted.","交互效果预览，请使用测试信息。不会提交任何数据。")}</p>}
     <fieldset disabled={sending} className="hc-trial-fields">
       <label>{c("Program or location","课程或教学点")}<select name="program" required value={program} onChange={changeProgram}>
         <option value="">{c("Choose an option","请选择")}</option>
@@ -75,13 +112,16 @@ function TrialForm({ initial }) {
         <label>{isYard ? c("Phone","联系电话") : c("Phone (optional)","电话（选填）")}<input name="phone" type="tel" required={isYard} maxLength={40} autoComplete="tel"/></label>
         <label>{c("Child’s first name","孩子名字")}<input name="childName" required maxLength={100}/></label>
         <label>{c("Child’s age","孩子年龄")}<input name="age" type="number" min="1" max="18" step="1" required/></label>
-        {isYard && <label>{t("freeTrial.experience")}<select name="experience" required defaultValue=""><option value="">{t("freeTrial.experienceSelect")}</option>{experiences.map(([id,key]) => <option key={id} value={id}>{t("freeTrial."+key)}</option>)}</select></label>}
+        {isYard && <label>{c("Child’s current grade","孩子目前的年级")}
+          <select name="grade" required defaultValue="">
+            <option value="">{t("enrollDates.gradePlaceholder")}</option>
+            {grades.map(([en,zh]) => <option key={en} value={en}>{c(en,zh)}</option>)}
+          </select>
+        </label>}
+        {isYard && <label className="hc-trial-experience">{t("freeTrial.experience")}<select name="experience" required defaultValue=""><option value="">{t("freeTrial.experienceSelect")}</option>{experiences.map(([id,key]) => <option key={id} value={id}>{t("freeTrial."+key)}</option>)}</select></label>}
       </div>
       {isYard && <div className="hc-yard-fields">
-        <div className="hc-yard-preferences">
-          <fieldset className="hc-choice-field" aria-labelledby="hc-trial-preference"><h3 className="hc-field-title" id="hc-trial-preference">{t("freeTrial.step3")}</h3>{preferences.map(([value,key]) => <label key={value} className="hc-choice"><input type="radio" name="preference" value={value} checked={preference===value} onChange={() => setPreference(value)}/>{t("freeTrial."+key)}</label>)}</fieldset>
-          <fieldset className="hc-choice-field" aria-labelledby="hc-math-interest"><h3 className="hc-field-title" id="hc-math-interest">{t("freeTrial.step4")}</h3><p>{t("freeTrial.step4Question")}</p><div className="hc-choices">{["yes","no"].map(value => <label key={value} className="hc-choice"><input type="radio" name="math" value={value} checked={math===value} onChange={() => setMath(value)}/>{t("freeTrial."+value)}</label>)}</div><p className="hc-muted hc-small">{t("freeTrial.mathNote")}</p></fieldset>
-        </div>
+        <TrialPlacement/>
         <fieldset className="hc-date-field" aria-labelledby="hc-trial-date"><h3 className="hc-field-title" id="hc-trial-date">{t("freeTrial.step5")}</h3>
           <p>{t("freeTrial.dateHint")}</p>
           {groups.map(group => <div className="hc-trial-month" key={group.month}><h3>{tDate(group.dates[0].iso,{year:"numeric",month:"long"})}</h3><div className="hc-trial-dates">{group.dates.map(day => <label key={day.iso} className={"hc-date-choice"+(date===day.iso?" hc-date-selected":"")+(day.unavailable?" hc-date-disabled":"")}><input type="radio" name="date" value={day.iso} disabled={!!day.unavailable} checked={date===day.iso} onChange={() => {setDate(day.iso);setStatus("");}}/><span>{tDate(day.iso,{month:"short",day:"numeric"})}{day.unavailable && <small>{t("freeTrial.dateUnavailable")}</small>}</span></label>)}</div></div>)}

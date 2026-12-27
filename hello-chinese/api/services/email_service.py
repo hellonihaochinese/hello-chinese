@@ -1,6 +1,6 @@
 from datetime import datetime
-from html import escape
-import re
+from jinja2 import Template
+from services.trial_interest import consent_label
 import logging 
 import resend
 import os
@@ -218,26 +218,27 @@ def send_saturday_interest_email(payload):
 
 def send_free_trial_email(payload):
     with open("templates/free_trial_request_notification.html", "r", encoding="utf-8") as f:
-        html_content = f.read()
+        template = Template(f.read(), autoescape=True)
 
     parent = payload.get("parent") or {}
     child = payload.get("child") or {}
-
-    fields = {
-        "{{parentName}}": parent.get("name") or "",
-        "{{parentPhone}}": parent.get("phone") or "",
-        "{{parentEmail}}": parent.get("email") or "",
-        "{{childName}}": child.get("name") or "",
-        "{{childAge}}": child.get("age") or "",
-        "{{childExperience}}": child.get("experience") or "Not specified",
-        "{{trialPreference}}": payload.get("trialPreference") or "No preference given",
-        "{{mathInterest}}": payload.get("mathInterest") or "Not answered",
-        "{{trialDateLabel}}": payload.get("trialDateLabel") or payload.get("trialDate") or "TBD",
-        "{{notes}}": payload.get("notes") or "No notes provided.",
-        "{{submittedAt}}": datetime.now().strftime("%B %d, %Y at %I:%M %p"),
-    }
-    # Escape user-provided text and replace tokens in a single pass.
-    html_content = re.sub(r"\{\{\w+\}\}", lambda match: escape(str(fields[match.group()])) if match.group() in fields else match.group(), html_content)
+    html_content = template.render(
+        dated=payload.get("type") == "free-trial",
+        parentName=parent.get("name") or "",
+        parentPhone=parent.get("phone") or "",
+        parentEmail=parent.get("email") or "",
+        childName=child.get("name") or "",
+        childAge=child.get("age") or "",
+        childGrade=child.get("grade") or "Not specified",
+        childExperience=child.get("experience") or "Not specified",
+        trialPreference=payload.get("trialPreference") or "No preference given",
+        chinesePlacementConsent=consent_label(payload.get("chinesePlacementConsent")),
+        mathInterest=payload.get("mathInterest") or "Not answered",
+        mathPlacementConsent=consent_label(payload.get("mathPlacementConsent")),
+        trialDateLabel=payload.get("trialDateLabel") or payload.get("trialDate") or "TBD",
+        notes=payload.get("notes") or "No notes provided.",
+        submittedAt=datetime.now().strftime("%B %d, %Y at %I:%M %p"),
+    )
 
     subject = "Your free trial request - Hello Chinese"
     recipients = [r for r in [parent.get("email"), NOTIFY] if r]

@@ -1,10 +1,7 @@
+import { validGrade } from "../data/grades";
 import { campuses, personalized } from "./siteData";
 
 export const YARD = "dc-the-yard";
-export const preferences = [
-  ["chinese", "prefChinese", "Chinese Class Trial"],
-  ["tutoring", "prefTutoring", "Chinese Class + Tutoring Trial"],
-];
 export const experiences = [["none","expNone"],["lt1","expUnder1"],["1-2","exp1to2"],["3+","exp3plus"]];
 export const options = [
   ...campuses.map(campus => ({ id: campus.id, en: campus.name, zh: campus.zh })),
@@ -15,20 +12,28 @@ export const options = [
   { id:"unsure", en:"Not sure yet", zh:"暂不确定" },
 ];
 
-// Preserve both existing API contracts: dated Yard requests and undated interests.
-export function trialSubmission(data, program, date, preference, math) {
+function answer(value) {
+  if (value !== "yes" && value !== "no") throw new TypeError("Choose Yes or No.");
+  return value === "yes";
+}
+
+export function trialSubmission(data, program, date) {
   if (program !== YARD) {
     return { endpoint: "/trial-interest-email", payload: {
       parentName:data.parentName, email:data.email, phone:data.phone, childName:data.childName,
       age:data.age, program, notes:data.notes,
     }};
   }
+  if (!validGrade(data.grade)) throw new TypeError("Choose a grade.");
+  const mathInterest = answer(data.math);
   return { endpoint: "/trial-email", payload: {
     type:"free-trial",
     parent:{name:data.parentName, phone:data.phone, email:data.email},
-    child:{name:data.childName, age:data.age, experience:data.experience},
-    trialPreference:preferences.find(item => item[0] === preference)?.[2] || preferences[0][2],
-    mathInterest:math === "yes" ? "Yes" : math === "no" ? "No" : "Not answered",
+    child:{name:data.childName, age:data.age, grade:data.grade, experience:data.experience},
+    trialPreference:"Chinese Class Trial",
+    chinesePlacementConsent:answer(data.chinesePlacementConsent),
+    mathInterest:mathInterest ? "Yes" : "No",
+    ...(mathInterest && {mathPlacementConsent:answer(data.mathPlacementConsent)}),
     trialDate:date,
     trialDateLabel:new Date(date + "T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}),
     notes:data.notes,

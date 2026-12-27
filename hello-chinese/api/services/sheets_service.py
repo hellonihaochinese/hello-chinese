@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
+from services.trial_interest import consent_label
+
 logger = logging.getLogger(__name__)
 
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
@@ -51,10 +53,13 @@ PRIVATE_HEADERS = [
     "Experience", "Goals",
 ]
 
-FREE_TRIAL_HEADERS = [
+LEGACY_TRIAL_HEADERS = [
     "Submitted At", "Parent Name", "Parent Email", "Parent Phone",
     "Child Name", "Child Age", "Experience",
     "Trial Preference", "Math Interest", "Trial Date", "Notes",
+]
+FREE_TRIAL_HEADERS = LEGACY_TRIAL_HEADERS + [
+    "Grade", "Chinese Placement Consent", "Math Placement Consent",
 ]
 
 # payload sends a short key; the sheet should read like the form did.
@@ -370,6 +375,28 @@ def append_private_lessons(payload):
     logger.info("Sheets: private lesson row for %s", payload.get("email"))
 
 
+def _ensure_trial_headers(values):
+    """Only extend the known A–K layout. Do not relabel existing staff data."""
+    def read(cells):
+        return values.get(
+            spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!{cells}",
+            valueRenderOption="FORMULA",
+        ).execute().get("values", [])
+
+    current = (read("A1:N1") or [[]])[0]
+    if current == FREE_TRIAL_HEADERS:
+        return
+    if current not in ([], LEGACY_TRIAL_HEADERS):
+        raise RuntimeError("Unexpected free trial headers.")
+    start = "L" if current else "A"
+    if read(f"{start}2:N"):
+        raise RuntimeError("Free trial columns already contain unlabelled data.")
+    values.update(
+        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!{start}1:N1",
+        valueInputOption="RAW", body={"values": [FREE_TRIAL_HEADERS[len(current):]]},
+    ).execute()
+
+
 def append_free_trial(payload):
     """One row per trial request. This form sends no submittedAt, so the row is
     stamped on arrival."""
@@ -392,5 +419,19 @@ def append_free_trial(payload):
         payload.get("trialDateLabel") or payload.get("trialDate") or "",
         payload.get("notes") or "",
     ]
-    _append(sheets, FREE_TRIAL_TAB, FREE_TRIAL_HEADERS, [row], raw=payload.get("type") == "trial-interest")
-    logger.info("Sheets: free trial row for %s", parent.get("email"))
+    if payload["type"] == "trial-interest":
+        # Undated inquiries use only A–K, even after the first dated request adds L–N.
+        _append(sheets, FREE_TRIAL_TAB, LEGACY_TRIAL_HEADERS, [row], raw=True)
+        return
+
+    row.extend([
+        child["grade"], consent_label(payload["chinesePlacementConsent"]),
+        consent_label(payload["mathPlacementConsent"] if payload["mathInterest"] == "Yes" else None),
+    ])
+    _ensure_tab(sheets, FREE_TRIAL_TAB)
+    values = sheets.values()
+    _ensure_trial_headers(values)
+    values.append(
+        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!A:N", valueInputOption="RAW",
+        insertDataOption="INSERT_ROWS", body={"values": [row]},
+    ).execute()

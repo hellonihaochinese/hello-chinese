@@ -66,7 +66,7 @@ export function CultureTimeline() {
 export function TourDestination() {
   const c = useCopy();
   return c(
-    <><span>Beijing <small>(the capital of China)</small></span> <span>&amp; Shandong Province</span></>,
+    <><span>Beijing <small>(the Capital of China)</small></span> <span>&amp; Shandong Province</span></>,
     <>北京<small>（中国首都）</small>与山东省</>
   );
 }

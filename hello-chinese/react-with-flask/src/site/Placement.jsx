@@ -51,7 +51,7 @@ export function PlacementCard() {
       <div className="hc-placement-intro">
         <p className="hc-kicker">{c("BEFORE SPRING CLASSES BEGIN", "春季开课前")}</p>
         <h2 id="placement-heading">{c("Spring Placement Days", "春季分班日")}</h2>
-        <p className="hc-placement-zh" lang="zh-CN">{c("春季分班日 · 找到最适合孩子的班级", "找到最适合孩子的班级")}</p>
+        {lang === "zh" && <p className="hc-placement-zh">找到最适合孩子的班级</p>}
         <p className="hc-placement-description">{c("Join us at The Yard for a short, friendly placement session. We'll match your child to the right Chinese and math levels before classes begin on January 24.",
           "欢迎带孩子来 The Yard，在轻松的交流中了解孩子的中文水平，也可以选择数学评估。我们会在 1 月 24 日开课前，为孩子推荐适合的班级。")}</p>
       </div>
