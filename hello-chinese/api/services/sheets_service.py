@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
+from services.discovery import SOURCES
 from services.trial_interest import consent_label
 
 logger = logging.getLogger(__name__)
@@ -61,6 +62,9 @@ LEGACY_TRIAL_HEADERS = [
 FREE_TRIAL_HEADERS = LEGACY_TRIAL_HEADERS + [
     "Grade", "Chinese Placement Consent", "Math Placement Consent",
 ]
+
+# A–N remain compatible with pre-referral records (including undated trials).
+DISCOVERY_HEADERS = ["How did you hear about Hello Chinese?", "Referring parent or student", "Other source"]
 
 # payload sends a short key; the sheet should read like the form did.
 BACKGROUND_LABELS = {
@@ -397,6 +401,28 @@ def _ensure_trial_headers(values):
     ).execute()
 
 
+def _append_discovery(values, row, discovery):
+    # These columns are appended only after checking for conflicting staff data.
+    def read(cells):
+        return values.get(
+            spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!{cells}",
+            valueRenderOption="FORMULA",
+        ).execute().get("values", [])
+    header = (read("O1:Q1") or [[]])[0]
+    fields = [SOURCES[discovery["source"]], discovery.get("referrerName", ""), discovery.get("other", "")]
+    if header != DISCOVERY_HEADERS:
+        if header or read("O2:Q"):
+            # Preserve the source as text for manual review in a customized workbook.
+            row[10] = "[Staff review] Trial source: " + " | ".join(fields) + "\n[Parent] " + row[10]
+            return "N"
+        values.update(
+            spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!O1:Q1",
+            valueInputOption="RAW", body={"values": [DISCOVERY_HEADERS]},
+        ).execute()
+    row.extend(fields)
+    return "Q"
+
+
 def append_free_trial(payload):
     """One row per trial request. This form sends no submittedAt, so the row is
     stamped on arrival."""
@@ -419,19 +445,21 @@ def append_free_trial(payload):
         payload.get("trialDateLabel") or payload.get("trialDate") or "",
         payload.get("notes") or "",
     ]
-    if payload["type"] == "trial-interest":
-        # Undated inquiries use only A–K, even after the first dated request adds L–N.
+    undated = payload["type"] == "trial-interest"
+    if undated and not payload.get("discovery"):
+        # Legacy undated clients still write only A–K.
         _append(sheets, FREE_TRIAL_TAB, LEGACY_TRIAL_HEADERS, [row], raw=True)
         return
 
-    row.extend([
+    row.extend(["", "", ""] if undated else [
         child["grade"], consent_label(payload["chinesePlacementConsent"]),
         consent_label(payload["mathPlacementConsent"] if payload["mathInterest"] == "Yes" else None),
     ])
     _ensure_tab(sheets, FREE_TRIAL_TAB)
     values = sheets.values()
     _ensure_trial_headers(values)
+    end = _append_discovery(values, row, payload["discovery"]) if payload.get("discovery") else "N"
     values.append(
-        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!A:N", valueInputOption="RAW",
+        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!A:{end}", valueInputOption="RAW",
         insertDataOption="INSERT_ROWS", body={"values": [row]},
     ).execute()

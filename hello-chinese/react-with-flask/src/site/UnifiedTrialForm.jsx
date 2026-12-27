@@ -6,6 +6,7 @@ import { useSchoolDay } from "../data/useSchoolDay";
 import { TERMS, sundaysByMonth } from "../data/enrollment";
 import { grades } from "../data/grades";
 import { validEmail, validPhone } from "../data/contact";
+import DiscoveryFields from "../components/DiscoveryFields";
 import { YARD, options, experiences, trialSubmission } from "./trialData";
 
 export function UnifiedTrialForm() {
@@ -56,6 +57,7 @@ function TrialForm({ initial }) {
   const { lang, t, tDate } = useLanguage();
   const c = (en,zh) => lang === "zh" ? zh : en;
   const [program,setProgram] = useState(initial);
+  const [discovery, setDiscovery] = useState({});
   const [date,setDate] = useState("");
   const [sending,setSending] = useState(false);
   const [status,setStatus] = useState("");
@@ -89,7 +91,7 @@ function TrialForm({ initial }) {
     if (preview) { setStatus("preview"); return; }
     setSending(true); setStatus("");
     try {
-      const {endpoint,payload} = trialSubmission(data,program,date);
+      const {endpoint,payload} = trialSubmission({...data, discovery},program,date);
       await apiRequest(endpoint,{method:"POST",body:JSON.stringify(payload)});
       setConfirmation({program,date:isYard ? date : ""});
     } catch { setStatus("error"); }
@@ -150,6 +152,7 @@ function TrialForm({ initial }) {
           {groups.map(group => <div className="hc-trial-month" key={group.month}><h3>{tDate(group.dates[0].iso,{year:"numeric",month:"long"})}</h3><div className="hc-trial-dates">{group.dates.map(day => <label key={day.iso} className={"hc-date-choice"+(date===day.iso?" hc-date-selected":"")+(day.unavailable?" hc-date-disabled":"")}><input type="radio" name="date" value={day.iso} disabled={!!day.unavailable} checked={date===day.iso} onChange={() => {setDate(day.iso);setStatus("");}}/><span>{tDate(day.iso,{month:"short",day:"numeric"})}{day.unavailable && <small>{t("freeTrial.dateUnavailable")}</small>}</span></label>)}</div></div>)}
         </fieldset>
       </div>}
+      <DiscoveryFields value={discovery} onChange={setDiscovery}/>
       <label>{c("Learning experience / notes (optional)","学习经历或备注（选填）")}<textarea name="notes" maxLength={1000} rows={4}/></label>
       <p className="hc-small hc-muted">{c("We use your information to respond to this request.","我们使用您提供的信息处理本次申请。")} <Link to="/Terms">{c("Terms","条款")}</Link></p>
       <button className="hc-button" disabled={sending} type="submit">{sending ? c("Submitting…","提交中…") : c("Submit Trial Request","提交试听申请")} →</button>

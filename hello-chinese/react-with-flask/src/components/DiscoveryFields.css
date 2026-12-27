@@ -1,0 +1,9 @@
+.hc-discovery { display: grid; gap: 12px; grid-column: 1 / -1; min-width: 0; }
+.hc-discovery label { display: grid; min-width: 0; gap: 6px; font-weight: 600; }
+.hc-discovery input, .hc-discovery select {
+  box-sizing: border-box; min-width: 0; width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 1px solid #baaf98; border-radius: 8px; background: #fffdf7; color: #20201f;
+  font: inherit; font-size: 16px; font-weight: 400; text-overflow: ellipsis;
+}
+.hc-discovery :is(input, select):focus-visible { outline: 2px solid #215347; outline-offset: 2px; }
+.hc-discovery p { margin: -5px 0 0; font-size: 14px; line-height: 1.5; color: #52534e; }

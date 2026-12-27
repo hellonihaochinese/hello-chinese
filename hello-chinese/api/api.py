@@ -135,7 +135,12 @@ def inquire_about_testing():
 def _submit_application(service, *, report_delivery=False):
     request.max_content_length = 16 * 1024
     try:
-        data = service.normalize_application(request.get_json(silent=True))
+        body = request.get_json(silent=True)
+        # Ignore cached enrollment forms' legacy trial metadata before validation
+        # and retry fingerprinting. Testing inquiries keep strict fields.
+        if service in (campus_application, personalized_application) and isinstance(body, dict):
+            body.pop("discovery", None)
+        data = service.normalize_application(body)
     except ValueError:
         return jsonify(error="Invalid application details."), 400
 
@@ -304,6 +309,8 @@ def sunday_registration_email():
         return jsonify(error="Parent name and email are required"), 400
 
     try:
+        # Old clients must not change the retry key or attach a trial source.
+        data.pop("discovery", None)
         data["eventRsvp"] = validate_registration(data)
     except ValueError as exc:
         return jsonify(error=str(exc)), 400

@@ -3,6 +3,7 @@ from datetime import date
 
 from services.campus_age import month_age_label
 from services.contact import checked_email, checked_phone
+from services.discovery import discovery_fields
 from services.placement import GRADES
 from services.spring_registration import validate_trial_date
 
@@ -34,7 +35,7 @@ def normalize_dated_trial(data):
     if not isinstance(data, dict) or data.get("type") != "free-trial":
         raise ValueError("Invalid trial request.")
     allowed = {"type", "parent", "child", "trialPreference", "trialDate", "trialDateLabel",
-               "chinesePlacementConsent", "mathInterest", "mathPlacementConsent", "notes"}
+               "chinesePlacementConsent", "mathInterest", "mathPlacementConsent", "notes", "discovery"}
     if data.keys() - allowed or data.get("trialPreference") != "Chinese Class Trial":
         raise ValueError("Invalid trial class.")
     if not validate_trial_date(data.get("trialDate")):
@@ -67,6 +68,7 @@ def normalize_dated_trial(data):
 
     return {
         **data,
+        **discovery_fields(data),
         "parent": {"name": _dated_text(parent, "name", 100), "email": email, "phone": phone},
         "child": {**child, "name": _dated_text(child, "name", 100), "age": age},
         "trialDateLabel": f"{day:%b} {day.day}, {day.year}",
@@ -112,6 +114,7 @@ def normalize_trial_interest(data):
             raise ValueError("Invalid age.")
     return {
         "type": "trial-interest",
+        **discovery_fields(data),
         "parent": {"name": name, "email": email, "phone": phone},
         "child": {"name": field("childName", 100, True), "age": age},
         "trialPreference": PROGRAMS[program],
