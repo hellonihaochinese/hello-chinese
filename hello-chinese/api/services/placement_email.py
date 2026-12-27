@@ -118,5 +118,5 @@ def send_placement_notification(data):
     rows.append(("Math placement", "Yes" if data["math"] else "No"))
     if data["math"]:
         rows.append(("Math grade", data["mathGrade"]))
-    subject = f"Spring Placement Day RSVP — {start:%a, %b} {start.day} at {start.hour}:00 AM"
-    _send(data, subject, "Spring Placement Days · New RSVP", rows, internal=True)
+    subject = f"Spring Placement Day RSVP confirmed — {start:%a, %b} {start.day} at {start.hour}:00 AM"
+    _send(data, subject, "Spring Placement Day confirmed", rows, internal=True)

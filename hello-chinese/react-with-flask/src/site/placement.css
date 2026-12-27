@@ -46,7 +46,6 @@
 }
 .hc-placement-panel svg, .hc-placement-link svg {flex:none;}
 .hc-site .hc-placement-panel .hc-placement-cta {width:100%;min-height:52px;font-size:18px;line-height:1.3;text-align:center;text-wrap:balance;scroll-margin:18px;}
-.hc-placement-panel .hc-placement-note {margin-top:10px;text-align:center;font-size:15px;color:var(--hc-muted);text-wrap:pretty;}
 .hc-site.hc-placement-page {display:block;height:auto;min-height:100vh;}
 .hc-placement-page .navbar {position:static;background:#f7f1e7;}
 .hc-placement-page .navbar__lang {min-height:44px;min-width:44px;}

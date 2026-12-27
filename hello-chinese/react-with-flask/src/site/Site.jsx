@@ -6,7 +6,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { campuses, levels, personalized, faqs, homeFaqs, tutoring, mathProgram, assessmentContent, values } from "./siteData";
 import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
-import { classPath, tuitionPath, useClassGroup } from "./classLinks";
+import { applicationPath, classPath, tuitionPath, useClassGroup } from "./classLinks";
 import { WhatWeOffer, InOurClassroom } from "./HomeOffer";
 import { PlacementCard, PlacementLink } from "./Placement";
 import SharedFooter from "../components/Footer";
@@ -69,8 +69,8 @@ export function SiteLayout() {
       <SharedFooter/>
     </div>
     <div className="hc-mobile-actions">
-      <Button to="/programs" outline>{c("Find a Class", "查找课程")}</Button>
-      <Button to="/free-trial">{c("Free Trial", "免费试听")}</Button>
+      <Button to="/programs" outline>{c("Find Your Programs", "查找课程")}</Button>
+      <Button to="/free-trial">{c("Book Free Trial Classes", "预约免费试听课")}</Button>
     </div>
   </div>;
 }
@@ -155,6 +155,18 @@ function Locations() {
 }
 function ClassOptions({ selected }) {
   const c = useCopy();
+  if (selected?.id === "online-classes") {
+    return <div className="hc-personal">
+      <div className="hc-wrap hc-online-choices" id="personalized-programs">
+        {selected.items.map(item => <Link className="hc-panel hc-online-choice" key={item.id}
+          to={applicationPath(item.id)} aria-label={c("Enroll in " + item.title, "报名" + item.zh)}>
+          <h2>{c(item.title, item.zh)}</h2>
+          <p>{c(item.detail, item.detailZh)}</p>
+          <span className="hc-button hc-green">{c("Enroll", "报名")} →</span>
+        </Link>)}
+      </div>
+    </div>;
+  }
   const groups = selected ? [selected] : personalized;
   const ItemTitle = selected ? "h2" : "h3";
   return <div className="hc-personal">
@@ -235,12 +247,30 @@ function Invite({home = false}) {
     <Button to="/free-trial">{c("Book a Free Trial", "预约免费试听")} →</Button>
   </div></section>;
 }
+function HomeLocations() {
+  const c = useCopy();
+  return <section className="hc-wrap hc-home-locations" aria-labelledby="hc-locations-heading">
+    <div className="hc-home-locations-head">
+      <h2 id="hc-locations-heading">{c("Our Locations", "我们的教学点")}</h2>
+      <Link className="hc-text-link" to={locationPath}>{c("Weekend Programs", "周末课程")} →</Link>
+    </div>
+    <div className="hc-home-locations-grid">
+      {campuses.map(campus => <Link className="hc-home-location" key={campus.id}
+        id={"home-" + campus.id} to={campusPath(campus.id)} state={{returnAnchor: "home-" + campus.id}}>
+        <img src={"/assets/" + campus.image} loading="lazy" alt=""/>
+        {campus.flagship && <span className="hc-campus-badge">{campus.name}</span>}
+        <span className="hc-home-location-name">{campus.locationTitle}</span>
+      </Link>)}
+    </div>
+  </section>;
+}
+
 export function SiteHome() {
   const { hash, search } = useLocation();
   if (hash === "#weekend-programs") {
     return <Navigate replace to={{ pathname: "/programs/weekend", search, hash }}/>;
   }
-  return <><Hero/><PlacementCard/><WhatWeOffer/><InOurClassroom/><FAQList/><Invite home/></>;
+  return <><Hero/><PlacementCard/><HomeLocations/><WhatWeOffer/><InOurClassroom/><FAQList/><Invite home/></>;
 }
 function PageHeader({ title, subtitle, crumbs = [], crumbLabel = title, children }) {
   const c = useCopy();
@@ -320,9 +350,11 @@ export function SiteCampus() {
     <div className="hc-wrap hc-campus-detail">
       <article className="hc-panel">
         <h2>{c("Chinese Classes", "中文课程")}</h2>
-        <p>{c("Contact us to discuss your child’s needs and learn about this location.", "请联系我们了解该教学点及适合孩子的课程。")}</p>
-        <p className="hc-notice">{c("Spring dates, tuition, and enrollment details are to be confirmed.", "春季开课日期、学费与报名信息待确认。")}</p>
-        <Button to={trialPath(campus.id)}>{c("Request a Free Trial", "申请免费试听")} →</Button>
+        <p>{c("Apply for spring classes here. We’ll email you when dates and tuition are available.", "欢迎提交春季课程报名意向。课表和学费确定后，我们会通过邮件联系您。")}</p>
+        <div className="hc-campus-actions">
+          <Button to={campusPath(campus.id) + "/apply"}>{c("Apply for Classes", "提交报名意向")} →</Button>
+          <Button to={trialPath(campus.id)} outline>{c("Request a Free Trial", "申请免费试听")}</Button>
+        </div>
       </article>
       <div className="hc-campus-gallery">{photo}</div>
     </div>

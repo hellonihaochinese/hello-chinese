@@ -146,7 +146,6 @@ export default function PlacementPage() {
               {sending ? c("Confirming…", "正在提交…") : c("Confirm RSVP →", "确认预约 →")}
             </button>
           </fieldset>
-          <p className="hc-placement-note">{c("We'll email you a confirmation within 1–2 business days.", "我们将在 1–2 个工作日内通过邮件确认。")}</p>
         </form>}
     </main>
   </div>;

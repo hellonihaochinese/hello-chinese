@@ -36,6 +36,8 @@ class PlacementEmailTest(unittest.TestCase):
         self.assertEqual(confirmation["reply_to"], [INBOX])
         self.assertEqual(confirmation["subject"], "Your Spring Placement Day is confirmed — Sun, Jan 10 at 10:00 AM")
         self.assertEqual(notice["to"], [INBOX])
+        self.assertIn("RSVP confirmed", notice["subject"])
+        self.assertIn("Spring Placement Day confirmed", notice["text"])
         self.assertEqual(notice["reply_to"], [PARENT])
         for message in (confirmation, notice):
             self.assertIn("Jo &lt;Lee&gt;", message["html"])

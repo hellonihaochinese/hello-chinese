@@ -24,6 +24,8 @@ from services.sheets_service import (
 )
 from services.study_tour import normalize_tour_interest, send_tour_email
 from services.study_tour_sheet import save_tour_interest
+from services import campus_application, personalized_application
+from services.sheet_append import RequestConflict
 import os
 
 load_dotenv()
@@ -114,6 +116,43 @@ def study_tour_interest():
         success=True, duplicate=not created,
         emailSent=created and deliver(False), teamNotified=created and deliver(True),
     )
+
+
+@app.route("/personalized-application", methods=["POST"])
+def apply_for_personalized_class():
+    return _submit_application(personalized_application)
+
+
+@app.route("/campus-application", methods=["POST"])
+def apply_for_campus():
+    return _submit_application(campus_application)
+
+
+def _submit_application(service):
+    request.max_content_length = 16 * 1024
+    try:
+        data = service.normalize_application(request.get_json(silent=True))
+    except ValueError:
+        return jsonify(error="Invalid application details."), 400
+
+    try:
+        check_event_destination(data["email"])
+        created = service.save_application(data)
+    except RequestConflict:
+        return jsonify(error="This request ID was used for a different application."), 409
+    except Exception:
+        app.logger.error("Could not save application to %s", service.TAB)
+        return jsonify(error="Could not save the application. Please try again."), 503
+
+    if created:
+        for internal in (False, True):
+            try:
+                service.send_application_email(data, internal=internal)
+            except Exception:
+                # A saved application is valid even if a receipt could not be sent.
+                app.logger.error("%s %s email failed after save", service.TAB,
+                                 "team" if internal else "family")
+    return jsonify(success=True)
 
 
 @app.route("/private-lesson-email", methods=["POST"])

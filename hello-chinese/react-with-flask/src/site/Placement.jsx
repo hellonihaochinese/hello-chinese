@@ -60,7 +60,6 @@ export function PlacementCard() {
       <Link className="hc-button hc-placement-cta" aria-live="polite" to={"/placement?" + query}>
         {c("RSVP for ", "预约 ")}{sessionLabel(selected, lang, false)} →
       </Link>
-      <p className="hc-placement-note">{c("No commitment — we'll reply within 1–2 business days to confirm.", "预约无需报课。我们将在 1–2 个工作日内回复确认。")}</p>
     </div>
   </section>;
 }

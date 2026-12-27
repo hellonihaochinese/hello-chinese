@@ -19,7 +19,6 @@ import { LanguageProvider } from "./i18n/LanguageContext";
 import EnrollOverview from "./pages/EnrollOverview";
 import EnrollSaturday from "./pages/EnrollSaturday";
 import EnrollPrivate from "./pages/EnrollPrivate";
-import EnrollPersonalized from "./pages/EnrollPersonalized";
 import EnrollSundayProgram from "./pages/EnrollSundayProgram";
 import EnrollStepIn from "./pages/EnrollStepIn";
 import EnrollStepUp from "./pages/EnrollStepUp";
@@ -32,6 +31,10 @@ import StudyTourInterest from "./site/StudyTourInterest";
 
 import { SiteLayout, SiteHome, SitePrograms, SiteWeekend, SiteCampus, SitePersonalized, SiteWhy, SiteFAQ, SiteAbout, SiteTrial, SiteCelebration, SitePastEvent } from "./site/Site";
 import ScrollToTop from "./components/ScrollToTop";
+const EnrollPersonalized = lazy(() => import("./pages/EnrollPersonalized"));
+const applicationPage = <Suspense fallback={<div className="hc-site" role="status">Loading… / 加载中…</div>}>
+  <EnrollPersonalized />
+</Suspense>;
 const PlacementPage = lazy(() => import("./site/PlacementPage"));
 const Router = import.meta.env.MODE === "hc-preview" ? HashRouter : BrowserRouter;
 function App() {
@@ -71,7 +74,8 @@ function App() {
           <Route path="/Enroll" element={<EnrollOverview />} />
           <Route path="/Enroll/Saturday" element={<EnrollSaturday />} />
           <Route path="/Enroll/Private" element={<EnrollPrivate />} />
-          <Route path="/Enroll/Personalized" element={<EnrollPersonalized />} />
+          <Route path="/Enroll/Personalized" element={applicationPage} />
+          <Route path="/programs/weekend/:campusId/apply" element={applicationPage} />
           <Route path="/Enroll/Sunday" element={<EnrollSundayProgram />} />
           <Route path="/Enroll/Step-In" element={<EnrollStepIn />} />
           <Route path="/Enroll/Step-Up" element={<EnrollStepUp />} />

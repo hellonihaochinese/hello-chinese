@@ -34,7 +34,7 @@ export const personalized = [
     intro: "Learn Chinese in a small group or one-on-one.", introZh: "可选择中文小组课或一对一课程。",
     items: [
     { id: "online-group", title: "Group Classes", zh: "中文小组课", detail: "Practice Chinese with children at a similar level.", detailZh: "和中文水平相近的孩子一起练习。" },
-    { id: "online-private", title: "Private Chinese", zh: "一对一中文", detail: "Meet online with a teacher who adapts each lesson to your child.", detailZh: "老师根据孩子的学习进度安排每节线上课。" },
+    { id: "online-private", title: "One-on-One Classes", zh: "一对一中文课", detail: "Meet online with a teacher who adapts each lesson to your child.", detailZh: "老师根据孩子的学习进度安排每节线上课。" },
   ]},
   { id: "in-person-classes", tuition: "personalized-private", title: "In-Person Private Classes", zh: "线下一对一课程",
     intro: "Work one-on-one with a Chinese or math teacher.", introZh: "可选择一对一中文课或数学课。",

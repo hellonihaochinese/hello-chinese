@@ -231,7 +231,8 @@ try {
       assert.doesNotMatch(main, /Personalized Programs|Learn at your child’s pace|因材施教，循序渐进/);
       assert.match(main, /href="\/programs\/weekend#weekend-programs"[^>]*>Find Your Location →<\/a>/);
       assert.doesNotMatch(main, /hc-weekend-copy|hc-campus-tile|hc-flagship/);
-      assert.match(markup, /class="hc-mobile-actions"><a [^>]*href="\/programs"[^>]*>Find a Class<\/a>/);
+      assert.match(markup, /class="hc-mobile-actions"><a [^>]*href="\/programs"[^>]*>Find Your Programs<\/a>/);
+      assert.match(markup, /href="\/free-trial"[^>]*>Book Free Trial Classes<\/a>/);
       checkProgramChoices(main);
     }
     if (path.startsWith("/programs/personalized#")) {
@@ -240,11 +241,20 @@ try {
       assert.ok(main.includes("<h1>" + expected + "</h1>"));
       assert.doesNotMatch(main, /Personalized Programs/);
       const trials = [...main.matchAll(/href="\/free-trial\?program=([^"]+)"/g)].map(m => m[1]);
-      assert.deepEqual(trials, online ? ["online-group","online-private"] : ["in-person-chinese","in-person-math"]);
-      assert.ok(main.includes('href="/Enroll/Personalized#personalized-' + (online ? "online" : "private") + '"'));
+      if (online) {
+        assert.deepEqual(trials, []);
+        assert.doesNotMatch(main, /hc-enroll-link|Request a Free Trial/);
+        assert.deepEqual([...main.matchAll(/href="\/Enroll\/Personalized\?course=([^"]+)"/g)].map(m => m[1]),
+          ["online-group","online-private"]);
+        assert.ok(main.includes('href="/free-trial"'));
+      } else {
+        assert.deepEqual(trials, ["in-person-chinese","in-person-math"]);
+        assert.ok(main.includes('href="/Enroll/Personalized#personalized-private"'));
+      }
     }
     if (path.startsWith("/programs/weekend/") && !path.endsWith("/dc-the-yard")) {
       assert.doesNotMatch(markup, /href="\/Enroll\/Sunday"|hc-yard-neighborhood/);
+      assert.ok(markup.includes('href="' + path + '/apply"'));
       assert.ok(markup.includes('href="/free-trial?program=' + path.split("/").pop() + '"'));
     }
     if (path === "/programs/weekend/georgetown") assert.ok(markup.includes("Georgetown Neighborhood Library, Washington, DC"));
@@ -300,7 +310,53 @@ try {
     assert.ok(!("trialDate" in result.payload) && !("experience" in result.payload));
   }
   console.log("PASS all nine dated/undated request payloads");
-  globalThis.localStorage.getItem = () => "zh";
+  const {default: Enrollment} = await server.ssrLoadModule("/src/pages/EnrollPersonalized.jsx");
+  const {campuses} = await server.ssrLoadModule("/src/site/siteData.js");
+  const {default: PlacementPage} = await server.ssrLoadModule("/src/site/PlacementPage.jsx");
+  for (const lang of ["en", "zh"]) {
+    globalThis.localStorage.getItem = () => lang;
+    const page = (path, component) => renderToStaticMarkup(h(LanguageProvider,null,
+      h(MemoryRouter,{initialEntries:[path]},h(component))));
+    const home = page("/", m.SiteHome);
+    const locations = home.match(/<section class="hc-wrap hc-home-locations"[\s\S]*?<\/section>/)?.[0];
+    assert.equal(locations?.match(/class="hc-home-location"/g)?.length, 4);
+    assert.ok(home.indexOf(locations) < home.indexOf('id="cultural-events"'));
+    assert.doesNotMatch(home + page("/placement", PlacementPage), /hc-placement-note|No commitment/);
+    for (const campus of campuses) {
+      const path = "/programs/weekend/" + campus.id;
+      const card = locations.split('id="home-' + campus.id + '"')[1]?.split("</a>")[0];
+      assert.ok(card?.includes('href="' + path + '"') && card.includes('src="/assets/' + campus.image + '"'));
+      assert.ok(card.includes(campus.locationTitle));
+      if (campus.flagship) continue;
+      const form = renderToStaticMarkup(h(LanguageProvider,null,
+        h(MemoryRouter,{initialEntries:[path + "/apply"]},h(Routes,null,
+          h(Route,{path:"/programs/weekend/:campusId/apply",element:h(Enrollment)})))));
+      assert.ok(form.includes(campus.locationTitle) && form.includes('class="personalized-submit"'));
+      assert.ok(form.includes('href="/free-trial?program=' + campus.id + '"'));
+      assert.doesNotMatch(form, /personalized-price|name="plan"|href="\/Enroll\/Sunday"/);
+    }
+    console.log("PASS " + lang + " campus photos, booking copy and campus-specific forms");
+    const choices = page("/programs/personalized#online-classes", m.SitePersonalized);
+    assert.equal(choices.match(/class="hc-panel hc-online-choice"/g)?.length, 2);
+    assert.doesNotMatch(choices, /hc-enroll-link|free-trial[?]program/);
+    const catalog = page("/Enroll/Personalized", Enrollment);
+    for (const [slug, single, pack] of [
+      ["online-group",40,350], ["online-private",60,550],
+      ["in-person-chinese",80,720], ["in-person-math",80,720],
+    ]) {
+      const path = "/Enroll/Personalized?course=" + slug;
+      assert.ok(catalog.includes('href="' + path + '"'));
+      if (slug.startsWith("online-")) assert.ok(choices.includes('href="' + path + '"'));
+      const html = page(path, Enrollment).match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
+      assert.deepEqual([...html.matchAll(/class="personalized-price__amount"><strong>[^0-9]*([0-9]+)/g)].map(m => Number(m[1])), [single,pack]);
+      assert.ok(html.includes('href="/free-trial?program=' + slug + '"'));
+      assert.ok(html.includes(lang === "zh" ? "提交报名申请" : "Submit Enrollment Application"));
+      assert.doesNotMatch(html, /mailto:|Continue by Email|personalized-email/);
+      assert.equal(html.includes('name="day"'), slug === "online-group");
+      for (const name of ["parentName","email","studentName","age","plan"]) assert.ok(html.includes('name="' + name + '"'));
+    }
+    console.log("PASS " + lang + " class-specific tuition, application and separate trial links");
+  }
   const chinese = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,{initialEntries:["/"]},h(Routes,null,h(Route,{element:h(m.SiteLayout)},h(Route,{path:"/",element:h(m.SiteHome)}))))));
   const locationsZh = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,null,h(m.SiteWeekend))));
   const programsZh = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,null,h(m.SitePrograms))));
