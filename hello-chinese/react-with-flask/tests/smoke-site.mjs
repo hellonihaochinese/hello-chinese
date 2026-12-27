@@ -22,6 +22,31 @@ try {
   function questions(html) {
     return Array.from(html.matchAll(/<summary>([^<]+)<span/g), match => match[1]);
   }
+  function checkProgramChoices(markup) {
+    assert.doesNotMatch(markup, /hc-personal|id="personalized-programs"/);
+    const options = markup.match(/<div class="hc-wrap hc-program-options">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(options, "Program choices");
+    assert.equal(options.match(/<article /g)?.length, 3);
+    assert.deepEqual([...options.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1]), [
+      "/programs/weekend#weekend-programs",
+      "/programs/personalized#online-classes",
+      "/programs/personalized#in-person-classes",
+    ]);
+  }
+  function checkYard(main, label) {
+    const heading = main.indexOf("<h1>The Yard · DC Eastern Market</h1>");
+    const enroll = main.indexOf('href="/Enroll/Sunday"');
+    const building = main.indexOf('src="/assets/hc-campus-yard.webp"');
+    const schedule = main.indexOf('class="hc-schedule"');
+    const trial = main.indexOf('href="/free-trial?program=dc-the-yard"');
+    const neighborhood = main.indexOf('src="/assets/hc-yard-neighborhood.webp"');
+    assert.ok(heading >= 0 && heading < enroll && enroll < building && building < schedule);
+    assert.ok(schedule < trial && trial < neighborhood);
+    for (const token of ['href="/Enroll/Sunday"', 'src="/assets/hc-campus-yard.webp"', 'src="/assets/hc-yard-neighborhood.webp"']) {
+      assert.equal(main.split(token).length - 1, 1, "Single occurrence of " + token);
+    }
+    assert.ok(main.slice(enroll, building).includes(label));
+  }
   function checkLocationIntro(html) {
     const intro = html.match(/<div class="hc-weekend-copy">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(intro && !intro.includes("<h3"));
@@ -207,13 +232,7 @@ try {
       assert.match(main, /href="\/programs\/weekend#weekend-programs"[^>]*>Find Your Location →<\/a>/);
       assert.doesNotMatch(main, /hc-weekend-copy|hc-campus-tile|hc-flagship/);
       assert.match(markup, /class="hc-mobile-actions"><a [^>]*href="\/programs"[^>]*>Find a Class<\/a>/);
-      for (const [id, title] of [["online-classes","Online Classes"], ["in-person-classes","In-Person Private Classes"]]) {
-        const section = main.split('<section id="' + id + '"')[1]?.split("</section>")[0];
-        assert.ok(section?.includes(title));
-        const target = 'href="/programs/personalized#' + id + '"';
-        assert.ok(section.includes(target));
-        assert.equal(main.split(target).length - 1, 2, "Both entries open " + title);
-      }
+      checkProgramChoices(main);
     }
     if (path.startsWith("/programs/personalized#")) {
       const main = markup.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
@@ -223,6 +242,10 @@ try {
       const trials = [...main.matchAll(/href="\/free-trial\?program=([^"]+)"/g)].map(m => m[1]);
       assert.deepEqual(trials, online ? ["online-group","online-private"] : ["in-person-chinese","in-person-math"]);
       assert.ok(main.includes('href="/Enroll/Personalized#personalized-' + (online ? "online" : "private") + '"'));
+    }
+    if (path.startsWith("/programs/weekend/") && !path.endsWith("/dc-the-yard")) {
+      assert.doesNotMatch(markup, /href="\/Enroll\/Sunday"|hc-yard-neighborhood/);
+      assert.ok(markup.includes('href="/free-trial?program=' + path.split("/").pop() + '"'));
     }
     if (path === "/programs/weekend/georgetown") assert.ok(markup.includes("Georgetown Neighborhood Library, Washington, DC"));
     if (path === "/programs/weekend/rockville") assert.ok(markup.includes("Rockville Memorial Library, MD"));
@@ -235,7 +258,7 @@ try {
     }
     if (path === "/programs/weekend/dc-the-yard") {
       for (const name of ["Step-In","Step-Up","Step-Beyond","Learning Support Session","Math Enrichment"]) assert.ok(markup.includes(name), name);
-      assert.ok(markup.includes('href="/Enroll/Sunday"'), "legacy Sunday registration retained");
+      checkYard(markup.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1], "Sunday Program Enrollment");
       assert.ok(markup.includes('href="/free-trial?program=dc-the-yard"'), "unified dated trial link");
     }
     if (path === "/programs/personalized") assert.ok(markup.includes('href="/Enroll/Personalized"'), "latest personalized prices reachable");
@@ -283,6 +306,11 @@ try {
   const programsZh = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,null,h(m.SitePrograms))));
   assert.doesNotMatch(chinese + programsZh, /hc-weekend-copy|hc-campus-tile|hc-flagship/);
   assert.match(programsZh, /href="\/programs\/weekend#weekend-programs"[^>]*>查找教学点 →/);
+  checkProgramChoices(programsZh);
+  const yardZh = renderToStaticMarkup(h(LanguageProvider,null,
+    h(MemoryRouter,{initialEntries:["/programs/weekend/dc-the-yard"]},
+      h(Routes,null,h(Route,{path:"/programs/weekend/:campusId",element:h(m.SiteCampus)})))));
+  checkYard(yardZh, "周日课程报名");
   checkLocationIntro(locationsZh);
   assert.equal(locationsZh.match(/class="hc-campus-tile-copy"/g)?.length, 4);
   checkBrand(chinese);
