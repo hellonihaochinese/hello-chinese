@@ -1,11 +1,8 @@
 """Validate and acknowledge a family's interest in the Summer 2027 China Study Tour."""
 import re
 from datetime import datetime, timezone
-from html import escape
 
-import resend
-
-from services.email_service import _email_delivery
+from services.receipt import send_receipt
 from services.study_tour_sheet import TAB
 
 GRADES = {
@@ -78,45 +75,33 @@ def normalize_tour_interest(body):
 
 def send_tour_email(contact, *, internal):
     # Children's details and free-form notes stay in the team's workbook.
-    lang = "en" if internal else contact["language"]
+    zh = not internal and contact["language"] == "zh"
     adults, children, total = contact["adults"], contact["children"], contact["total"]
-    counts = f"Adults — {adults} · Children — {children} · Total — {total}"
-    if internal:
-        subject = "New inquiry · Summer 2027 China Study Tour"
-        lines = [
-            f"See the {TAB} tab for family details. Reply to this email to follow up.",
-            f'{contact["name"]} · {contact["email"]}',
-            counts,
-            "Preferred language — " + ("Chinese" if contact["language"] == "zh" else "English"),
-        ]
-    elif lang == "zh":
-        subject = "你好中文 · 已收到您的 2027 暑期中国游学意向登记"
-        lines = [
-            "感谢您对北京与山东游学的关注！我们已收到您的家庭游学申请，后续行程确定后会通过邮件与您联系。",
-            f"预计共 {total} 人同行，其中成人 {adults} 位，孩子 {children} 位。",
+    if zh:
+        heading = "北京与山东"
+        rows = [("预计同行人数", f"共 {total} 人同行，其中成人 {adults} 位，孩子 {children} 位。")]
+        notes = [
+            "感谢您对北京与山东游学的关注！后续行程确定后，我们会通过邮件与您联系。",
             "这次登记仅用于了解意向，尚未预订名额。如需更改信息，请直接回复这封邮件。",
         ]
     else:
-        subject = "We received your Summer 2027 China Study Tour application"
-        lines = [
-            "Thank you for your interest in exploring Beijing and Shandong Province with us! "
-            "We’ll email you as we finalize the itinerary.",
-            counts,
-            "This application does not reserve a spot. To update your details, just reply to this email.",
-        ]
-
-    family, team, subject = _email_delivery([contact["email"]], subject)
-    signature = "Hello Chinese 你好中文"
-    paragraphs = "".join(f'<p style="white-space:pre-line">{escape(line)}</p>' for line in lines)
-    html = f"""<div lang="{lang}" style="max-width:560px;margin:auto;padding:24px;
-        background:#f7f1e7;color:#20201f;font:16px/1.55 Arial,sans-serif;overflow-wrap:anywhere">
-      <strong style="color:#244b3e">{signature}</strong>
-      <h1 style="font:700 25px/1.2 Georgia,serif;color:#a72620">{escape(subject)}</h1>
-      {paragraphs}
-    </div>"""
-    resend.Emails.send({
-        "from": "HelloChinese <hello@hellochinese.info>",
-        "to": team if internal else family,
-        "reply_to": family if internal else team,
-        "subject": subject, "html": html, "text": "\n\n".join([subject, *lines, signature]),
-    })
+        heading = "Beijing & Shandong Province"
+        rows = [("Travelers", f"Adults — {adults} · Children — {children} · Total — {total}")]
+        if internal:
+            rows.extend([
+                ("Contact", contact["name"]), ("Email", contact["email"]),
+                ("Preferred language", "Chinese" if contact["language"] == "zh" else "English"),
+            ])
+            notes = [f"See the {TAB} tab for family details. Reply to this email to follow up."]
+        else:
+            notes = [
+                "Thank you for your interest in exploring Beijing and Shandong Province with us! "
+                "We’ll email you as we finalize the itinerary.",
+                "This application does not reserve a spot. To update your details, just reply to this email.",
+            ]
+    send_receipt(
+        email=contact["email"], internal=internal, lang=contact["language"],
+        program="2027 暑期中国游学" if zh else "Summer 2027 China Study Tour",
+        action="已收到意向登记" if zh else ("New Inquiry" if internal else "Interest Received"),
+        heading=heading, rows=rows, notes=notes,
+    )

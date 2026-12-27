@@ -61,28 +61,42 @@ def save_application(data):
     )
 
 
+# The program and specific subject appear in both the inbox and the receipt.
+CLASS_TOPICS = {
+    "group": (("Online Class", "Group Chinese"), ("线上课程", "中文小组课")),
+    "onlineIndividual": (("Online Class", "One-on-One Chinese"), ("线上课程", "一对一中文课")),
+    "chinese": (("In-Person Private Class", "Chinese"), ("线下一对一课程", "中文课")),
+    "math": (("In-Person Private Class", "Math"), ("线下一对一课程", "数学课")),
+}
+
+
 def send_application_email(data, *, internal):
-    # Keep student details in the workbook. No untrusted free text in either email body.
+    # Names, ages and free-form details stay in the workbook.
     zh = not internal and data["lang"] == "zh"
+    program, detail = CLASS_TOPICS[data["course"]][int(zh)]
     course = COURSES[data["course"]][int(zh)]
     schedule = SCHEDULES[data["day"]][int(zh)]
     if zh:
-        subject = "你好中文 · 已收到您的报名申请"
-        lines = [
-            f'{course} · {data["sessions"]} 次课 · 学费共 ${data["tuition"]}',
-            f"付款方式：{_payment(data, True)}。上课时间意向：{schedule}。",
-            "本次申请未扣款，名额尚未确认。老师会通过邮件与您确认上课时间和后续安排。",
+        action = "已收到报名申请"
+        rows = [
+            ("课次", f'{data["sessions"]} 节课'), ("学费总额", f'${data["tuition"]}'),
+            ("付款方式", _payment(data, True)), ("上课时间意向", schedule),
+        ]
+        notes = [
+            "感谢您报名！老师会通过邮件与您确认名额和上课时间。",
+            "本次申请未扣款，名额尚未确认。如需更改信息，请直接回复这封邮件。",
         ]
     else:
-        subject = "New enrollment application | Hello Chinese" if internal else "We received your enrollment application | Hello Chinese"
-        plan = "Single session" if data["sessions"] == 1 else "10-session package"
-        lines = [
-            f'{course} · {plan} · ${data["tuition"]} total',
-            f"Payment preference — {_payment(data)}",
-            f"Preferred schedule — {schedule}",
+        action = "New Application" if internal else "Application Received"
+        rows = [
+            ("Plan", "Single session" if data["sessions"] == 1 else "10-session package"),
+            ("Total tuition", f'${data["tuition"]}'), ("Payment preference", _payment(data)),
+            ("Preferred schedule", schedule),
         ]
-        if internal:
-            lines.append(f'Open the {TAB} tab for request {data["requestId"]}. Reply to contact the family.')
-        else:
-            lines.append("No payment was taken. We’ll email you to confirm availability, scheduling and next steps.")
-    deliver_application_email(data, internal, subject, lines)
+        notes = (["Reply to the family to confirm availability and arrange the first class.",
+                  "No payment was taken."] if internal else [
+            "Thank you for applying! We’ll email you to confirm availability and arrange your first class.",
+            "No payment was taken. If you need to change anything, just reply to this email.",
+        ])
+    deliver_application_email(data, internal, tab=TAB, program=program, detail=detail,
+                              action=action, heading=course, rows=rows, notes=notes)

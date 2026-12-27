@@ -40,30 +40,29 @@ def save_application(data):
 def send_application_email(data, *, internal):
     campus = CAMPUSES[data["campus"]]
     pending = data["campus"] == "rockville"
+    zh = not internal and data["lang"] == "zh"
     if internal:
-        subject = f"New weekend class application | {campus}"
-        lines = [
-            f'Open the {TAB} tab for request {data["requestId"]}.',
-            ("Reply to the family when class dates and tuition are available. No seat has been reserved."
-             if pending else "Contact the family to confirm availability and class details. "
-             "No payment has been taken and no seat has been reserved."),
-        ]
-    elif data["lang"] == "zh":
-        subject = f"你好中文 · 已收到您的周末课程报名申请 | {campus}"
-        lines = [
-            f"我们已收到您在 {campus} 教学点的报名申请。" + (
-                "课程日期和学费确定后，老师会通过邮件联系您。" if pending
-                else "老师会通过邮件与您确认名额和上课安排。"
-            ),
-            "本次申请不收取费用，也不预留名额。",
-        ]
-    else:
-        subject = f"We received your weekend class application | {campus}"
-        lines = [
-            f"Thank you for applying for weekend classes at {campus}. " + (
-                "We’ll email you when dates and tuition are available." if pending
-                else "We’ll email you to confirm availability and class details."
-            ),
+        notes = [
+            ("Reply to the family when class dates and tuition are available." if pending
+             else "Reply to the family to confirm availability and class details."),
             "No payment has been taken and no seat has been reserved.",
         ]
-    deliver_application_email(data, internal, subject, lines)
+    elif zh:
+        notes = [
+            ("课程日期和学费确定后，老师会通过邮件联系您。" if pending
+             else "老师会通过邮件与您确认名额和上课安排。"),
+            "本次申请不收取费用，也不预留名额。如需更改信息，请直接回复这封邮件。",
+        ]
+    else:
+        notes = [
+            ("We’ll email you when dates and tuition are available." if pending
+             else "We’ll email you to confirm availability and class details."),
+            "No payment has been taken and no seat has been reserved. You can reply to this email with any questions.",
+        ]
+    deliver_application_email(
+        data, internal, tab=TAB, program="周末课程" if zh else "Weekend Classes",
+        detail=campus.split(",")[0],
+        action="已收到报名申请" if zh else ("New Application" if internal else "Application Received"),
+        heading="周末中文课" if zh else "Weekend Chinese Classes",
+        rows=[("教学点" if zh else "Campus", campus)], notes=notes,
+    )

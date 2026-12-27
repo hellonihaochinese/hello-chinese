@@ -108,12 +108,41 @@ class SundayRegistrationTest(unittest.TestCase):
             self.assertEqual(data["Media Consent"], "No")
         self.assertEqual(values(event["rows"][0])[4:], [EVENT_DATE, "Yes", 1, 2, 3])
         message = self.send.call_args.args[0]
+        self.assertEqual(message["subject"], "Hello Chinese | Sunday Program — Enrollment Received")
+        self.assertIn("<li>1 adult</li>", message["html"])
+        self.assertIn("<li>2 children</li>", message["html"])
+        self.assertIn("3 attendees in total", message["html"])
         self.assertEqual(message["to"], ["parent@example.org", "team@example.org"])
         for text in ("Test One", "Test Two", "Chinese Class", "$800", "&minus;$80", "&minus;$30", "$690", "$230"):
             self.assertIn(text, message["html"])
         self.assertTrue(self.post().json["duplicate"])
         self.write.assert_called_once()
         self.send.assert_called_once()
+
+    def test_rsvp_bullets_follow_actual_guests_not_enrolled_students_or_supplied_total(self):
+        rsvp = form()["eventRsvp"] | {"adults": 2, "children": 1, "total": 98}
+        self.assertTrue(self.post(eventRsvp=rsvp).json["emailSent"])
+        html = self.send.call_args.args[0]["html"]
+        self.assertEqual(html.count("<li>"), 3)
+        self.assertIn("<li>2 adults</li>", html)
+        self.assertIn("<li>1 child</li>", html)
+        self.assertIn("3 attendees in total", html)
+        self.assertNotIn("child(ren)", html)
+        self.assertNotIn("adult(s)", html)
+
+    def test_single_guest(self):
+        rsvp = form()["eventRsvp"] | {"adults": 0, "children": 1}
+        self.assertTrue(self.post(eventRsvp=rsvp).json["emailSent"])
+        html = self.send.call_args.args[0]["html"]
+        self.assertIn("0 adults", html)
+        self.assertIn("1 attendee in total", html)
+
+    def test_no_guests_when_event_declined(self):
+        rsvp = form()["eventRsvp"] | {"attending": False, "adults": 0, "children": 0}
+        self.assertTrue(self.post(eventRsvp=rsvp).json["emailSent"])
+        html = self.send.call_args.args[0]["html"]
+        self.assertIn("has not signed up", html)
+        self.assertNotIn("attendees", html)
 
     def test_language_switch_does_not_duplicate_the_same_draft(self):
         plan = form()["payment"]

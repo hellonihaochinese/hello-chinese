@@ -14,7 +14,7 @@ ENDPOINT = "/testing-inquiry"
 FORM = {
     "requestId": str(uuid4()), "lang": "en", "contactType": "parent",
     "parentName": "Test Parent", "email": "family+exam@example.org", "phone": "+1 (202) 555-0123",
-    "studentName": "Test Child", "grade": "3", "program": "yes", "years": "2.5",
+    "studentName": "Test Child", "grade": "3", "program": "yes", "years": "2",
     "programDetails": "  Example School\r\nTwo days a week  ",
     "exam": "yct", "level": "2", "placement": "yes", "notes": "=1+1\n<private>",
 }
@@ -34,7 +34,7 @@ class TestingInquiryTests(unittest.TestCase):
         self.headers = sheet.values.return_value.get.return_value.execute
         self.headers.return_value = {"values": [HEADERS]}
         self.batch = sheet.batchUpdate
-        self.send = self.enterContext(patch("services.application.resend.Emails.send"))
+        self.send = self.enterContext(patch("resend.Emails.send"))
 
     def post(self, **changes):
         return self.client.post(ENDPOINT, json=FORM | changes)
@@ -62,7 +62,7 @@ class TestingInquiryTests(unittest.TestCase):
         self.assertEqual(cells[1:9], [{"stringValue": v} for v in [
             "Test Parent", FORM["email"], "Test Child", "Parent", FORM["phone"], "Grade 3",
             "Chinese immersion program — Yes\nExample School\nTwo days a week",
-        ]] + [{"numberValue": 2.5}])
+        ]] + [{"numberValue": 2}])
         self.assertEqual(cells[9:], [{"stringValue": v} for v in [
             "YCT", "Level 2", "Yes", FORM["notes"], "en", FORM["requestId"],
         ]])
@@ -80,6 +80,18 @@ class TestingInquiryTests(unittest.TestCase):
         self.assertIn(TAB, team["text"])
         for value in (FORM["studentName"], FORM["phone"], "<private>", "Example School", "Two days a week", FORM["parentName"]):
             self.assertNotIn(value, str([family, team]))
+
+    def test_study_years_preserve_whole_years_and_ranges_in_existing_column(self):
+        choices = {
+            **{str(n): {"numberValue": n} for n in range(10)},
+            "lt1": {"stringValue": "Less than 1 year"},
+            "10+": {"stringValue": "10 years or more"},
+        }
+        for value, expected in choices.items():
+            with self.subTest(years=value):
+                self.assertEqual(self.post(years=value, requestId=str(uuid4())).status_code, 200)
+                cells = self.requests()[-1]["appendCells"]["rows"][0]["values"]
+                self.assertEqual(cells[HEADERS.index("Years Studying Chinese")]["userEnteredValue"], expected)
 
     def test_exam_options_and_self_inquiry(self):
         for exam, level, label in (
@@ -119,6 +131,7 @@ class TestingInquiryTests(unittest.TestCase):
             {"program": "maybe"}, {"grade": "13"}, {"grade": False}, {"placement": "maybe"},
             {"contactType": "other"}, {"contactType": "self"}, {"studentName": " "},
             {"years": 2}, {"years": "1e1"}, {"years": "-1"}, {"years": "100.1"}, {"years": "1.25"},
+            {"years": ""}, {"years": "0.4"}, {"years": "2.5"}, {"years": "01"}, {"years": "10"},
             {"phone": "abcdefghi"}, {"phone": "123456"}, {"phone": "1" * 16}, {"phone": "1+2223333"},
             {"phone": "7777777" + "-" * 24}, {"notes": "\0"}, {"notes": "x" * 501},
             {"email": "bad@mail"}, {"email": "x@test.org\nbcc:other@test.org"},

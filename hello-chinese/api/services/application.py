@@ -1,14 +1,11 @@
 """Shared validation, storage and delivery for class applications."""
 from datetime import datetime, timezone
 from hashlib import sha256
-from html import escape
 import json
 import re
 from uuid import UUID
 
-import resend
-
-from services.email_service import _email_delivery
+from services.receipt import send_receipt
 from services.sheet_append import append_once
 
 CONTACT_FIELDS = {"parentName", "email", "studentName", "age", "lang", "requestId"}
@@ -63,11 +60,8 @@ def append_application(data, *, tab, headers, fields, namespace, details):
     )
 
 
-def deliver_application_email(data, internal, subject, lines):
-    family, team, subject = _email_delivery([data["email"]], subject)
-    resend.Emails.send({
-        "from": "HelloChinese <hello@hellochinese.info>",
-        "to": team if internal else family, "reply_to": family if internal else team,
-        "subject": subject, "text": "\n\n".join([subject, *lines]),
-        "html": "".join(f"<p>{escape(line)}</p>" for line in [subject, *lines]),
-    })
+def deliver_application_email(data, internal, *, tab, **content):
+    send_receipt(
+        email=data["email"], internal=internal, lang=data["lang"],
+        reference=(tab, data["requestId"]) if internal else None, **content,
+    )

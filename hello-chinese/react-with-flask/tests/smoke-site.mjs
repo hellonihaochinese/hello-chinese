@@ -501,6 +501,14 @@ try {
     const inquiry = page("/yct-hsk/inquiry", TestingInquiry);
     assert.ok(inquiry.includes(lang === "zh" ? "提交考试咨询" : "Submit Inquiry"));
     assert.ok(inquiry.includes(lang === "zh" ? "水平测评" : "placement assessment"));
+    const studyYears = inquiry.match(/<select name="years"[^>]*required[^>]*>([\s\S]*?)<\/select>/)[1];
+    assert.match(studyYears, /^<option [^>]*value=""[^>]*selected/);
+    assert.deepEqual([...studyYears.matchAll(/<option [^>]*value="([^"]*)"/g)].map(m => m[1]),
+      ["", "0", "lt1", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"]);
+    for (const text of lang === "zh" ? ["未学过中文", "不满 1 年", "1 年", "2 年", "10 年及以上"]
+      : ["No prior study", "Less than 1 year", "1 year", "2 years", "10 years or more"]) {
+      assert.ok(studyYears.includes(">" + text + "</option>"), text);
+    }
     assert.match(page("/Enroll/Sunday", Sunday), /class="enroll-back__link"[^>]*href="\/programs"/);
     // Include the shared header, footer and sticky actions on both language versions.
     const campusPage = id => renderToStaticMarkup(h(LanguageProvider,null,

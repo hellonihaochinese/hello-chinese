@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello Chinese | {{ program }} — {{ action }}</title>
+  <style>
+    @media only screen and (max-width: 480px) {
+      .hc-outer {padding:12px 6px !important}
+      .hc-inset {padding-left:16px !important;padding-right:16px !important}
+      .hc-brand {font-size:20px !important}
+      .hc-program {font-size:10px !important;letter-spacing:1px !important}
+      .hc-heading {font-size:26px !important}
+      .hc-data th,.hc-data td {font-size:14px !important}
+    }
+    @media only screen and (max-width: 370px) {
+      .hc-data th,.hc-data td {display:block !important;width:auto !important}
+      .hc-data th {padding-bottom:0 !important}
+      .hc-data td {border-top:0 !important;padding-top:3px !important}
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#f7f1e7">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f7f1e7">
+<tr><td align="center" class="hc-outer" style="padding:28px 12px">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fffdf8"
+  style="max-width:600px;table-layout:fixed;border-radius:14px;font:15px/1.55 Arial,Helvetica,sans-serif;color:#272621;text-align:left;word-wrap:break-word;overflow-wrap:anywhere">
+  <tr><td class="hc-inset" bgcolor="#a72620" style="padding:20px 30px;border-bottom:3px solid #d9a441;border-radius:14px 14px 0 0">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+      <tr>
+        <td width="44" style="padding-right:10px"><img width="44" height="44" alt="" src="{{ logo }}" style="display:block;border:0;border-radius:50%"></td>
+        <td class="hc-brand" style="font:700 24px/1.1 Georgia,serif;color:#fffdf8">Hello Chinese</td>
+        <td width="39%" align="right" class="hc-program" style="font:700 11px/1.5 Arial,sans-serif;letter-spacing:1.5px;color:#f9e7bc;text-transform:uppercase">{{ program }}</td>
+      </tr>
+    </table>
+  </td></tr>
+  <tr><td class="hc-inset" style="padding:26px 32px 24px">
+    <div style="font:700 12px/1.5 Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#244b3e">{% if internal %}Staff notification &middot; {% endif %}{{ action }}</div>
+    <h1 class="hc-heading" style="margin:7px 0 16px;font:700 30px/1.2 Georgia,serif;color:#a72620">{{ heading }}</h1>
+    {% for line in intro %}
+    <p style="margin:0 0 14px">{{ line }}</p>
+    {% endfor %}
+    <table width="100%" cellpadding="0" cellspacing="0" class="hc-data"
+      style="table-layout:fixed;border:1px solid #ddd2bd;border-radius:11px;background-color:#fcf8ee;text-align:left">
+      {% for label, value in rows %}
+      <tr>
+        <th scope="row" width="37%" valign="top" style="padding:11px 12px;text-align:left;color:#244b3e;font:700 15px/1.45 Arial,sans-serif;{% if not loop.first %}border-top:1px solid #e7dece{% endif %}">{{ label }}</th>
+        <td valign="top" style="padding:11px 12px;font:15px/1.45 Arial,sans-serif;color:#272621;word-break:break-word;overflow-wrap:anywhere;{% if not loop.first %}border-top:1px solid #e7dece{% endif %}">{{ value }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% for note in notes %}
+    <p style="margin:16px 0 0;color:#524d44">{{ note }}</p>
+    {% endfor %}
+    {% if reference %}
+    <div style="margin-top:18px;padding:12px 14px;border-left:3px solid #244b3e;background-color:#edf2ec;color:#244b3e;font:14px/1.55 Arial,sans-serif">
+      <strong>{{ reference[0] }}</strong><br>Request ID<br><span style="word-break:break-all">{{ reference[1] }}</span>
+    </div>
+    {% endif %}
+    <p style="margin:22px 0 0;border-top:1px solid #ded2be;padding-top:16px;font:700 15px/1.5 Georgia,serif;color:#244b3e">Hello Chinese 你好中文</p>
+  </td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

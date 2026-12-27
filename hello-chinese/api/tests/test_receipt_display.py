@@ -38,6 +38,23 @@ class ReceiptDisplayTest(unittest.TestCase):
             mail.send_free_trial_email({"type": "free-trial", "child": {"experience": "lt1"}})
         self.assertIn("Less than 1 year", sender.call_args.args[1])
 
+    def test_subjects_use_only_known_program_names(self):
+        for send, data, expected in (
+            (mail.send_private_lessons_email, {"lessonType": "Standalone One-on-One Chinese"},
+             "In-Person Private Class · Chinese"),
+            (mail.send_saturday_interest_email, {"programInterest": "English-Led Math Enrichment"},
+             "Saturday Math Enrichment"),
+            (mail.send_saturday_interest_email, {"programInterest": "Jo\nSmith"}, "Saturday Classes"),
+            (mail.send_private_lessons_email, {"lessonType": "Jo\nSmith"}, "In-Person Private Class"),
+            (mail.send_free_trial_email, {"trialPreference": "Jo\nSmith"}, "Free Trial"),
+        ):
+            with self.subTest(data=data), patch.object(mail, "send_email") as sender:
+                send(data)
+                subject = sender.call_args.args[2]
+                self.assertTrue(subject.startswith(f"Hello Chinese | {expected} — "))
+                self.assertNotIn("Jo", subject)
+                self.assertNotIn("\n", subject)
+
     def test_program_and_logo_links_are_absolute(self):
         for send in (mail.send_free_trial_email, mail.send_saturday_interest_email,
                      mail.send_private_lessons_email):

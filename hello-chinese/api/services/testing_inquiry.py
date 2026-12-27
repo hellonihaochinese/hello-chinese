@@ -18,6 +18,11 @@ GRADES = {
     "pre-k": "Pre-K", "k": "Kindergarten", "college": "College", "adult": "Adult", "other": "Other",
     **{str(n): f"Grade {n}" for n in range(1, 13)},
 }
+STUDY_YEARS = {
+    **{str(n): n for n in range(10)},
+    "lt1": "Less than 1 year",
+    "10+": "10 years or more",
+}
 LEVELS = {
     "yct": {"1", "2", "3", "4", "speaking-basic", "speaking-intermediate", "unsure"},
     "hsk": {"1", "2", "3", "4", "5", "6", "7-9", "unsure"},
@@ -43,7 +48,7 @@ def normalize_application(body):
     data["phone"] = phone
     if data["grade"] not in GRADES or data["program"] not in ("yes", "no"):
         raise ValueError("Invalid learning background.")
-    if not re.fullmatch(r"[0-9]{1,3}(?:\.[0-9])?", data["years"]) or float(data["years"]) > 100:
+    if data["years"] not in STUDY_YEARS:
         raise ValueError("Invalid years of study.")
     if data["level"] not in LEVELS.get(data["exam"], ()) or data["placement"] not in ("yes", "no"):
         raise ValueError("Invalid testing preference.")
@@ -74,7 +79,7 @@ def save_application(data):
         data, tab=TAB, headers=HEADERS, fields=FIELDS, namespace="hc_testing_",
         details=[
             data["contactType"].title(), data["phone"], GRADES[data["grade"]],
-            background, float(data["years"]),
+            background, STUDY_YEARS[data["years"]],
             data["exam"].upper() if data["exam"] != "unsure" else "Undecided",
             _level(data), data["placement"].title(), data["notes"],
         ],
@@ -85,35 +90,35 @@ def send_application_email(data, *, internal):
     # Student details and open-ended notes stay in the workbook.
     zh = not internal and data["lang"] == "zh"
     placement = data["placement"] == "yes"
+    exam = data["exam"].upper() if data["exam"] != "unsure" else "YCT & HSK"
     if data["exam"] == "unsure":
         preference = "考试类别和级别待定" if zh else "Exam and level undecided"
     else:
-        preference = f'{data["exam"].upper()} · {_level(data, zh)}'
-    if internal:
-        subject = "New YCT / HSK inquiry | Hello Chinese"
-        lines = [
-            preference,
-            "Please arrange a short placement assessment." if placement else "No placement assessment requested.",
-            "Confirm the exam and level with the applicant, then share the exact fee before registration.",
-            f'Open the {TAB} tab for request {data["requestId"]}. Reply to contact the applicant.',
-        ]
-    elif zh:
-        subject = "你好中文 · 已收到您的 YCT / HSK 考试咨询"
-        lines = [
-            "感谢您联系你好中文！", preference,
-            ("老师会联系您安排一次简短的中文水平测评，并根据测评结果推荐适合的考试和级别。"
+        preference = f"{exam} · {_level(data, zh)}"
+    if zh:
+        heading = "感谢您的咨询！"
+        rows = [("意向考试", preference), ("水平测评", "希望安排" if placement else "暂不需要")]
+        notes = [
+            ("老师会联系您安排一次简短的中文水平测评，再推荐适合的考试和级别。"
              if placement else "老师会联系您，解答您的考试问题并介绍后续安排。"),
-            "考试费用因考试类别和级别而异。老师会在正式报考前与您确认具体金额。提交咨询无需付款。",
-            "目前尚未完成正式考试报名或预约测评时间。如需补充信息，请直接回复这封邮件。",
+            "考试费用因考试类别和级别而异。老师会在正式报考前与您确认具体金额。",
+            "提交咨询无需付款。目前尚未完成正式考试报名或预约测评时间。如需补充信息，请直接回复这封邮件。",
         ]
     else:
-        subject = "We received your YCT / HSK inquiry | Hello Chinese"
-        lines = [
-            "Thank you for reaching out to Hello Chinese!", preference,
-            ("We’ll contact you to arrange a short placement assessment and recommend the right exam and level."
+        heading = "Testing inquiry" if internal else "Thank you for reaching out!"
+        rows = [("Exam", preference), ("Placement assessment", "Requested" if placement else "Not requested")]
+        notes = ([
+            "Please arrange a short placement assessment." if placement else "No placement assessment requested.",
+            "Reply to confirm the exam and level with the applicant, then share the exact fee before registration.",
+        ] if internal else [
+            ("We’ll contact you to arrange a short placement assessment and recommend an exam and level."
              if placement else "We’ll contact you to answer your questions and share the next steps."),
-            "Exam fees vary by exam and level. We’ll confirm the exact fee with you before registration. "
-            "No payment is due for this inquiry.",
-            "No exam or assessment has been booked. You can reply to this email with any questions.",
-        ]
-    deliver_application_email(data, internal, subject, lines)
+            "Exam fees vary by exam and level. We’ll confirm the exact fee with you before registration.",
+            "No payment is due for this inquiry. No exam or assessment has been booked. "
+            "You can reply to this email with any questions.",
+        ])
+    deliver_application_email(
+        data, internal, tab=TAB, program=exam,
+        action="已收到考试咨询" if zh else ("New Testing Inquiry" if internal else "Testing Inquiry Received"),
+        heading=heading, rows=rows, notes=notes,
+    )

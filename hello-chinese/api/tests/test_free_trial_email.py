@@ -21,14 +21,15 @@ def dated(**changes):
 
 
 class FreeTrialEmailTest(unittest.TestCase):
-    def receipt(self, data):
+    def receipt(self, data, program="Sunday Program · The Yard"):
         with patch.dict(os.environ, {"APP_ENV": "testing", "FRONTEND_URL": ""}), \
              patch("services.email_service.resend.Emails.send") as send:
             send_free_trial_email(data)
         send.assert_called_once()
         message = send.call_args.args[0]
         self.assertEqual(message["to"], ["parent@example.org", "hello.nihao.chinese@gmail.com"])
-        self.assertEqual(message["subject"], "Your free trial request - Hello Chinese")
+        self.assertEqual(message["subject"], f"Hello Chinese | {program} — Trial Request Received")
+        self.assertIn(program, message["html"])
         return " ".join(re.sub(r"<[^>]+>", " ", message["html"]).split())
 
     def test_dated_receipt_distinguishes_placement_choices_and_escapes_text(self):
@@ -69,7 +70,7 @@ class FreeTrialEmailTest(unittest.TestCase):
         text = self.receipt(normalize_trial_interest({
             "parentName": "Parent", "email": "parent@example.org",
             "childName": "Jo", "ageMonths": 8, "program": "silver-spring",
-        }))
+        }), "Weekend Class · Silver Spring")
         self.assertIn("Age 8 months", text)
         self.assertIn("Preference Silver Spring", text)
 
@@ -77,8 +78,23 @@ class FreeTrialEmailTest(unittest.TestCase):
         text = self.receipt(normalize_trial_interest({
             "parentName": "Parent", "email": "parent@example.org",
             "childName": "Jo", "age": "7", "program": "online-group",
-        }))
+        }), "Online Class · Group Chinese")
         self.assertIn("Preference Online group Chinese", text)
         self.assertIn("To be arranged — not yet confirmed", text)
-        for phrase in ("Grade level", "placement consent", "15–20 minutes", "Step-In"):
+        for phrase in ("Grade level", "placement consent", "15–20 minutes", "Step-In",
+                       "The Yard", "Math Interest", "Phone", "Experience"):
             self.assertNotIn(phrase, text)
+
+    def test_trial_titles_identify_the_selected_class(self):
+        for key, program in (
+            ("online-private", "Online Class · One-on-One Chinese"),
+            ("in-person-chinese", "In-Person Private Class · Chinese"),
+            ("in-person-math", "In-Person Private Class · Math"),
+            ("georgetown", "Weekend Class · Georgetown"),
+            ("rockville", "Weekend Class · Rockville"),
+        ):
+            with self.subTest(program=key):
+                self.receipt(normalize_trial_interest({
+                    "parentName": "Parent", "email": "parent@example.org",
+                    "childName": "Jo", "age": "7", "program": key,
+                }), program)

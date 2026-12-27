@@ -30,7 +30,7 @@ class StudyTourTests(unittest.TestCase):
             "APP_ENV": "testing", "FRONTEND_URL": "", "SHEET_ID": "sandbox",
         }))
         self.enterContext(patch("services.sheets_service.SHEET_ID", "sandbox"))
-        self.send = self.enterContext(patch("services.study_tour.resend.Emails.send"))
+        self.send = self.enterContext(patch("resend.Emails.send"))
         self.provider = self.enterContext(patch("services.sheets_service._sheets"))
         sheet = self.provider.return_value
         self.lookup = sheet.get.return_value.execute

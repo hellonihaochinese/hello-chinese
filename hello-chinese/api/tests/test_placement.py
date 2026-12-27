@@ -36,7 +36,7 @@ class PlacementTest(unittest.TestCase):
             "APP_ENV": "testing", "FRONTEND_URL": "", "PLACEMENT_ENABLED": "true",
         }))
         self.enterContext(patch("api.normalize_placement", side_effect=lambda d: normalize_placement(d, NOW)))
-        self.delivery = self.enterContext(patch("services.placement_email.resend.Emails.send"))
+        self.delivery = self.enterContext(patch("resend.Emails.send"))
         self.provider = self.enterContext(patch("services.sheets_service._sheets"))
         self.sheet = self.provider.return_value
         self.lookup = self.sheet.get.return_value.execute

@@ -37,7 +37,7 @@ class ApplicationFixture(unittest.TestCase):
         self.headers = sheet.values.return_value.get.return_value.execute
         self.headers.return_value = {"values": [HEADERS + ["Staff comments"]]}
         self.batch = sheet.batchUpdate
-        self.send = self.enterContext(patch("services.application.resend.Emails.send"))
+        self.send = self.enterContext(patch("resend.Emails.send"))
         self.trial = self.enterContext(patch("api.append_free_trial"))
         self.addCleanup(self.trial.assert_not_called)
         self.trial_mail = self.enterContext(patch("api.send_free_trial_email"))

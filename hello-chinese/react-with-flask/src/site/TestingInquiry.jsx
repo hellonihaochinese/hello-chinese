@@ -101,7 +101,7 @@ export default function TestingInquiry() {
     const data = {
       contactType, parentName: values.parentName.trim(), email: values.email.trim(),
       phone: values.phone.trim(), studentName: (self ? values.parentName : values.studentName).trim(),
-      grade: values.grade, years: String(Number(values.years)),
+      grade: values.grade, years: values.years,
       program: values.program, programDetails: values.programDetails?.trim() ?? "",
       exam, level: values.level || "unsure", placement: values.placement, notes: values.notes.trim(),
     };
@@ -196,9 +196,15 @@ export default function TestingInquiry() {
                   <option value="other">{c("Other", "其他")}</option>
                 </select>
               </label>
-              <label className={self ? undefined : "hc-inquiry-wide"}>{c("Years of Chinese study", "学习中文的年数")}
-                <input type="number" name="years" inputMode="decimal" min="0" max="100" step="0.1" required
-                  placeholder={c("e.g. 0, 1.5 or 5", "例如 0、1.5 或 5")}/>
+              <label className={self ? undefined : "hc-inquiry-wide"}>{c("Years of Chinese study", "中文学习年限")}
+                <select name="years" defaultValue="" required>
+                  <option value="" disabled>{c("Select a duration", "请选择学习年限")}</option>
+                  <option value="0">{c("No prior study", "未学过中文")}</option>
+                  <option value="lt1">{c("Less than 1 year", "不满 1 年")}</option>
+                  {Array.from({ length: 9 }, (_, i) => i + 1).map(n =>
+                    <option key={n} value={n}>{c(n === 1 ? "1 year" : n + " years", n + " 年")}</option>)}
+                  <option value="10+">{c("10 years or more", "10 年及以上")}</option>
+                </select>
               </label>
               <BackgroundQuestion key={contactType} self={self} c={c} invalid={error === "programDetails"}/>
             </div>

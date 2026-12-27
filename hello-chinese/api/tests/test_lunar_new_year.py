@@ -55,6 +55,10 @@ class EventTest(unittest.TestCase):
         self.assertEqual(row[11:], ["No", 20, "Event form"])
         message = self.delivery.call_args.args[0]
         self.assertIn("test@example.org", message["to"])
+        self.assertEqual(message["subject"], "Hello Chinese | Chinese New Year — Registration Confirmed")
+        self.assertIn("<li>2 adults</li>", message["html"])
+        self.assertIn("<li>2 children</li>", message["html"])
+        self.assertIn("4 attendees in total", message["html"])
         for detail in ("$20", "Year of the Goat gift bag", "snacks", "drinks", "activities"):
             self.assertIn(detail, message["html"])
         self.assertNotIn("Child One", message["html"])
@@ -67,7 +71,10 @@ class EventTest(unittest.TestCase):
         self.values.update.assert_not_called()
         row, = self.values.append.call_args.kwargs["body"]["values"]
         self.assertEqual(row[11:13], ["Yes", 0])
-        self.assertIn("免费参加", self.delivery.call_args.args[0]["html"])
+        message = self.delivery.call_args.args[0]
+        self.assertIn("免费参加", message["html"])
+        self.assertIn("共 2 人参加", message["html"])
+        self.assertIn("春节活动", message["subject"])
 
     def test_existing_attendance_preserved_without_disclosing_registration(self):
         self.history([[" Test family ", "TEST@example.org", EVENT_DATE, "Yes"]])

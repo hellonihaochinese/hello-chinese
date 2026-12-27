@@ -25,7 +25,7 @@ def registration(**changes):
 class PlacementEmailTest(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.dict(os.environ, {"APP_ENV": "testing", "FRONTEND_URL": ""}))
-        self.send = self.enterContext(patch("services.placement_email.resend.Emails.send"))
+        self.send = self.enterContext(patch("resend.Emails.send"))
 
     def test_parent_and_staff_receive_separate_messages(self):
         data = registration()
@@ -34,22 +34,27 @@ class PlacementEmailTest(unittest.TestCase):
         confirmation, notice = (call.args[0] for call in self.send.call_args_list)
         self.assertEqual(confirmation["to"], [PARENT])
         self.assertEqual(confirmation["reply_to"], [INBOX])
-        self.assertEqual(confirmation["subject"], "Your Spring Placement Day is confirmed — Sun, Jan 10 at 10:00 AM")
+        self.assertEqual(confirmation["subject"], "Hello Chinese | Spring Placement Day · Sun, Jan 10 at 10:00 AM — Confirmed")
         self.assertEqual(notice["to"], [INBOX])
-        self.assertIn("RSVP confirmed", notice["subject"])
+        self.assertTrue(notice["subject"].startswith("[Staff] Hello Chinese | Spring Placement Day"))
+        self.assertIn("New RSVP", notice["subject"])
         self.assertIn("Spring Placement Day confirmed", notice["text"])
         self.assertEqual(notice["reply_to"], [PARENT])
         for message in (confirmation, notice):
             self.assertIn("Jo &lt;Lee&gt;", message["html"])
             self.assertIn("A &amp; B", message["html"])
             self.assertNotIn("Jo", message["subject"])
+            for part in ("text", "html"):
+                self.assertNotIn("Language", message[part])
+                self.assertNotIn("English", message[part])
+                self.assertNotIn(data["submittedAt"], message[part])
             self.assertIn("10:00–11:00 AM ET", message["text"])
         for detail in ("Sunday, January 10, 2027", "The Yard · Eastern Market",
                        "700 Pennsylvania Ave. SE, Washington, DC 20003", "Chinese and math",
                        "10 minutes early", "9:50 AM", "reschedule or cancel", "Hello Chinese 你好中文"):
             self.assertIn(detail, confirmation["html"])
         for detail in ("School &lt;One&gt;", "7.5", "Grade 2", "Grade 3", "1–2 years",
-                       PARENT, data["submittedAt"], "New to Hello Chinese"):
+                       PARENT, "December 24, 2026 at 10:00 AM EST", "New to Hello Chinese"):
             self.assertIn(detail, notice["html"])
             self.assertNotIn(detail, confirmation["html"])
 
@@ -61,9 +66,9 @@ class PlacementEmailTest(unittest.TestCase):
         confirmation, notice = (call.args[0] for call in self.send.call_args_list)
         for detail in ("1 月 17 日（周日）", "09:00–10:00", "8:50", "仅中文", "改期", "回复"):
             self.assertIn(detail, confirmation["text"])
-        for detail in ("Returning Family", "Step-In", "9:00–10:00 AM", "Chinese", "Math placement — No"):
+        for detail in ("Returning Family", "Step-In", "9:00–10:00 AM", "Math placement — No"):
             self.assertIn(detail, notice["text"])
-        for detail in ("Current school", "Years of Chinese", "Math grade", "Grade 3"):
+        for detail in ("Current school", "Years of Chinese", "Math grade", "Grade 3", "Language"):
             self.assertNotIn(detail, notice["text"])
 
     def test_noon_and_conditional_fields(self):
