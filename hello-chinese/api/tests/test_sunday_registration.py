@@ -65,6 +65,27 @@ class SundayRegistrationTest(unittest.TestCase):
     def post(self, **updates):
         return self.client.post(PATH, json=form() | updates)
 
+    def test_math_grades_checked_before_saving_and_kept_per_child(self):
+        children = form()["children"]
+        # Math-only and Chinese-only have the same dates, price and discount.
+        for child in children:
+            child.update(planId=6, levelKey="math", levelName="Math Enrichment")
+            child["pricing"]["components"][0]["key"] = "math"
+        children[0]["student"]["grade"] = "Kindergarten"
+        del children[1]["student"]["grade"]
+        self.assertEqual(self.post(children=children).status_code, 400)
+        self.write.assert_not_called()
+        self.send.assert_not_called()
+
+        children[1]["student"]["grade"] = "Grade 4"
+        self.assertTrue(self.post(children=children).json["emailSent"])
+        rows = self.operations[0]["appendCells"]["rows"]
+        grade_column = SUNDAY_HEADERS.index("Grade")
+        grades = [r["values"][grade_column]["userEnteredValue"]["stringValue"] for r in rows]
+        self.assertEqual(grades, ["Kindergarten", "Grade 4"])
+        for grade in grades:
+            self.assertNotIn(grade, self.send.call_args.args[0]["html"])
+
     def test_saved_registration_matches_family_and_staff_confirmation(self):
         self.assertTrue(self.post().json["emailSent"])
         students, event = [op["appendCells"] for op in self.operations[:2]]

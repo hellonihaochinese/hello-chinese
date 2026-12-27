@@ -2,6 +2,8 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from services.placement import GRADES
+
 TERM = "Spring Term 2027"
 DATES = (
     "2027-01-24", "2027-01-31", "2027-02-21", "2027-02-28",
@@ -40,6 +42,10 @@ def validate_registration(payload, today=None):
             raise ValueError("Invalid program or package.")
         if (level == "step-beyond" and plan in (4, 5)) or (level == "math" and plan != 6) or (level != "math" and plan == 6):
             raise ValueError("Package is not available for this program.")
+        if any(kind == "math" for kind, _, _ in PLAN_COMPONENTS[plan]):
+            student = child.get("student")
+            if not isinstance(student, dict) or student.get("grade") not in GRADES:
+                raise ValueError("Select the current school grade for each student taking math.")
     validate_pricing(payload, children)
     rsvp = payload.get("eventRsvp")
     if not isinstance(rsvp, dict) or rsvp.get("eventDate") != EVENT_DATE or type(rsvp.get("attending")) is not bool:

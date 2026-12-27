@@ -1,8 +1,6 @@
-export const grades = [
-  ["Pre-K", "学前班"], ["Kindergarten", "幼儿园大班"],
-  ["Grade 1", "一年级"], ["Grade 2", "二年级"], ["Grade 3", "三年级"],
-  ["Grade 4", "四年级"], ["Grade 5", "五年级"], ["Grade 6+", "六年级及以上"],
-];
+import { validGrade } from "../data/grades.js";
+export { grades } from "../data/grades.js";
+
 export const years = [
   ["<1", "Less than 1 year", "不到 1 年"], ["1-2", "1–2 years", "1–2 年"],
   ["3-4", "3–4 years", "3–4 年"], ["5+", "5+ years", "5 年及以上"],
@@ -20,7 +18,6 @@ function validEmail(email) {
 
 const clean = value => typeof value === "string" ? value.trim() : "";
 const validText = value => value.length > 0 && value.length <= 100 && !/[\p{Cc}]/u.test(value);
-const validGrade = grade => grades.some(([value]) => grade === value);
 
 // Keep previously entered answers in the form, but only send the visible branch.
 export function placementPayload(v) {

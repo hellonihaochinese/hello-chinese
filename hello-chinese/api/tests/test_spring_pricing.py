@@ -14,6 +14,7 @@ def enrollment(plan, n, components, level="step-in"):
     total = sum(row["price"] for row in rows)
     return {
         "sessionDates": list(DATES[-n:]), "planId": plan, "levelKey": level,
+        "student": {"grade": "Grade 2"},
         "pricing": {
             "components": rows, "sundays": n, "perSundayRate": regular // n,
             "regularTotal": regular, "total": total, "savings": regular - total,
@@ -44,6 +45,29 @@ def full_course(level="step-in"):
 class SpringPricingTest(unittest.TestCase):
     def validate(self, data, today="2027-01-01"):
         return validate_registration(data, today=today)
+
+    def test_math_uses_current_school_grade_for_every_package(self):
+        for child in (
+            enrollment(4, 8, [("chinese", 8, 320, 320), ("math", 8, 320, 320)]),
+            full_course("step-up"),
+            enrollment(6, 8, [("math", 8, 320, 320)], "math"),
+        ):
+            data = household(child)
+            for grade in ("Pre-K", "Kindergarten", "Grade 1", "Grade 2", "Grade 3",
+                          "Grade 4", "Grade 5", "Grade 6+"):
+                with self.subTest(plan=child["planId"], grade=grade):
+                    child["student"] = {"grade": grade}
+                    self.validate(data)
+            for student in (None, [], {}, {"grade": ""}, {"grade": "   "}, {"grade": 2},
+                            {"grade": "K–1"}, {"grade": "Grade 9"}, {"grade": ["Grade 1"]}):
+                with self.subTest(plan=child["planId"], student=student):
+                    child["student"] = student
+                    with self.assertRaisesRegex(ValueError, "grade"):
+                        self.validate(data)
+
+    def test_math_grade_does_not_override_step_beyond_time_conflict(self):
+        with self.assertRaisesRegex(ValueError, "Package is not available"):
+            self.validate(household(full_course("step-beyond")))
 
     def test_full_course_no_bonus_and_sibling_discount(self):
         single = household(full_course())

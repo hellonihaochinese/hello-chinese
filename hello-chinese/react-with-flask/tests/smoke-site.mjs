@@ -402,12 +402,48 @@ try {
   console.log("PASS all nine dated/undated request payloads");
   const {default: Enrollment} = await server.ssrLoadModule("/src/pages/EnrollPersonalized.jsx");
   const {default: Sunday} = await server.ssrLoadModule("/src/pages/EnrollSundayProgram.jsx");
+  const {default: Sundays} = await server.ssrLoadModule("/src/pages/EnrollSelectDates.jsx");
+  const {default: Registration} = await server.ssrLoadModule("/src/pages/EnrollRegistration.jsx");
+  const {default: StepIn} = await server.ssrLoadModule("/src/pages/EnrollStepIn.jsx");
+  const {default: MathOnly} = await server.ssrLoadModule("/src/pages/EnrollMath.jsx");
+  const {grades} = await server.ssrLoadModule("/src/data/grades.js");
+  const {emptyDraft, writeDraft, saveEnrollment, readDraft} = await server.ssrLoadModule("/src/data/enrollmentDraft.js");
   const {campuses} = await server.ssrLoadModule("/src/site/siteData.js");
   const {default: PlacementPage} = await server.ssrLoadModule("/src/site/PlacementPage.jsx");
   for (const lang of ["en", "zh"]) {
     globalThis.localStorage.getItem = () => lang;
     const page = (path, component) => renderToStaticMarkup(h(LanguageProvider,null,
       h(MemoryRouter,{initialEntries:[path]},h(component))));
+    const storage = new Map();
+    globalThis.sessionStorage = {getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)};
+    for (const level of ["step-in", "step-up", "step-beyond", "math"]) {
+      for (const plan of [1, 2, 3, 4, 5, 6]) {
+        const html = page(`/enroll/sundays?level=${level}&plan=${plan}&child=1`, Sundays);
+        const math = level === "math" ? plan === 6 : level !== "step-beyond" && [4, 5].includes(plan);
+        const select = html.match(/<select[^>]*name="mathGrade"[^>]*>.*?<\/select>/)?.[0];
+        assert.equal(!!select, math, level + " plan " + plan);
+        if (!math) continue;
+        assert.ok(html.indexOf(select) < html.indexOf('class="picker"'));
+        assert.match(select, /required/);
+        for (const [en, zh] of grades) {
+          assert.ok(select.includes(`value="${en}">${lang === "zh" ? zh : en}</option>`));
+        }
+      }
+    }
+    writeDraft({...emptyDraft(), parent: {name: "Test", phone: "2025550100", email: "test@example.org"}});
+    saveEnrollment(0, {levelKey: "step-in", planId: 4, dates: [], student: {grade: "Grade 1"}});
+    saveEnrollment(1, {levelKey: "math", planId: 6, dates: [], student: {grade: "Grade 5"}});
+    for (const [i, child] of readDraft().enrollments.entries()) {
+      const url = `/enroll/sundays?level=${child.levelKey}&plan=${child.planId}&child=${i + 1}`;
+      for (const html of [page(url, Sundays), page("/enroll/registration?child=" + (i + 1), Registration)]) {
+        assert.ok(html.includes(`value="${child.student.grade}" selected=""`));
+      }
+    }
+    for (const [path, component] of [["sunday", Sunday], ["step-in", StepIn], ["math", MathOnly]]) {
+      assert.match(page("/enroll/" + path + "?child=1", component), /href="[^"]*child=1"/);
+    }
+    delete globalThis.sessionStorage;
+    console.log("PASS " + lang + " Sunday math grade selection, per-child registration and plan changes");
     const home = page("/", m.SiteHome);
     const testing = page("/yct-hsk", TestingPage);
     assert.ok(home.includes('href="/yct-hsk"') && page("/why-hello-chinese", m.SiteWhy).includes('href="/yct-hsk"'));

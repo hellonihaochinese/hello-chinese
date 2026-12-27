@@ -443,6 +443,18 @@ export const translations = {
       zh: "第{n}个孩子的报名——该孩子可选择不同的级别、方案与上课时间。",
     },
     perStudentNote: { en: "Standard weekly rates shown are per student.", zh: "所示标准周单价为每位学生的价格。" },
+    mathPlacement: { en: "Math Class Placement", zh: "数学课分班" },
+    mathGrade: { en: "Your child’s current grade", zh: "孩子目前就读的年级" },
+    gradePlaceholder: { en: "Select a grade", zh: "请选择年级" },
+    mathGradeHint: {
+      en: "Our teachers will use your child’s grade to find the right math class.",
+      zh: "老师会根据孩子目前就读的年级，为孩子安排合适的数学班。",
+    },
+    mathGradeRequired: {
+      en: "Please select your child’s current grade for math placement.",
+      zh: "请选择孩子目前就读的年级，方便老师安排数学班。",
+    },
+    gradeSummary: { en: "Current grade", zh: "就读年级" },
     pickerTitle: { en: "Select Your Sundays", zh: "选择上课的周日" },
     noDates: { en: "No class dates remain available for this term.", zh: "本学期已没有可报名的上课日期。" },
     counter: { en: "{selected} of {total} Sundays selected", zh: "已选择 {selected} / {total} 个周日" },

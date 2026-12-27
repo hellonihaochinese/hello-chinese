@@ -24,7 +24,15 @@ import { LEGAL_VERSION } from "../data/legal";
 import { apiRequest } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
 import FestivalRsvpFields from "../components/FestivalRsvpFields";
+import MathGradeSelect from "../components/MathGradeSelect";
+import { gradeLabel, validGrade } from "../data/grades";
 import "./EnrollRegistration.css";
+
+function hasStudentDetails(entry) {
+  const student = entry.student;
+  return student?.name && student.dob &&
+    (PLANS[entry.planId]?.math ? validGrade(student.grade) : student.grade);
+}
 
 // Copy lives in i18n/translations.js under enrollReg. Steps carry only a key.
 const STEPS = [
@@ -256,10 +264,7 @@ export default function EnrollRegistration({ onSubmit }) {
       setWarning({ code: eventRsvp.responded ? "warnEventCount" : "warnEventChoice", vars: {} });
       return;
     }
-    const missing = enrollments.find(
-      (e) => !e.student?.name || !e.student?.dob || !e.student?.grade,
-    );
-    if (missing) {
+    if (!enrollments.every(hasStudentDetails)) {
       setWarning({ code: "warnMissingChild", vars: {} });
       return;
     }
@@ -503,12 +508,16 @@ export default function EnrollRegistration({ onSubmit }) {
                 </label>
                 <label className="field">
                   <span>{t("enrollReg.grade")}</span>
-                  <input
-                    type="text"
-                    value={student.grade || ""}
-                    onChange={updateStudent("grade")}
-                    placeholder={t("enrollReg.gradePlaceholder")}
-                  />
+                  {PLANS[current.planId]?.math ? (
+                    <MathGradeSelect value={student.grade} onChange={updateStudent("grade")} />
+                  ) : (
+                    <input
+                      type="text"
+                      value={student.grade || ""}
+                      onChange={updateStudent("grade")}
+                      placeholder={t("enrollReg.gradePlaceholder")}
+                    />
+                  )}
                 </label>
                 <label className="field">
                   <span>
@@ -547,7 +556,7 @@ export default function EnrollRegistration({ onSubmit }) {
               type="button"
               className="reg__primary"
               onClick={() => {
-                if (!student.name || !student.dob || !student.grade) {
+                if (!hasStudentDetails(current)) {
                   setWarning({ code: "warnStudentFields", vars: {} });
                   return;
                 }
@@ -671,7 +680,7 @@ export default function EnrollRegistration({ onSubmit }) {
                           t("enrollReg.ageValue", {
                             age: ageFromDOB(e.student.dob),
                           }),
-                        e.student?.grade,
+                        gradeLabel(e.student?.grade, lang),
                         e.student?.school,
                       ]
                         .filter(Boolean)

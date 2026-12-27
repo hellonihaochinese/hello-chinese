@@ -24,7 +24,15 @@
 .selected-plan__blocks li>span:first-child{color:#a72620;font-weight:700}
 .selected-plan__time{font-weight:600;color:#20201f;white-space:nowrap}
 .selected-plan__note{margin:12px 0 0;font-size:12.5px;color:#948977}
-.picker,.summary{background:#fffdf8;border:1px solid #ecdcba;border-radius:14px;padding:24px}
+.picker,.summary,.math-placement{background:#fffdf8;border:1px solid #ecdcba;border-radius:14px;padding:24px}
+.math-placement h2{margin:0;font-size:16px;line-height:1.3;color:#20201f}
+.math-placement #math-grade-hint{font-size:14px;line-height:1.5;margin:5px 0 14px;color:#5b5348}
+.math-placement label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#20201f}
+.math-placement label span{color:#a72620}
+.math-placement select{width:100%;min-height:46px;padding:10px 12px;font:inherit;font-size:16px;border:1.5px solid #c6b798;border-radius:9px;background:#fff;color:#20201f;scroll-margin-block:100px}
+.math-placement select:focus-visible{outline:2px solid #244b3e;outline-offset:2px}
+.math-placement select[aria-invalid=true]{border-color:#a72620}
+.math-placement .sundays__warning{margin:10px 0 0}
 .picker__head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .picker__head h2,.summary__head h2{font-size:14.5px;font-weight:700;color:#20201f;margin:0}
 .picker__counter{font-size:13px;font-weight:600;color:#a72620}

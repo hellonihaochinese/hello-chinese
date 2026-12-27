@@ -44,7 +44,7 @@ function EnrollSundayProgram() {
   const [search] = useSearchParams();
   const { t, tList } = useLanguage();
   const childNo = Number(search.get("child")) || 1;
-  const childQuery = childNo > 1 ? `?child=${childNo}` : "";
+  const childQuery = search.has("child") ? `?child=${childNo}` : "";
 
   return (
     <div className="enroll-overview">
