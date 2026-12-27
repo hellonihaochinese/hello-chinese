@@ -2,27 +2,11 @@ import logo from "../assets/logo-panda.png";
 import { celebrationOpen } from "./celebration";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
-import { campuses, reasons } from "./siteData";
+import { reasons } from "./siteData";
 import { pastEvents } from "./eventArchive";
 
 export const channel = "https://www.youtube.com/@HelloChinese-ow3dw/videos";
-const campusLink = (id) => "/programs/weekend/" + id;
 const useCopy = () => { const {lang} = useLanguage(); return (en,zh) => lang === "zh" ? zh : en; };
-
-export function CampusTiles({ home = false }) {
-  const { lang } = useLanguage();
-  const zh = lang === "zh";
-  const compact = home && !zh;
-  return <div className={compact ? "hc-campus-tiles hc-campus-tiles-compact" : "hc-campus-tiles"}>{campuses.map(campus => <Link key={campus.id} className={"hc-campus-tile" + (campus.flagship ? " hc-campus-primary" : "")} to={campusLink(campus.id)}>
-    <img src={"/assets/" + campus.image} alt={zh ? campus.imageAltZh : campus.imageAlt} loading="lazy" />
-    <div className="hc-campus-tile-copy">
-      {campus.flagship && <span className="hc-campus-badge">{compact ? campus.name : "DC · Eastern Market"}</span>}
-      <h3>{compact ? campus.homeTitle : zh ? campus.zh : campus.name}</h3>
-      {!compact && <p>{zh ? campus.placeZh : campus.place}</p>}
-    </div>
-    <span className="hc-campus-arrow" aria-hidden="true">↗</span>
-  </Link>)}</div>;
-}
 
 const titleDashes = <span className="hc-title-dashes">--</span>;
 
@@ -138,21 +122,7 @@ export function TestCenter() {
 }
 
 export function WhatWeOffer() {
-  const c = useCopy();
-  return <div className="hc-offers"><section id="weekend-programs" className="hc-offer-section hc-weekend-offer hc-wrap">
-    <div className="hc-offer-title"><h2>{c(
-      <>Find a Location <span className="hc-keep">Near You {titleDashes}</span> <span className="hc-program-name">Weekend Chinese Learning Programs</span></>,
-      "查找附近的教学点 · 周末学习项目"
-    )}</h2></div>
-    <div className="hc-weekend-copy">
-      <p>{c("We offer four learning locations across the Washington, DC area.", "我们在大华盛顿地区设有四个教学点。")}</p>
-      <p>{c(
-        <>Our flagship location is at <strong>Eastern Market</strong> in the Capitol Hill neighborhood. We also offer classes in <strong>Georgetown</strong>, <strong>Silver Spring</strong>, and <strong>Rockville</strong>.</>,
-        <>旗舰教学点位于国会山社区的 <strong>Eastern Market</strong>，另外三个教学点分别位于 <strong>Georgetown</strong>、<strong>Silver Spring</strong> 和 <strong>Rockville</strong>。</>
-      )}</p>
-      <p>{c("Families can explore our programs and choose the location that best suits their needs and learning goals.", "欢迎家长了解各地课程，根据孩子的需求和学习目标选择合适的教学点。")}</p>
-    </div>
-    <CampusTiles home/><Link className="hc-button hc-green hc-weekend-link" to="/programs/weekend">{c("Explore Our Programs","了解我们的课程")} →</Link></section>
+  return <div className="hc-offers">
     <CultureTimeline/><StudyTour/><TestCenter/>
   </div>;
 }

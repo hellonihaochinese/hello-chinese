@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useParams } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import logo from "../assets/logo-panda.png";
 import cover from "../assets/enroll-hero.png";
@@ -7,7 +7,7 @@ import { campuses, levels, personalized, faqs, homeFaqs, tutoring, mathProgram, 
 import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
 import { classPath, tuitionPath, useClassGroup } from "./classLinks";
-import { WhatWeOffer, InOurClassroom, CampusTiles } from "./HomeOffer";
+import { WhatWeOffer, InOurClassroom } from "./HomeOffer";
 import { PlacementCard, PlacementLink } from "./Placement";
 import SharedFooter from "../components/Footer";
 import BrandName from "../components/BrandName";
@@ -29,6 +29,7 @@ export function SitePastEvent() {
   </Suspense>;
 }
 
+const locationPath = "/programs/weekend#weekend-programs";
 const campusPath = (id) => "/programs/weekend/" + id;
 const trialPath = (id) => "/free-trial" + (id ? "?program=" + encodeURIComponent(id) : "");
 function Button({ to, children, outline = false, green = false }) {
@@ -109,9 +110,32 @@ function Schedule({ detail = false }) {
 }
 function Locations() {
   const c = useCopy();
-  return <section className="hc-wrap hc-location-directory" aria-label={c("Weekend Chinese Learning Programs", "周末中文学习课程")}>
-    <SectionTitle title={c("Find Your Location","查找教学点")} subtitle={c("Explore classes in your community.","探索社区附近的课程。")} />
-    <CampusTiles/>
+  const { lang } = useLanguage();
+  const zh = lang === "zh";
+  return <div className="hc-wrap hc-location-directory">
+    <div className="hc-weekend-copy">
+      <p>{c("We offer four learning locations across the Washington, DC area.", "我们在大华盛顿地区设有四个教学点。")}</p>
+      <p>{c(
+        <>Our flagship location is at <strong>Eastern Market</strong> in the Capitol Hill neighborhood. We also offer classes in <strong>Georgetown</strong>, <strong>Silver Spring</strong>, and <strong>Rockville</strong>.</>,
+        <>旗舰教学点位于国会山社区的 <strong>Eastern Market</strong>，另外三个教学点分别位于 <strong>Georgetown</strong>、<strong>Silver Spring</strong> 和 <strong>Rockville</strong>。</>
+      )}</p>
+      <p>{c("Families can explore our programs and choose the location that best suits their needs and learning goals.", "欢迎家长了解各地课程，根据孩子的需求和学习目标选择合适的教学点。")}</p>
+    </div>
+    <div className={zh ? "hc-campus-tiles" : "hc-campus-tiles hc-campus-tiles-compact"}>
+      {campuses.map(campus => <Link key={campus.id} id={"campus-" + campus.id}
+        className={"hc-campus-tile" + (campus.flagship ? " hc-campus-primary" : "")}
+        to={campusPath(campus.id)} state={{ returnAnchor: "campus-" + campus.id }}>
+        <img src={"/assets/" + campus.image} alt={zh ? campus.imageAltZh : campus.imageAlt} loading="lazy"/>
+        <div className="hc-campus-tile-copy">
+          {campus.flagship && <span className="hc-campus-badge">{zh ? "DC · Eastern Market" : campus.name}</span>}
+          <h2>{zh ? campus.zh : campus.locationTitle}</h2>
+          {zh && <p>{campus.placeZh}</p>}
+        </div>
+        <svg className="hc-campus-arrow" aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+          <path d="M4 16 16 4M6 4h10v10" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </Link>)}
+    </div>
     <article className="hc-panel hc-flagship">
       <div className="hc-flagship-heading">
         <span className="hc-campus-badge">{c("Flagship Campus", "旗舰校区")}</span>
@@ -127,7 +151,7 @@ function Locations() {
       </div>
     </article>
     <p className="hc-muted hc-small">{c("Spring schedules and enrollment details outside The Yard are to be confirmed.", "The Yard 以外的春季课表及报名信息待确认。")}</p>
-  </section>;
+  </div>;
 }
 function ClassOptions({ detail = false, selected }) {
   const c = useCopy();
@@ -215,10 +239,16 @@ function Invite({home = false}) {
     <Button to="/free-trial">{c("Book a Free Trial", "预约免费试听")} →</Button>
   </div></section>;
 }
-export function SiteHome() {return <><Hero/><PlacementCard/><WhatWeOffer/><InOurClassroom/><FAQList/><Invite home/></>;}
-function PageHeader({ title, subtitle, crumbs = [] }) {
+export function SiteHome() {
+  const { hash, search } = useLocation();
+  if (hash === "#weekend-programs") {
+    return <Navigate replace to={{ pathname: "/programs/weekend", search, hash }}/>;
+  }
+  return <><Hero/><PlacementCard/><WhatWeOffer/><InOurClassroom/><FAQList/><Invite home/></>;
+}
+function PageHeader({ title, subtitle, crumbs = [], crumbLabel = title }) {
   const c = useCopy();
-  return <div className="hc-page-heading"><div className="hc-wrap"><nav className="hc-crumb" aria-label={c("Breadcrumb", "当前位置")}><Link to="/">{c("Home", "首页")}</Link>{crumbs.map(([label,to]) => <span key={to}> / <Link to={to}>{label}</Link></span>)}<span> / {title}</span></nav><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></div>;
+  return <div className="hc-page-heading"><div className="hc-wrap"><nav className="hc-crumb" aria-label={c("Breadcrumb", "当前位置")}><Link to="/">{c("Home", "首页")}</Link>{crumbs.map(([label,to]) => <span key={to}> / <Link to={to}>{label}</Link></span>)}<span> / {crumbLabel}</span></nav><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></div>;
 }
 export function SitePrograms() {
   const c = useCopy();
@@ -228,7 +258,7 @@ export function SitePrograms() {
       <article className="hc-panel">
         <h2>{c("Weekend Programs", "周末课程")}</h2>
         <p>{c("Explore our flagship campus and three other locations.", "探索旗舰教学点与其他三个教学点。")}</p>
-        <Button to="/programs/weekend" green>{c("Find a Class", "查找课程")} →</Button>
+        <Button to={locationPath} green>{c("Find Your Location", "查找教学点")} →</Button>
       </article>
       {personalized.map(group => <article className="hc-panel" key={group.id}>
         <h2>{c(group.title, group.zh)}</h2>
@@ -236,14 +266,26 @@ export function SitePrograms() {
         <Button to={classPath(group)} green>{c("Learn More", "了解更多")} →</Button>
       </article>)}
     </div>
-    <Locations/>
     <ClassOptions/>
     <Invite/>
   </>;
 }
 export function SiteWeekend() {
   const c = useCopy();
-  return <><PageHeader title={c("Weekend Chinese Learning Programs", "周末中文学习课程")} crumbs={[[c("Programs","课程"),"/programs"]]} subtitle={c("Chinese learning in your community.", "在社区中快乐学习中文。")}/><Locations/><Invite/></>;
+  return <>
+    <section id="weekend-programs" className="hc-weekend-offer">
+      <PageHeader
+        crumbs={[[c("Programs","课程"),"/programs"]]}
+        crumbLabel={c("Weekend Programs", "周末课程")}
+        title={c(
+          <>Find a Location <span className="hc-keep">Near You <span className="hc-title-dashes">--</span></span> <span className="hc-program-name">Weekend Chinese Learning Programs</span></>,
+          <>查找附近的教学点<span className="hc-program-name">周末学习项目</span></>
+        )}
+      />
+      <Locations/>
+    </section>
+    <Invite/>
+  </>;
 }
 export function SiteCampus() {
   const { campusId } = useParams();
@@ -251,7 +293,7 @@ export function SiteCampus() {
   const campus = campuses.find(x => x.id === campusId);
   const crumbs = [[c("Programs","课程"),"/programs"],[c("Weekend","周末课程"),"/programs/weekend"]];
   if (!campus) return <><PageHeader title={c("Location not found", "未找到教学点")} crumbs={crumbs}/><Locations/></>;
-  return <><PageHeader title={campus.flagship ? "The Yard · DC Eastern Market" : campus.name} crumbs={crumbs} subtitle={campus.flagship ? c("Sundays 9:00 AM–12:00 PM · Eastern Market", "周日上午 9:00–12:00 · Eastern Market") : c("Small-group Chinese learning.", "中文小组学习。")}/><div className="hc-wrap hc-campus-detail"><article className="hc-panel">{campus.flagship && <PlacementLink/>}<h2>{campus.flagship ? c("Sunday Programs", "周日课程") : c("Chinese Classes", "中文课程")}</h2>{campus.flagship ? <><Schedule detail/><h3>{c("Math Enrichment", "数学拓展")}</h3><p>{c("K–1 · Grades 2–3 · Grades 4–5", "K–1 年级 · 2–3 年级 · 4–5 年级")}</p><p>{c(mathProgram.en,mathProgram.zh)}</p></> : <p>{c("Contact us to discuss your child’s needs and learn about this location.", "请联系我们了解该教学点及适合孩子的课程。")}</p>}{campus.flagship ? <><p className="hc-notice">{c("View our Spring 2027 Sunday enrollment options for class dates, tuition, and payment plans.", "请查看 2027 春季周日课程报名选项，了解开课日期、学费及付款方式。")}</p><div className="hc-flagship-links"><Button to="/Enroll/Sunday">{c("Sunday Program Enrollment", "周日课程报名")}</Button><Button to={trialPath("dc-the-yard")} outline>{c("Book Free Trial", "预约免费试听")}</Button></div></> : <><p className="hc-notice">{c("Spring dates, tuition, and enrollment details are to be confirmed.", "春季开课日期、学费与报名信息待确认。")}</p><Button to={trialPath(campus.id)}>{c("Request a Free Trial", "申请免费试听")} →</Button></>}</article><div className="hc-campus-gallery"><img src={"/assets/"+campus.image} alt={c(campus.imageAlt,campus.imageAltZh)} className="hc-campus-image"/>{campus.flagship && <img src="/assets/hc-yard-neighborhood.webp" alt={c("An aerial architectural rendering of the Eastern Market neighborhood","Eastern Market 社区鸟瞰建筑效果图")} className="hc-campus-image hc-campus-secondary"/>}</div></div><Invite/></>;
+  return <><PageHeader title={campus.flagship ? "The Yard · DC Eastern Market" : campus.name} crumbs={crumbs} subtitle={campus.flagship ? c("Sundays 9:00 AM–12:00 PM · Eastern Market", "周日上午 9:00–12:00 · Eastern Market") : c(campus.place, campus.placeZh)}/><div className="hc-wrap hc-campus-detail"><article className="hc-panel">{campus.flagship && <PlacementLink/>}<h2>{campus.flagship ? c("Sunday Programs", "周日课程") : c("Chinese Classes", "中文课程")}</h2>{campus.flagship ? <><Schedule detail/><h3>{c("Math Enrichment", "数学拓展")}</h3><p>{c("K–1 · Grades 2–3 · Grades 4–5", "K–1 年级 · 2–3 年级 · 4–5 年级")}</p><p>{c(mathProgram.en,mathProgram.zh)}</p></> : <p>{c("Contact us to discuss your child’s needs and learn about this location.", "请联系我们了解该教学点及适合孩子的课程。")}</p>}{campus.flagship ? <><p className="hc-notice">{c("View our Spring 2027 Sunday enrollment options for class dates, tuition, and payment plans.", "请查看 2027 春季周日课程报名选项，了解开课日期、学费及付款方式。")}</p><div className="hc-flagship-links"><Button to="/Enroll/Sunday">{c("Sunday Program Enrollment", "周日课程报名")}</Button><Button to={trialPath("dc-the-yard")} outline>{c("Book Free Trial", "预约免费试听")}</Button></div></> : <><p className="hc-notice">{c("Spring dates, tuition, and enrollment details are to be confirmed.", "春季开课日期、学费与报名信息待确认。")}</p><Button to={trialPath(campus.id)}>{c("Request a Free Trial", "申请免费试听")} →</Button></>}</article><div className="hc-campus-gallery"><img src={"/assets/"+campus.image} alt={c(campus.imageAlt,campus.imageAltZh)} className="hc-campus-image"/>{campus.flagship && <img src="/assets/hc-yard-neighborhood.webp" alt={c("An aerial architectural rendering of the Eastern Market neighborhood","Eastern Market 社区鸟瞰建筑效果图")} className="hc-campus-image hc-campus-secondary"/>}</div></div><Invite/></>;
 }
 export function SitePersonalized() {
   const c = useCopy();
