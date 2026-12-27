@@ -3,11 +3,11 @@ import { Fragment, lazy, Suspense } from "react";
 import logo from "../assets/logo-panda.png";
 import cover from "../assets/enroll-hero.png";
 import { useLanguage } from "../i18n/LanguageContext";
-import { campuses, levels, personalized, faqs, homeFaqs, tutoring, mathProgram, learningStages, values } from "./siteData";
+import { campuses, levels, personalized, faqs, homeFaqs, tutoring, learningStages, values } from "./siteData";
 import { useSundayEnrollmentOpen } from "../data/useSchoolDay";
 import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
-import { applicationPath, classPath, trialPath, tuitionPath, useCampusTrialPath, useClassGroup } from "./classLinks";
+import { applicationPath, classPath, trialPath, useCampusTrialPath, useClassGroup } from "./classLinks";
 import { WhatWeOffer, InOurClassroom } from "./HomeOffer";
 import { PlacementCard, PlacementLink } from "./Placement";
 import SharedFooter from "../components/Footer";
@@ -163,7 +163,7 @@ function Locations() {
 }
 function ClassOptions({ selected }) {
   const c = useCopy();
-  if (selected?.id === "online-classes") {
+  if (selected) {
     return <div className="hc-personal">
       <div className="hc-wrap hc-online-choices" id="personalized-programs">
         {selected.items.map(item => <Link className="hc-panel hc-online-choice" key={item.id}
@@ -175,16 +175,14 @@ function ClassOptions({ selected }) {
       </div>
     </div>;
   }
-  const groups = selected ? [selected] : personalized;
-  const ItemTitle = selected ? "h2" : "h3";
   return <div className="hc-personal">
     <div className="hc-wrap">
       <div className="hc-personal-grid" id="personalized-programs">
-        {groups.map(group => <section id={selected ? undefined : group.id} key={group.id}
+        {personalized.map(group => <section id={group.id} key={group.id}
           className="hc-panel hc-personal-card" aria-label={c(group.title, group.zh)}>
-          {!selected && <h2>{c(group.title, group.zh)}</h2>}
+          <h2>{c(group.title, group.zh)}</h2>
           {group.items.map(item => <div className="hc-personal-item" key={item.id}>
-            <ItemTitle>{c(item.title, item.zh)}</ItemTitle>
+            <h3>{c(item.title, item.zh)}</h3>
             <p>{c(item.detail, item.detailZh)}</p>
             <Link className="hc-text-link" to={trialPath(item.id)}>
               {c("Request a Free Trial", "申请免费试听")} →
@@ -193,7 +191,7 @@ function ClassOptions({ selected }) {
         </section>)}
       </div>
       <div className="hc-enroll-link">
-        <Button to={tuitionPath(selected)} green>
+        <Button to="/Enroll/Personalized" green>
           {c("View Tuition & Enrollment Options", "查看学费与报名选项")}
         </Button>
         <p className="hc-muted hc-small">{c("See the current session packages, payment options and schedule information.", "查看最新课时套餐、付款方式与时间安排。")}</p>
@@ -356,9 +354,6 @@ export function SiteCampus() {
         <PlacementLink yard/>
         <h2>{c("Sunday Programs", "周日课程")}</h2>
         <Schedule detail/>
-        <h3>{c("Math Enrichment", "数学拓展")}</h3>
-        <p>{c("K–1 · Grades 2–3 · Grades 4–5", "K–1 年级 · 2–3 年级 · 4–5 年级")}</p>
-        <p>{c(mathProgram.en, mathProgram.zh)}</p>
       </article>
       <img className="hc-campus-image hc-campus-secondary" src="/assets/hc-yard-neighborhood.webp"
         alt={c("An aerial architectural rendering of the Eastern Market neighborhood", "Eastern Market 社区鸟瞰建筑效果图")}

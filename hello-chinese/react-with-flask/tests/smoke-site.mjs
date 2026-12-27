@@ -55,6 +55,17 @@ try {
     const invite = main.indexOf('class="hc-invite"');
     assert.ok(schedule < neighborhood && neighborhood < invite && invite < trial);
     assert.equal(main.match(/href="\/free-trial/g)?.length, 1);
+    const courses = main.slice(schedule, neighborhood);
+    assert.equal(courses.match(/class="hc-schedule-row"/g)?.length, 5);
+    assert.equal(courses.match(/Math Enrichment|数学拓展/g)?.length, 1);
+    assert.doesNotMatch(courses, /<h3>|Grade-level Math Enrichment aligned|K–1 · Grades/);
+    const math = courses.split('class="hc-schedule-row"').at(-1);
+    assert.match(math, /<strong>(Math Enrichment|数学拓展)<\/strong>/);
+    assert.ok(math.includes("<time>11:00 AM–12:00 PM</time>"));
+    assert.ok(math.includes("Common Core"));
+    assert.ok(math.includes(label === "周日课程报名"
+      ? "数学课可与中文课一起报名，也可单独报名。"
+      : "Students may enroll alongside Chinese classes or independently."));
     const placement = main.slice(building, schedule);
     if (upcomingSessions().length) {
       assert.ok(placement.includes('href="/placement"') && placement.includes("hc-yard-placement"));
@@ -317,17 +328,10 @@ try {
       const online = path.endsWith("online-classes");
       assert.ok(main.includes("<h1>" + expected + "</h1>"));
       assert.doesNotMatch(main, /Personalized Programs/);
-      const trials = [...main.matchAll(/href="\/free-trial\?program=([^"]+)"/g)].map(m => m[1]);
-      if (online) {
-        assert.deepEqual(trials, []);
-        assert.doesNotMatch(main, /hc-enroll-link|Request a Free Trial/);
-        assert.deepEqual([...main.matchAll(/href="\/Enroll\/Personalized\?course=([^"]+)"/g)].map(m => m[1]),
-          ["online-group","online-private"]);
-        assert.ok(main.includes('href="/free-trial"'));
-      } else {
-        assert.deepEqual(trials, ["in-person-chinese","in-person-math"]);
-        assert.ok(main.includes('href="/Enroll/Personalized#personalized-private"'));
-      }
+      assert.doesNotMatch(main, /hc-enroll-link|Request a Free Trial|View Tuition &amp; Enrollment Options|free-trial\?program/);
+      assert.deepEqual([...main.matchAll(/href="\/Enroll\/Personalized\?course=([^"]+)"/g)].map(m => m[1]),
+        online ? ["online-group","online-private"] : ["in-person-chinese","in-person-math"]);
+      assert.ok(main.includes('href="/free-trial"'));
     }
     if (path.startsWith("/programs/weekend/") && !path.endsWith("/dc-the-yard")) {
       assert.doesNotMatch(markup, /href="\/Enroll\/Sunday"|hc-yard-neighborhood/);
@@ -450,10 +454,14 @@ try {
     }
     console.log("PASS " + lang + " campus photos, booking copy and campus-specific forms");
     const choices = page("/programs/personalized#online-classes", m.SitePersonalized);
-    assert.equal(choices.match(/class="hc-panel hc-online-choice"/g)?.length, 2);
+    const privateChoices = page("/programs/personalized/in-person-classes", m.SitePersonalized);
+    for (const section of [choices, privateChoices]) {
+      assert.equal(section.match(/class="hc-panel hc-online-choice"/g)?.length, 2);
+      assert.equal(section.split(lang === "zh" ? ">报名 →</span>" : ">Enroll →</span>").length - 1, 2);
+      assert.doesNotMatch(section, /hc-enroll-link|free-trial[?]program|查看学费与报名选项|申请免费试听/);
+    }
     assert.ok(choices.includes(lang === "zh" ? "每班最多 3 名学生" : "groups of up to 3 students"));
     assert.ok(choices.includes(lang === "zh" ? "线上一对一中文课" : "One-on-One Online Classes"));
-    assert.doesNotMatch(choices, /hc-enroll-link|free-trial[?]program/);
     const catalog = page("/Enroll/Personalized", Enrollment);
     for (const [slug, single, pack] of [
       ["online-group",40,350], ["online-private",60,550],
@@ -461,7 +469,7 @@ try {
     ]) {
       const path = "/Enroll/Personalized?course=" + slug;
       assert.ok(catalog.includes('href="' + path + '"'));
-      if (slug.startsWith("online-")) assert.ok(choices.includes('href="' + path + '"'));
+      assert.ok((slug.startsWith("online-") ? choices : privateChoices).includes('href="' + path + '"'));
       const html = page(path, Enrollment).match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
       assert.deepEqual([...html.matchAll(/class="personalized-price__amount"><strong>[^0-9]*([0-9]+)/g)].map(m => Number(m[1])), [single,pack]);
       assert.ok(html.includes('href="/free-trial?program=' + slug + '"'));

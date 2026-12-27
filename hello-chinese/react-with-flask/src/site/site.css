@@ -83,13 +83,10 @@
 }
 .hc-personal-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;}
 .hc-personal-card {display:grid;grid-row:span 3;}
-.hc-personal-card:only-child {grid-column:1/-1;display:block;width:min(100%,780px);justify-self:center;}
 .hc-personal-card > h2 {font-size:clamp(30px,3vw,38px);padding-bottom:16px;text-wrap:balance;}
 .hc-personal-item {padding-block:14px;border-top:1px solid var(--hc-line);}
-.hc-personal-item:first-child {border-top:none;padding-top:0;}
 .hc-personal-item:last-child {padding-bottom:0;}
-.hc-personal-item :is(h2,h3) {font:700 18px/1.35 var(--font-sans);letter-spacing:normal;margin-bottom:4px;}
-.hc-personal-item h2 {font-size:22px;}
+.hc-personal-item h3 {font:700 18px/1.35 var(--font-sans);letter-spacing:normal;margin-bottom:4px;}
 .hc-personal-item p {color:var(--hc-muted);font-size:16px;text-wrap:pretty;}
 .hc-personal-item .hc-text-link {padding-block:10px;min-height:44px;}
 .hc-symbol {font-size:25px;display:grid;place-items:center;border-radius:7px;background:#e5e9dd;color:var(--hc-green);width:48px;height:48px;flex:none;border:1px solid #c9d2c3;}
@@ -157,7 +154,6 @@
 .hc-program-options .hc-button {margin-top:20px;}
 .hc-program-options p {margin-top:7px;}
 .hc-campus-detail {display:grid;grid-template-columns:1.35fr 1fr;gap:24px;padding-block:32px;}
-.hc-campus-detail h3 {margin-top:20px;font-size:27px;}
 .hc-campus-detail .hc-button {margin-top:19px;}
 .hc-campus-detail .hc-schedule-row {align-items:flex-start;}
 .hc-campus-detail .hc-schedule-row p {margin-top:6px;color:var(--hc-muted);font-size:15px;}
@@ -600,6 +596,10 @@ html[lang=zh] .hc-weekend-offer h1 {font-size:clamp(26px,8vw,40px);line-height:1
   .hc-yard-intro .hc-yard-term {text-align:center;font-size:14px;}
   .hc-yard-intro .hc-campus-image {aspect-ratio:1.95;max-height:310px;}
   .hc-yard-detail {padding-top:20px;gap:20px;}
+  .hc-yard-detail .hc-schedule-row {display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:0;}
+  .hc-yard-detail .hc-schedule-row > div {display:contents;}
+  .hc-yard-detail .hc-schedule-row time {grid-area:1/2;}
+  .hc-yard-detail .hc-schedule-row p {grid-column:1/-1;}
   .hc-yard-detail .hc-campus-secondary {aspect-ratio:1.7;max-height:330px;}
 }
 @media(max-width:360px) {

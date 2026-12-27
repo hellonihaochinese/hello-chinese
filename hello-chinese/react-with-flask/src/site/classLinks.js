@@ -11,7 +11,6 @@ export function classGroupPath(pathname, hash) {
   return legacy ? classPath(legacy) : path;
 }
 export const applicationPath = id => "/Enroll/Personalized?course=" + encodeURIComponent(id);
-export const tuitionPath = group => "/Enroll/Personalized" + (group ? "#" + group.tuition : "");
 
 export const trialPath = id => "/free-trial" + (id ? "?program=" + encodeURIComponent(id) : "");
 

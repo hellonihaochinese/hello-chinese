@@ -12,7 +12,7 @@ const descriptions = [
   { key: "step-in", description: "Build a strong foundation through vocabulary, sentence formation, and early literacy skills such as character recognition and stroke order. We emphasize confidence, engagement, and a natural feel for Chinese.", zh: "通过词汇积累、句子表达、汉字识读与笔顺打下扎实基础，培养孩子的自信、学习兴趣和中文语感。" },
   { key: "step-up", description: "Expand sentence patterns and strengthen reading and writing. Students work with more structured texts, develop comprehension, and apply Chinese in meaningful contexts.", zh: "拓展句型，加强阅读和书写能力。通过更有结构的文本培养理解力，并在有意义的情境中运用中文。" },
   { key: "step-beyond", description: "Deepen reading comprehension, develop more complex writing, and communicate in real-life situations. Students express ideas independently and apply their skills through authentic project-based learning.", zh: "深化阅读理解、发展更复杂的写作与真实情境中的交流能力，鼓励孩子独立表达，并在真实的项目式学习中运用语言。" },
-  { key: "math", nameZh: "数学拓展", description: "Grade-level Math Enrichment aligned with Common Core standards.", zh: "与 Common Core 标准相衔接的分年级数学拓展课程。" },
+  { key: "math", nameZh: "数学拓展", description: "Our three grade-level groups meet from 11:00 AM–12:00 PM. Aligned with Common Core standards, our lessons build mathematical understanding, problem-solving skills, and confidence through hands-on activities and targeted practice. Students may enroll alongside Chinese classes or independently.", zh: "三个年级组均在上午 11 点至中午 12 点上课。课程依据 Common Core 标准设计，通过动手活动和针对性练习，帮助孩子理解数学概念、提高解题能力，增强学习信心。数学课可与中文课一起报名，也可单独报名。" },
 ];
 function formatTimeRange(range) {
   const [start, end] = range.split("–");
@@ -31,13 +31,13 @@ export const levels = descriptions.map(({ key, ...extra }) => {
   };
 });
 export const personalized = [
-  { id: "online-classes", tuition: "personalized-online", title: "Online Classes", zh: "线上中文课程",
+  { id: "online-classes", title: "Online Classes", zh: "线上中文课程",
     intro: "Learn Chinese in a small group or one-on-one.", introZh: "可选择中文小组课或一对一课程。",
     items: [
     { id: "online-group", title: "Group Classes", zh: "中文小组课", detail: "Children practice Chinese with peers at a similar level in groups of up to 3 students.", detailZh: "每班最多 3 名学生，孩子们和中文水平相近的同伴一起练习。" },
     { id: "online-private", title: "One-on-One Online Classes", zh: "线上一对一中文课", detail: "Meet online with a teacher who adapts each lesson to your child.", detailZh: "老师根据孩子的学习进度安排每节线上课。" },
   ]},
-  { id: "in-person-classes", tuition: "personalized-private", title: "In-Person Private Classes", zh: "线下一对一课程",
+  { id: "in-person-classes", title: "In-Person Private Classes", zh: "线下一对一课程",
     intro: "Work one-on-one with a Chinese or math teacher.", introZh: "可选择一对一中文课或数学课。",
     items: [
     { id: "in-person-chinese", title: "Private Chinese", zh: "一对一中文", detail: "Work with a teacher on your child’s Chinese learning goals.", detailZh: "根据孩子的能力与需求定制课程。" },
@@ -125,10 +125,6 @@ export const homeFaqs = faqs
 export const tutoring = {
   en: "Optional pre- and after-class tutoring sessions help students review class content, receive homework support, strengthen areas that need additional practice, and build confidence through read-alouds, role-play, guided practice, and individualized support.",
   zh: "我们提供可选的课前与课后中文辅导，通过课堂内容复习、作业支持、针对性练习、朗读、角色扮演和个别指导，帮助孩子巩固学习成果并增强自信。",
-};
-export const mathProgram = {
-  en: "Our three grade-level groups run at the same time from 11:00 AM–12:00 PM. Lessons align with Common Core standards and grade-level academic skills, focusing on major mathematical concepts and units. Guided instruction, hands-on activities, problem-solving, and targeted practice develop number sense, mathematical reasoning, confidence, and flexible strategies. Students may enroll in Math Enrichment alongside their Chinese classes or as a standalone class, depending on their learning needs and schedule.",
-  zh: "三个年级组均在上午 11 点至中午 12 点同时上课。课程与 Common Core 标准及各年级学习目标相衔接，聚焦核心数学概念与单元，通过引导教学、动手活动、问题解决和针对性练习培养数感、数学推理、自信与灵活的解题策略。学生可根据学习需求与时间安排，将数学拓展与中文课程搭配报名，或单独报名。",
 };
 export const learningStages = [
   {
