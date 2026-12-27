@@ -15,6 +15,7 @@ FORM = {
     "requestId": str(uuid4()), "lang": "en", "contactType": "parent",
     "parentName": "Test Parent", "email": "family+exam@example.org", "phone": "+1 (202) 555-0123",
     "studentName": "Test Child", "grade": "3", "program": "yes", "years": "2.5",
+    "programDetails": "  Example School\r\nTwo days a week  ",
     "exam": "yct", "level": "2", "placement": "yes", "notes": "=1+1\n<private>",
 }
 
@@ -59,7 +60,8 @@ class TestingInquiryTests(unittest.TestCase):
         self.assertEqual(len(cells), len(HEADERS))
         self.assertTrue(cells[0]["stringValue"].endswith("+00:00"))
         self.assertEqual(cells[1:9], [{"stringValue": v} for v in [
-            "Test Parent", FORM["email"], "Test Child", "Parent", FORM["phone"], "Grade 3", "Yes",
+            "Test Parent", FORM["email"], "Test Child", "Parent", FORM["phone"], "Grade 3",
+            "Chinese immersion program — Yes\nExample School\nTwo days a week",
         ]] + [{"numberValue": 2.5}])
         self.assertEqual(cells[9:], [{"stringValue": v} for v in [
             "YCT", "Level 2", "Yes", FORM["notes"], "en", FORM["requestId"],
@@ -69,10 +71,14 @@ class TestingInquiryTests(unittest.TestCase):
         self.assertEqual((team["to"], team["reply_to"]), ([NOTIFY], [FORM["email"]]))
         self.assertIn("YCT · Level 2", family["text"])
         self.assertIn("short placement assessment", family["text"])
+        self.assertIn("Exam fees vary by exam and level", family["text"])
+        self.assertIn("exact fee", family["html"])
+        self.assertIn("share the exact fee", team["text"])
+        self.assertNotIn("$", family["text"])
         self.assertIn("No exam or assessment has been booked", family["text"])
         self.assertIn(FORM["requestId"], team["text"])
         self.assertIn(TAB, team["text"])
-        for value in (FORM["studentName"], FORM["phone"], "<private>", FORM["parentName"]):
+        for value in (FORM["studentName"], FORM["phone"], "<private>", "Example School", "Two days a week", FORM["parentName"]):
             self.assertNotIn(value, str([family, team]))
 
     def test_exam_options_and_self_inquiry(self):
@@ -83,16 +89,33 @@ class TestingInquiryTests(unittest.TestCase):
         ):
             with self.subTest(exam=exam, level=level):
                 response = self.post(contactType="self", studentName=FORM["parentName"], lang="zh",
-                                     exam=exam, level=level, grade="adult", years="0", program="no",
+                                     exam=exam, level=level, grade="adult", years="0", program="no", programDetails="",
                                      placement="no", notes="", requestId=str(uuid4()))
                 self.assertEqual(response.status_code, 200)
                 family, team = (c.args[0] for c in self.send.call_args_list[-2:])
                 self.assertIn(label, family["text"])
                 self.assertIn("尚未完成正式考试报名", family["text"])
+                self.assertIn("考试费用因考试类别和级别而异", family["text"])
+                self.assertNotIn("$", family["text"])
+                cells = self.requests()[-1]["appendCells"]["rows"][0]["values"]
+                self.assertEqual(cells[7]["userEnteredValue"]["stringValue"], "Chinese major — No")
                 self.assertIn("No placement assessment requested", team["text"])
+
+    def test_self_major_and_parent_no_details(self):
+        major = "中文专业\n语言与文学"
+        self.assertEqual(self.post(contactType="self", studentName=FORM["parentName"], grade="college",
+                                   programDetails=major).status_code, 200)
+        cells = self.requests()[-1]["appendCells"]["rows"][0]["values"]
+        self.assertEqual(cells[7]["userEnteredValue"]["stringValue"], "Chinese major — Yes\n" + major)
+        self.assertNotIn("语言与文学", str(self.send.call_args_list))
+        self.assertEqual(self.post(requestId=str(uuid4()), program="no", programDetails="").status_code, 200)
+        cells = self.requests()[-1]["appendCells"]["rows"][0]["values"]
+        self.assertEqual(cells[7]["userEnteredValue"]["stringValue"], "Chinese immersion program — No")
 
     def test_invalid_requests_do_not_save_or_notify(self):
         for changes in (
+            {"programDetails": ""}, {"programDetails": "  \u3000\n"}, {"programDetails": True},
+            {"programDetails": "x" * 501}, {"programDetails": "Hello\0"}, {"program": "no"},
             {"program": "maybe"}, {"grade": "13"}, {"grade": False}, {"placement": "maybe"},
             {"contactType": "other"}, {"contactType": "self"}, {"studentName": " "},
             {"years": 2}, {"years": "1e1"}, {"years": "-1"}, {"years": "100.1"}, {"years": "1.25"},
@@ -117,6 +140,7 @@ class TestingInquiryTests(unittest.TestCase):
         self.lookup.return_value["namedRanges"] = [self.requests()[0]["addNamedRange"]["namedRange"]]
         self.assertEqual(self.post().json, dict(success=True, duplicate=True, emailSent=False, teamNotified=False))
         self.assertEqual(self.post(level="3").status_code, 409)
+        self.assertEqual(self.post(programDetails="Different school").status_code, 409)
         self.batch.assert_called_once()
         self.assertEqual(self.send.call_count, 2)
         self.assertEqual(self.post(studentName="Sibling", requestId=str(uuid4())).status_code, 200)

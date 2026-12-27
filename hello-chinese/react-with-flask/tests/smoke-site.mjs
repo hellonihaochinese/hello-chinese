@@ -146,7 +146,9 @@ try {
         assert.ok(form.includes('name="' + name + '"'), name);
       }
       assert.ok(form.includes("Submit Inquiry") && form.includes("Not sure yet"));
-      assert.doesNotMatch(form, /mailto:|name="level"/);
+      assert.ok(form.includes("Is your child currently enrolled in a Chinese immersion program?"));
+      assert.ok(form.includes("Exam fees") && form.includes("Fees vary by exam and level."));
+      assert.doesNotMatch(form, /mailto:|name="level"|name="programDetails"|majoring in Chinese/);
     }
     if (path === "/yct-hsk") {
       const headings = [...markup.matchAll(/<h[12]>(.*?)<\/h[12]>/g)].map(m => m[1]);
@@ -449,6 +451,8 @@ try {
     console.log("PASS " + lang + " campus photos, booking copy and campus-specific forms");
     const choices = page("/programs/personalized#online-classes", m.SitePersonalized);
     assert.equal(choices.match(/class="hc-panel hc-online-choice"/g)?.length, 2);
+    assert.ok(choices.includes(lang === "zh" ? "每班最多 3 名学生" : "groups of up to 3 students"));
+    assert.ok(choices.includes(lang === "zh" ? "线上一对一中文课" : "One-on-One Online Classes"));
     assert.doesNotMatch(choices, /hc-enroll-link|free-trial[?]program/);
     const catalog = page("/Enroll/Personalized", Enrollment);
     for (const [slug, single, pack] of [

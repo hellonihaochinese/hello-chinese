@@ -512,7 +512,7 @@ html[lang=zh] .hc-weekend-offer h1 {font-size:clamp(26px,8vw,40px);line-height:1
 .hc-tour-copy p:not(.hc-kicker) {color:var(--hc-muted);}
 .hc-tour-next {margin-top:20px;padding:19px 20px;border-left:3px solid var(--hc-red);background:#fffbf2;border-radius:0 8px 8px 0;}
 .hc-tour-destination,.hc-interest-place {text-wrap:balance;line-height:1.15;}
-.hc-tour-destination small,.hc-interest-place small {font:500 .66em/1.2 var(--font-sans);letter-spacing:normal;color:var(--hc-muted);}
+.hc-tour-destination small,.hc-interest-place small {font:500 .66em/1.2 var(--font-sans);letter-spacing:normal;color:var(--hc-green);}
 .hc-tour-destination span,.hc-interest-place span {display:inline-block;}
 .hc-tour-next .hc-tour-period {font-weight:700;color:var(--hc-green);}
 .hc-tour-next .hc-button {margin-top:15px;}

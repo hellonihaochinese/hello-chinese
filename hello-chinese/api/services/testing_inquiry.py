@@ -7,7 +7,7 @@ from services.application import (
 
 TAB = "Testing Inquiries"
 FIELDS = (CONTACT_FIELDS - {"age"}) | {
-    "contactType", "phone", "grade", "program", "years", "exam", "level", "placement", "notes",
+    "contactType", "phone", "grade", "program", "programDetails", "years", "exam", "level", "placement", "notes",
 }
 HEADERS = [
     "Submitted At (UTC)", "Contact Name", "Contact Email", "Student Name", "Contact Type",
@@ -47,10 +47,13 @@ def normalize_application(body):
         raise ValueError("Invalid years of study.")
     if data["level"] not in LEVELS.get(data["exam"], ()) or data["placement"] not in ("yes", "no"):
         raise ValueError("Invalid testing preference.")
-    notes = data["notes"].replace("\u3000", " ").replace("\xa0", " ").replace("\r\n", "\n")
-    if len(notes) > 500 or not notes.replace("\n", "").isprintable():
-        raise ValueError("Invalid notes.")
-    data["notes"] = notes.strip()
+    for key in ("programDetails", "notes"):
+        text = data[key].replace("\u3000", " ").replace("\xa0", " ").replace("\r\n", "\n")
+        if len(text) > 500 or not text.replace("\n", "").isprintable():
+            raise ValueError("Invalid free text.")
+        data[key] = text.strip()
+    if (data["program"] == "yes") != bool(data["programDetails"]):
+        raise ValueError("Invalid program details.")
     return data
 
 
@@ -62,11 +65,16 @@ def _level(data, zh=False):
 
 
 def save_application(data):
+    # Keep the existing sheet columns and distinguish the two questions in each new row.
+    subject = "Chinese immersion program" if data["contactType"] == "parent" else "Chinese major"
+    background = f'{subject} — {data["program"].title()}'
+    if data["programDetails"]:
+        background += "\n" + data["programDetails"]
     return append_application(
         data, tab=TAB, headers=HEADERS, fields=FIELDS, namespace="hc_testing_",
         details=[
             data["contactType"].title(), data["phone"], GRADES[data["grade"]],
-            data["program"].title(), float(data["years"]),
+            background, float(data["years"]),
             data["exam"].upper() if data["exam"] != "unsure" else "Undecided",
             _level(data), data["placement"].title(), data["notes"],
         ],
@@ -86,6 +94,7 @@ def send_application_email(data, *, internal):
         lines = [
             preference,
             "Please arrange a short placement assessment." if placement else "No placement assessment requested.",
+            "Confirm the exam and level with the applicant, then share the exact fee before registration.",
             f'Open the {TAB} tab for request {data["requestId"]}. Reply to contact the applicant.',
         ]
     elif zh:
@@ -94,6 +103,7 @@ def send_application_email(data, *, internal):
             "感谢您联系你好中文！", preference,
             ("老师会联系您安排一次简短的中文水平测评，并根据测评结果推荐适合的考试和级别。"
              if placement else "老师会联系您，解答您的考试问题并介绍后续安排。"),
+            "考试费用因考试类别和级别而异。老师会在正式报考前与您确认具体金额。提交咨询无需付款。",
             "目前尚未完成正式考试报名或预约测评时间。如需补充信息，请直接回复这封邮件。",
         ]
     else:
@@ -102,6 +112,8 @@ def send_application_email(data, *, internal):
             "Thank you for reaching out to Hello Chinese!", preference,
             ("We’ll contact you to arrange a short placement assessment and recommend the right exam and level."
              if placement else "We’ll contact you to answer your questions and share the next steps."),
+            "Exam fees vary by exam and level. We’ll confirm the exact fee with you before registration. "
+            "No payment is due for this inquiry.",
             "No exam or assessment has been booked. You can reply to this email with any questions.",
         ]
     deliver_application_email(data, internal, subject, lines)

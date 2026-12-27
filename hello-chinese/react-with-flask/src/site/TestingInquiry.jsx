@@ -21,6 +21,27 @@ function Choices({ name, label, options, initial, onChange }) {
   </fieldset>;
 }
 
+function BackgroundQuestion({ self, c, invalid }) {
+  const [program, setProgram] = useState("");
+  return <>
+    <Choices name="program" onChange={setProgram} options={[["yes", c("Yes", "是")], ["no", c("No", "否")]]}
+      label={self
+        ? c("Are you currently majoring in Chinese?", "您目前就读的是中文专业吗？")
+        : c("Is your child currently enrolled in a Chinese immersion program?", "您的孩子目前在读中文沉浸式课程吗？")}/>
+    {program === "yes" && <label className="hc-inquiry-wide">
+      {c("Please share more information", "请补充说明")}
+      <span className="hc-inquiry-hint" id="hc-program-hint">{self
+        ? c("Tell us about your Chinese major and the courses you’ve taken.", "请简要介绍您的专业方向和修过的中文课程。")
+        : c("Tell us about the program and how often your child learns in Chinese.", "请简单介绍孩子的沉浸式课程，以及每周用中文上课的时间。")}</span>
+      <textarea name="programDetails" rows={3} maxLength={500} required aria-invalid={invalid}
+        aria-describedby={invalid ? "hc-program-hint hc-program-error" : "hc-program-hint"}/>
+      {invalid && <span id="hc-program-error" role="alert" className="hc-inquiry-error">
+        {c("Please add a few details about the program.", "请填写有关课程或专业的简要说明。")}
+      </span>}
+    </label>}
+  </>;
+}
+
 function Level({ exam, c }) {
   const yct = exam === "yct";
   const title = yct ? "YCT" : "HSK";
@@ -55,6 +76,7 @@ function Receipt({ receipt, c }) {
       ? c("We’ll contact you to arrange a short assessment. A teacher will then recommend an exam and level.",
           "老师会与您联系，安排简短的中文水平测评，并根据结果推荐考试类别和级别。")
       : c("We’ll follow up with you about the exam and next steps.", "老师会与您联系，解答考试问题并介绍后续安排。")}</p>
+    <p>{c("We’ll confirm the exact exam fee with you before registration.", "老师会在正式报考前与您确认具体考试费用。")}</p>
     <p>{c("For changes or questions, email ", "如需更改信息或咨询，请联系 ")}{contact}{c(".", "。")}</p>
     <Link to="/yct-hsk" className="hc-text-link">← {c("Back to YCT & HSK", "返回 YCT 与 HSK 介绍")}</Link>
   </div>;
@@ -70,7 +92,6 @@ export default function TestingInquiry() {
   const [receipt, setReceipt] = useState(null);
   const attempt = useRef(null);
   const self = contactType === "self";
-  const yesNo = [["yes", c("Yes", "是")], ["no", c("No", "否")]];
 
   async function submit(event) {
     event.preventDefault();
@@ -80,7 +101,8 @@ export default function TestingInquiry() {
     const data = {
       contactType, parentName: values.parentName.trim(), email: values.email.trim(),
       phone: values.phone.trim(), studentName: (self ? values.parentName : values.studentName).trim(),
-      grade: values.grade, program: values.program, years: String(Number(values.years)),
+      grade: values.grade, years: String(Number(values.years)),
+      program: values.program, programDetails: values.programDetails?.trim() ?? "",
       exam, level: values.level || "unsure", placement: values.placement, notes: values.notes.trim(),
     };
     if (!data.parentName || !data.studentName) {
@@ -92,6 +114,10 @@ export default function TestingInquiry() {
     if (!/^\+?[0-9 ().-]+$/.test(data.phone) || digits < 7 || digits > 15) {
       form.elements.namedItem("phone").focus();
       return setError("phone");
+    }
+    if (data.program === "yes" && !data.programDetails) {
+      form.elements.namedItem("programDetails").focus();
+      return setError("programDetails");
     }
     if (preview) return setError("preview");
     setSending(true);
@@ -174,9 +200,7 @@ export default function TestingInquiry() {
                 <input type="number" name="years" inputMode="decimal" min="0" max="100" step="0.1" required
                   placeholder={c("e.g. 0, 1.5 or 5", "例如 0、1.5 或 5")}/>
               </label>
-              <Choices name="program" options={yesNo} label={self
-                ? c("Are you currently in a Chinese language program?", "您目前是否参加中文课程或项目？")
-                : c("Is your child currently in a Chinese language program?", "孩子目前是否参加中文课程或项目？")}/>
+              <BackgroundQuestion key={contactType} self={self} c={c} invalid={error === "programDetails"}/>
             </div>
           </fieldset>
           <fieldset disabled={sending}>
@@ -194,8 +218,13 @@ export default function TestingInquiry() {
             </div>
           </fieldset>
           <div className="hc-inquiry-submit">
-            <p>{c("We’ll email you a confirmation when we receive your request. Exam registration and assessment times are confirmed separately.",
-              "提交后，您会收到确认邮件，老师将与您联系。正式报考和测评时间需另行确认。")}</p>
+            <p className="hc-inquiry-fees">
+              <strong>{c("Exam fees", "考试费用")}</strong>
+              {c("Fees vary by exam and level. Our team will confirm the exact fee with you before registration. No payment is due when you submit this inquiry.",
+                "YCT 和 HSK 均收取考试费，费用因考试类别和级别而异。老师会在正式报考前与您确认具体金额。提交咨询时无需付款。")}
+            </p>
+            <p>{c("We’ll email you a confirmation when we receive your inquiry. Exam registration and assessment times are confirmed separately.",
+              "提交后，您会收到咨询回执邮件。正式报考和测评时间需另行确认。")}</p>
             {error && messages[error] && <p className="hc-inquiry-error" role="alert">{messages[error]}</p>}
             <button className="hc-button" type="submit" disabled={sending}>
               {sending ? c("Submitting…", "正在提交…") : c("Submit Inquiry →", "提交考试咨询 →")}
