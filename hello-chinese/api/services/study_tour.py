@@ -6,6 +6,12 @@ from html import escape
 import resend
 
 from services.email_service import _email_delivery
+from services.study_tour_sheet import TAB
+
+GRADES = {
+    "not-yet": "Not yet in school", "pre-k": "Pre-K", "k": "Kindergarten", "other": "Other",
+    **{str(n): f"Grade {n}" for n in range(1, 13)},
+}
 
 
 def _text(body, key, limit):
@@ -20,6 +26,20 @@ def _text(body, key, limit):
     elif not value.isprintable() or not value.strip():
         raise ValueError(f"Invalid {key}.")
     return value.strip()
+
+
+def _child(child):
+    if not isinstance(child, dict) or child.keys() != {"name", "age", "school", "grade"}:
+        raise ValueError("Invalid child details.")
+    age, grade = child["age"], child["grade"]
+    if type(age) is not int or not 0 <= age <= 17:
+        raise ValueError("Invalid child age.")
+    if not isinstance(grade, str) or grade not in GRADES:
+        raise ValueError("Invalid grade.")
+    return {
+        "name": _text(child, "name", 100), "age": age,
+        "school": _text(child, "school", 150), "grade": GRADES[grade],
+    }
 
 
 def normalize_tour_interest(body):
@@ -39,43 +59,50 @@ def normalize_tour_interest(body):
         count = body.get(key)
         if type(count) is not int or not minimum <= count <= 20:
             raise ValueError(f"Invalid number of {key}.")
+    phone = _text(body, "phone", 30)
+    if not re.fullmatch(r"\+?[0-9 ().-]+", phone) or not 7 <= sum(c.isdigit() for c in phone) <= 15:
+        raise ValueError("Invalid phone number.")
+    details = body.get("childDetails")
+    if not isinstance(details, list) or len(details) != body["children"]:
+        raise ValueError("Enter details for each child.")
 
     return {
         "submittedAt": datetime.now(timezone.utc).isoformat(),
-        "name": _text(body, "name", 100), "email": email,
+        "name": _text(body, "name", 100), "email": email, "phone": phone,
         "adults": body["adults"], "children": body["children"],
+        "total": body["adults"] + body["children"],
+        "childDetails": [_child(child) for child in details],
         "notes": _text(body, "notes", 600), "language": body["language"],
     }
 
 
 def send_tour_email(contact, *, internal):
-    # No free text from a public form goes into a message sent to a family.
+    # Children's details and free-form notes stay in the team's workbook.
     lang = "en" if internal else contact["language"]
-    adults, children = contact["adults"], contact["children"]
+    adults, children, total = contact["adults"], contact["children"], contact["total"]
+    counts = f"Adults — {adults} · Children — {children} · Total — {total}"
     if internal:
         subject = "New inquiry · Summer 2027 China Study Tour"
         lines = [
-            "Reply to this email to follow up with the family.",
+            f"See the {TAB} tab for family details. Reply to this email to follow up.",
             f'{contact["name"]} · {contact["email"]}',
-            f"Adults — {adults} · Children — {children}",
+            counts,
             "Preferred language — " + ("Chinese" if contact["language"] == "zh" else "English"),
         ]
-        if contact["notes"]:
-            lines.append("Family’s question\n" + contact["notes"])
     elif lang == "zh":
         subject = "你好中文 · 已收到您的 2027 暑期中国游学意向登记"
         lines = [
-            "感谢您对北京与山东游学的关注！我们会通过邮件与您联系，确认出行意向并分享后续安排。",
-            f"预计同行人数为 {adults} 位成人、{children} 位孩子。",
+            "感谢您对北京与山东游学的关注！我们已收到您的家庭游学申请，后续行程确定后会通过邮件与您联系。",
+            f"预计共 {total} 人同行，其中成人 {adults} 位，孩子 {children} 位。",
             "这次登记仅用于了解意向，尚未预订名额。如需更改信息，请直接回复这封邮件。",
         ]
     else:
-        subject = "We received your interest in the Summer 2027 China Study Tour"
+        subject = "We received your Summer 2027 China Study Tour application"
         lines = [
-            "Thank you for your interest in visiting Beijing and Shandong with us! "
-            "We’ll follow up by email to confirm your interest and share details as plans take shape.",
-            f"Estimated group size · Adults — {adults} · Children — {children}",
-            "Joining the interest list does not reserve a spot. To update your details, just reply to this email.",
+            "Thank you for your interest in exploring Beijing and Shandong Province with us! "
+            "We’ll email you as we finalize the itinerary.",
+            counts,
+            "This application does not reserve a spot. To update your details, just reply to this email.",
         ]
 
     family, team, subject = _email_delivery([contact["email"]], subject)

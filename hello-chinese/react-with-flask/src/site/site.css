@@ -511,15 +511,24 @@ html[lang=zh] .hc-weekend-offer h1 {font-size:clamp(26px,8vw,40px);line-height:1
 .hc-tour-copy h3 {font-size:clamp(27px,3vw,37px);margin-block:10px;}
 .hc-tour-copy p:not(.hc-kicker) {color:var(--hc-muted);}
 .hc-tour-next {margin-top:20px;padding:19px 20px;border-left:3px solid var(--hc-red);background:#fffbf2;border-radius:0 8px 8px 0;}
+.hc-tour-destination,.hc-interest-place {text-wrap:balance;line-height:1.15;}
+.hc-tour-destination small,.hc-interest-place small {font:500 .66em/1.2 var(--font-sans);letter-spacing:normal;color:var(--hc-muted);}
+.hc-tour-destination span,.hc-interest-place span {display:inline-block;}
 .hc-tour-next .hc-tour-period {font-weight:700;color:var(--hc-green);}
 .hc-tour-next .hc-button {margin-top:15px;}
 .hc-test-center {background:#e6e9de;border-block:1px solid var(--hc-line);}
 .hc-test-inner {display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,34%);gap:30px;align-items:center;}
 .hc-test-inner h2 {font-size:clamp(36px,4vw,54px);margin:8px 0 12px;text-wrap:balance;}
 .hc-test-inner p:not(.hc-kicker) {color:var(--hc-muted);max-width:720px;}
-.hc-test-inner p + p {margin-top:1em;}
-.hc-test-inner p strong {font-weight:700;color:var(--hc-ink);}
-.hc-test-inner .hc-button {margin-top:20px;}
+.hc-test-actions {display:grid;grid-template-columns:1.3fr 1fr;max-width:564px;gap:12px;margin-top:20px;}
+.hc-test-actions .hc-button {text-wrap:balance;padding-inline:10px;}
+@media (max-width:540px), (min-width:901px) and (max-width:970px) {
+  .hc-test-actions {gap:10px;}
+  .hc-test-actions .hc-button {font-size:15px;}
+}
+@media (max-width:359px) {
+  .hc-test-actions {grid-template-columns:1fr;}
+}
 /* Shared rows keep the two translations aligned when a test name wraps. */
 .hc-test-marks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;text-align:center;}
 .hc-test-marks > div {display:grid;grid-template-rows:subgrid;grid-row:span 3;align-items:center;border:1px solid #bac9b8;border-radius:9px;background:#f8f3e8;color:var(--hc-green);padding:clamp(14px,1.6vw,22px) 9px;}

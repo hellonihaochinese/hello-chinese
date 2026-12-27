@@ -99,7 +99,6 @@
   .hc-exam-card .hc-exam-note {margin-top:16px;}
 }
 @media(max-width:500px) {
-  .hc-test-inner .hc-button {padding-inline:11px;font-size:15px;}
   .hc-exam-hero {font-size:15.5px;line-height:1.44;}
   .hc-exam-hero h1 {font-size:32px;margin-bottom:12px;}
   .hc-exam-hero .hc-button {margin-top:15px;}

@@ -296,7 +296,7 @@ function PageHeader({ title, subtitle, eyebrow, crumbs = [], crumbLabel = title,
 export function SitePrograms() {
   const c = useCopy();
   return <>
-    <PageHeader title={c("Programs", "课程")} subtitle={c("Find the right way for your child to learn.", "找到适合孩子的学习方式。")}/>
+    <PageHeader title={c("Our Learning Programs", "我们的课程")} crumbLabel={c("Programs", "课程")} subtitle={c("Find the right way for your child to learn.", "找到适合孩子的学习方式。")}/>
     <div className="hc-wrap hc-program-options">
       <article className="hc-panel">
         <h2>{c("Weekend Programs", "周末课程")}</h2>

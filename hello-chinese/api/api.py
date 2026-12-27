@@ -89,7 +89,8 @@ def send_trial_interest_email():
 
 @app.route("/study-tour-interest", methods=["POST"])
 def study_tour_interest():
-    request.max_content_length = 16 * 1024
+    # Up to 20 names and schools, including JSON-escaped Chinese characters.
+    request.max_content_length = 96 * 1024
     try:
         contact = normalize_tour_interest(request.get_json(silent=True))
     except ValueError as exc:

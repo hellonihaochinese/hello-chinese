@@ -63,6 +63,14 @@ export function CultureTimeline() {
   </section>;
 }
 
+export function TourDestination() {
+  const c = useCopy();
+  return c(
+    <><span>Beijing <small>(the capital of China)</small></span> <span>&amp; Shandong Province</span></>,
+    <>北京<small>（中国首都）</small>与山东省</>
+  );
+}
+
 export function StudyTour() {
   const c = useCopy();
   return <section id="china-study-tour" className="hc-offer-section hc-tour hc-wrap">
@@ -81,10 +89,10 @@ export function StudyTour() {
         )}</p>
         <div className="hc-tour-next">
           <p className="hc-kicker">{c("SUMMER 2027","2027 年暑期")}</p>
-          <h3>{c("Beijing & Shandong","北京与山东")}</h3>
+          <h3 className="hc-tour-destination"><TourDestination/></h3>
           <p className="hc-tour-period">{c("June–July 2027 · 13 days","2027 年 6–7 月 · 13 天")}</p>
           <p>{c("Our next journey is taking shape. Details will be shared as they are finalized.","新一年的游学正在筹备中，详细安排确认后将陆续发布。")}</p>
-          <Link className="hc-button" to="/study-tour-interest">{c("I’m Interested","我感兴趣")} →</Link>
+          <Link className="hc-button" to="/study-tour-interest" state={{returnAnchor:"china-study-tour"}}>{c("I’m Interested","我感兴趣")} →</Link>
         </div>
       </div>
     </div>
@@ -98,13 +106,14 @@ export function TestCenter() {
       <div>
         <p className="hc-kicker">{c("Chinese Proficiency Certificates","中文水平证书")}</p>
         <h2>{c("Authorized YCT & HSK Exam Services","YCT 与 HSK 考试")}</h2>
-        <p>{c("Meaningful milestones for every Chinese language learner.","让每位学习者都能看见自己的进步。")}</p>
         <p>{c(
-          <>Hello Chinese offers authorized HSK and YCT examination services. These internationally recognized Chinese proficiency tests are <strong>sponsored by the Center for Language Education and Cooperation (CLEC) under China’s Ministry of Education</strong>.</>,
-          <>你好中文提供经授权的 HSK 和 YCT 考试服务。这两项国际认可的中文水平考试<strong>由中国教育部中外语言交流合作中心（CLEC）主办</strong>。</>
+          "Hello Chinese offers authorized YCT and HSK examination services, helping learners measure their progress and earn internationally recognized Chinese proficiency certificates. Testing is open to all Chinese language learners.",
+          "你好中文提供经授权的 YCT 和 HSK 考试服务，帮助学习者了解自己的进步，获得国际认可的中文水平证书。欢迎所有中文学习者参加考试。"
         )}</p>
-        <p>{c("We welcome all Chinese language learners to take these exams, earn official certificates, and celebrate their progress.","我们欢迎所有中文学习者参加考试，获得官方证书，一起庆祝学习中的每一次进步。")}</p>
-        <Link className="hc-button hc-green" to="/yct-hsk" state={{returnAnchor:"yct-hsk"}}>{c("More Details About YCT & HSK","了解 YCT 与 HSK 详情")} →</Link>
+        <div className="hc-test-actions">
+          <Link className="hc-button hc-green" to="/yct-hsk" state={{returnAnchor:"yct-hsk"}}>{c("More Details About YCT & HSK","了解 YCT 与 HSK 详情")} →</Link>
+          <Link className="hc-button" to="/yct-hsk/inquiry" state={{returnAnchor:"yct-hsk"}}>{c("Inquire About Testing","咨询考试事宜")} →</Link>
+        </div>
       </div>
       <div className="hc-test-marks" lang="en">
         <div>
@@ -141,7 +150,7 @@ export function InOurClassroom({ detail = false }) {
         width="1620" height="1080" loading="lazy"
         alt={c("A Hello Chinese teacher points to a workbook as a child follows along with a pencil", "你好中文老师指着练习册，孩子握着铅笔跟着看")}
       />
-      <div><blockquote>{c("At Hello Chinese, everything we do begins with the child. We believe every child deserves to be seen, understood, and supported as they learn and grow in their own way.","在你好中文，我们做的每一件事都从孩子出发。我们相信，每个孩子都值得被看见、被理解，也值得在按自己的节奏学习和成长时得到支持。")}</blockquote><p>{c("Our Shared Beliefs","我们共同的教育理念")}</p><Link className="hc-text-link" to="/why-hello-chinese">{c("Explore Our Approach","了解教学理念")} →</Link></div>
+      <div><blockquote>{c("At Hello Chinese, everything we do begins with the child. We believe every child deserves to be seen, understood, and supported as they learn and grow in their own way.","在你好中文，我们做的每一件事都从孩子出发。我们相信，每个孩子都值得被看见、被理解，也值得在按自己的节奏学习和成长时得到支持。")}</blockquote><p>{c("Our Shared Beliefs","我们共同的教育理念")}</p><Link className="hc-text-link" to="/why-hello-chinese">{c("Explore Our Strengths","了解我们的教学优势")} →</Link></div>
     </div>
   </section>;
 }
