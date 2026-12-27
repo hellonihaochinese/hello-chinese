@@ -2,6 +2,8 @@
 import hashlib
 import secrets
 import unicodedata
+from contextlib import contextmanager
+from time import sleep
 
 from services import sheets_service
 from services.placement import SLOT_LABELS, YEARS_LABELS
@@ -13,6 +15,26 @@ HEADERS = [
     "Current Program", "Math Placement", "Math Grade", "Language", "RSVP Reference",
 ]
 STAFF_COLUMNS = ["Checked In", "Chinese Placement", "Math Placement Result"]
+
+
+class PlacementStorageError(RuntimeError):
+    """Only expose a fixed step and numeric provider status to the log."""
+
+    def __init__(self, step, cause=None):
+        super().__init__(step)
+        self.step = step
+        status = getattr(getattr(cause, "resp", None), "status", None)
+        self.status = status if isinstance(status, int) else None
+        self.transient = (isinstance(cause, (TimeoutError, ConnectionError)) or
+                          self.status in (408, 429, 500, 502, 503, 504))
+
+
+@contextmanager
+def _step(name):
+    try:
+        yield
+    except Exception as exc:
+        raise PlacementStorageError(name, exc) from exc
 
 
 def _reservation_id(data):
@@ -42,48 +64,63 @@ def _placement_row(data, reference):
 
 def append_placement_registration(data):
     """True for a new save, False for a duplicate. Errors never imply success."""
-    sheet = sheets_service._sheets()
-    if not sheet:
-        raise RuntimeError("Placement storage unavailable.")
-    workbook = sheets_service.SHEET_ID
+    # Reuse BOTH identifiers across one transient retry. The second attempt
+    # checks for a committed row first, even if the first response was lost.
     key = _reservation_id(data)
+    reference = "HC_RSVP_" + secrets.token_hex(12)
+    try:
+        return _save(data, key, reference)
+    except PlacementStorageError as exc:
+        if not exc.transient:
+            raise
+    sleep(1)
+    return _save(data, key, reference)
+
+
+def _save(data, key, reference):
+    with _step("connect"):
+        sheet = sheets_service._sheets()
+        if not sheet:
+            raise RuntimeError("Placement storage unavailable.")
+    workbook = sheets_service.SHEET_ID
 
     def status():
-        meta = sheet.get(
-            spreadsheetId=workbook,
-            fields="sheets(properties(sheetId,title)),namedRanges(namedRangeId,name)",
-        ).execute()
-        tab_id = next((s["properties"]["sheetId"] for s in meta["sheets"]
-                       if s["properties"]["title"] == TAB), None)
-        saved = next((r["name"] for r in meta.get("namedRanges", [])
-                      if r["namedRangeId"] == key), None)
-        return tab_id, saved
+        with _step("lookup"):
+            meta = sheet.get(
+                spreadsheetId=workbook,
+                fields="sheets(properties(sheetId,title)),namedRanges(namedRangeId,name)",
+            ).execute()
+            tab_id = next((s["properties"]["sheetId"] for s in meta["sheets"]
+                           if s["properties"]["title"] == TAB), None)
+            saved = next((r["name"] for r in meta.get("namedRanges", [])
+                          if r["namedRangeId"] == key), None)
+            return tab_id, saved
 
     tab_id, existing = status()
     if existing:
-        return False
+        return existing == reference
     if tab_id is None:
         try:
             result = sheet.batchUpdate(spreadsheetId=workbook, body={"requests": [
                 {"addSheet": {"properties": {"title": TAB, "gridProperties": {"frozenRowCount": 1}}}}
             ]}).execute()
             tab_id = result["replies"][0]["addSheet"]["properties"]["sheetId"]
-        except Exception:
+        except Exception as exc:
             # A second worker may have created the tab between GET and addSheet.
             tab_id, existing = status()
             if existing:
-                return False
+                return existing == reference
             if tab_id is None:
-                raise
+                raise PlacementStorageError("create_tab", exc) from exc
 
-    rows = sheet.values().get(spreadsheetId=workbook, range=f"'{TAB}'!A1:T1").execute().get("values")
+    with _step("read_header"):
+        rows = sheet.values().get(spreadsheetId=workbook, range=f"'{TAB}'!A1:T1").execute().get("values")
     if rows and rows[0][:len(HEADERS)] != HEADERS:
-        raise RuntimeError("Unexpected placement sheet columns.")
+        raise PlacementStorageError("header_mismatch")
 
     # A deterministic namedRangeId is unique across the workbook. Sheets rejects
     # an existing ID and commits the marker and row atomically, even for two
     # simultaneous submissions. The name identifies this particular write.
-    reference = "HC_RSVP_" + secrets.token_hex(12)
     requests = [{"addNamedRange": {"namedRange": {
         "namedRangeId": key, "name": reference,
         "range": {"sheetId": tab_id, "startRowIndex": 0, "endRowIndex": 1,
@@ -105,11 +142,11 @@ def append_placement_registration(data):
     }})
     try:
         sheet.batchUpdate(spreadsheetId=workbook, body={"requests": requests}).execute()
-    except Exception:
+    except Exception as exc:
         # Distinguish a racing duplicate from our own successful but timed-out
         # request. Only the owner of the saved reference sends the two emails.
         _, saved = status()
         if not saved:
-            raise
+            raise PlacementStorageError("write", exc) from exc
         return saved == reference
     return True

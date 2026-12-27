@@ -133,6 +133,10 @@ def _receipt_html(template, fields, *, html_fields=()):
     return re.sub(r"{{\w+}}", substitute, template)
 
 
+class StagingEmailMismatch(RuntimeError):
+    """The test inbox is configured, but the supplied address is different."""
+
+
 def _email_delivery(recipients, subject):
     """Keep test sends confined to a single authorized test inbox.
     Fail closed for the known staging frontend even if APP_ENV was omitted.
@@ -152,9 +156,10 @@ def _email_delivery(recipients, subject):
     current_sheet = os.getenv("SHEET_ID", "").strip()
     if not test_sheet or test_sheet != current_sheet:
         raise RuntimeError("Staging test spreadsheet ID is missing or does not match SHEET_ID.")
-    if (not test_email or not recipients or not isinstance(recipients[0], str) or
-            recipients[0].strip().casefold() != test_email.casefold()):
-        raise RuntimeError("Staging registration is restricted to the configured test email.")
+    if not test_email or not recipients or not isinstance(recipients[0], str):
+        raise RuntimeError("Staging email destination unavailable.")
+    if recipients[0].strip().casefold() != test_email.casefold():
+        raise StagingEmailMismatch("Staging registration is restricted to the configured test email.")
     # Do not include the real notification address in a staging send or reply-to.
     return [test_email], [test_email], "[STAGING TEST] " + subject
 

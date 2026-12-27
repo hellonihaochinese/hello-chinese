@@ -47,6 +47,10 @@ export default function PlacementPage() {
   const main = useRef(null);
   const busy = useRef(false);
   const errors = attempted ? placementErrors(values, lang) : {};
+  if (problem === "placement_test_email") {
+    errors.email = c("This test site only accepts the designated test email. Check the address and try again.",
+                     "测试站只接受指定的测试邮箱。请检查邮箱地址后再提交。");
+  }
   const focus = selector => requestAnimationFrame(() => {
     const target = main.current?.querySelector(selector);
     target?.focus({preventScroll:true});
@@ -93,9 +97,9 @@ export default function PlacementPage() {
       setValues({});
       focus("h1");
     } catch (err) {
-      setProblem(err.status || 500);
+      setProblem(err.code || err.status || "connection");
       if (err.status === 410) setEditing(true);
-      focus(".hc-placement-problem");
+      focus(err.code === "placement_test_email" ? 'input[name="email"]' : ".hc-placement-problem");
     } finally {
       busy.current = false;
       setSending(false);
@@ -134,13 +138,16 @@ export default function PlacementPage() {
               </div>}
             <PlacementFields values={values} errors={errors} onChange={(key,value) => {
               setValues(previous => ({...previous,[key]:value}));
-              setProblem(null);
+              if (problem !== "placement_test_email" || key === "email") setProblem(null);
             }}/>
-            {problem && <p className="hc-placement-problem" tabIndex={-1} role="alert">
+            {problem && problem !== "placement_test_email" && <p className="hc-placement-problem" tabIndex={-1} role="alert">
               {problem === "preview" ? c("Preview complete. No reservation was made.", "预览完成，未创建预约。")
                 : problem === 410 ? c("This session is closed. Please choose another time or contact ", "该场次已停止预约。请更换时段或联系 ")
                 : problem === 400 ? c("Please check your details and try again. For help, contact ", "请核对信息后重试。如需帮助，请联系 ")
-                : c("We couldn’t confirm your reservation. Please try again or contact ", "暂时无法确认预约。请重试或联系 ")}{problem !== "preview" && contact}
+                : problem === "placement_unavailable" ? c("Reservations are temporarily unavailable. Nothing was submitted. Please contact ", "预约服务暂时不可用，本次未提交。请联系 ")
+                : problem === "placement_storage" ? c("We couldn’t verify your reservation. Please keep your session and contact ", "系统暂时无法核实预约。请保留所选场次并联系 ")
+                : problem === "connection" ? c("We didn’t receive a response. Check your connection and retry with the same child and session, or contact ", "未收到服务器回复。请检查网络，保留相同的孩子姓名和场次重试，或联系 ")
+                : c("We couldn’t confirm your reservation. Retry shortly with the same child and session, or contact ", "暂时无法确认预约。请保留相同的孩子姓名和场次，稍后重试，或联系 ")}{problem !== "preview" && contact}
             </p>}
             <button type="submit" className="hc-button hc-placement-cta" disabled={sending}>
               {sending ? c("Confirming…", "正在提交…") : c("Confirm RSVP →", "确认预约 →")}

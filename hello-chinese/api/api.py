@@ -6,8 +6,9 @@ from services.lunar_new_year import EventClosed, normalize_event_registration
 from services.trial_interest import normalize_dated_trial, normalize_trial_interest
 from services.placement import PlacementClosed, normalize_placement
 from services.placement_email import send_placement_confirmation, send_placement_notification
-from services.placement_sheet import append_placement_registration
+from services.placement_sheet import PlacementStorageError, append_placement_registration
 from services.email_service import (
+    StagingEmailMismatch,
     check_event_destination,
     send_event_registration_email,
     send_saturday_interest_email,
@@ -225,10 +226,24 @@ def placement_rsvp():
     try:
         # Apply the same staging inbox and test-sheet restrictions before any write.
         check_event_destination(data["email"])
-        created = append_placement_registration(data)
+    except StagingEmailMismatch:
+        app.logger.warning("Placement RSVP blocked step=test_email")
+        return jsonify(code="placement_test_email", error="Use the designated test email."), 403
     except Exception:
-        app.logger.error("Placement registration could not be saved")
-        return jsonify(error="Could not save your RSVP. Please try again or contact Hello Chinese."), 503
+        app.logger.error("Placement RSVP blocked step=destination")
+        return jsonify(code="placement_unavailable", error="RSVP service unavailable."), 503
+
+    try:
+        created = append_placement_registration(data)
+    except PlacementStorageError as exc:
+        # Provider messages can contain request URLs, sheet IDs or family details.
+        app.logger.error("Placement RSVP failed step=%s status=%s cause=%s",
+                         exc.step, exc.status, type(exc.__cause__).__name__)
+        code = "placement_busy" if exc.transient else "placement_storage"
+        return jsonify(code=code, error="Could not verify your RSVP."), 503
+    except Exception as exc:
+        app.logger.error("Placement RSVP failed step=save cause=%s", type(exc).__name__)
+        return jsonify(code="placement_storage", error="Could not verify your RSVP."), 503
 
     def deliver(send, recipient):
         try:

@@ -38,6 +38,7 @@ class PlacementTest(unittest.TestCase):
         self.enterContext(patch("api.normalize_placement", side_effect=lambda d: normalize_placement(d, NOW)))
         self.delivery = self.enterContext(patch("resend.Emails.send"))
         self.provider = self.enterContext(patch("services.sheets_service._sheets"))
+        self.sleep = self.enterContext(patch("services.placement_sheet.sleep"))
         self.sheet = self.provider.return_value
         self.lookup = self.sheet.get.return_value.execute
         self.lookup.return_value = snapshot()
@@ -166,17 +167,68 @@ class PlacementTest(unittest.TestCase):
             "APP_ENV": "staging", "STAGING_EMAIL_ENABLED": "true",
             "STAGING_TEST_EMAIL": "safe@example.org", "STAGING_TEST_SHEET_ID": "trial", "SHEET_ID": "trial",
         }):
-            with self.assertLogs("api", "ERROR"):
-                self.assertEqual(self.post().status_code, 503)
+            with self.assertLogs("api", "WARNING") as captured:
+                result = self.post()
+            self.assertEqual((result.status_code, result.json["code"]), (403, "placement_test_email"))
+            self.assertNotIn("example.org", str(captured.output) + result.text)
+            with patch.dict(os.environ, {"STAGING_TEST_EMAIL": ""}), self.assertLogs("api", "ERROR"):
+                result = self.post()
+                self.assertEqual((result.status_code, result.json["code"]), (503, "placement_unavailable"))
             self.provider.assert_not_called()
             self.assertEqual(self.post(email="safe@example.org").status_code, 200)
             for call in self.delivery.call_args_list:
                 self.assertEqual(call.args[0]["to"], ["safe@example.org"])
 
+    def test_temporary_read_outage_retries_once_for_kindergarten(self):
+        self.lookup.side_effect = [ConnectionError(), snapshot()]
+        result = self.post(date="2027-01-17", grade="Kindergarten", mathGrade="Kindergarten")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(self.row()[9], "Kindergarten")
+        self.assertEqual(self.row()[14], "Kindergarten")
+        self.sleep.assert_called_once()
+        self.assertEqual(self.batch.call_count, 1)
+        self.assertEqual(self.delivery.call_count, 2)
+
+    def test_one_retry_preserves_same_reference_and_prevents_duplicate_mail(self):
+        # The write committed, but both its response and the immediate check were lost.
+        def lookup():
+            if self.lookup.call_count == 1:
+                return snapshot()
+            if self.lookup.call_count == 2:
+                raise TimeoutError()
+            return snapshot(self.requests()[0]["addNamedRange"]["namedRange"])
+        self.lookup.side_effect = lookup
+        self.batch.return_value.execute.side_effect = TimeoutError()
+        self.assertTrue(self.post().json["emailSent"])
+        self.assertTrue(self.post().json["duplicate"])
+        self.assertEqual(self.batch.call_count, 1)
+        self.assertEqual(self.delivery.call_count, 2)
+
+    def test_temporary_write_failure_rechecks_before_retry(self):
+        self.batch.return_value.execute.side_effect = [TimeoutError(), {}]
+        self.assertTrue(self.post().json["emailSent"])
+        self.assertEqual(self.batch.call_count, 2)
+        self.assertEqual(self.batch.call_args_list[0], self.batch.call_args_list[1])
+        self.assertEqual(self.delivery.call_count, 2)
+
+    def test_failure_is_bounded_and_anonymous(self):
+        self.headers.side_effect = TimeoutError("private family@example.org")
+        with self.assertLogs("api", "ERROR") as captured:
+            result = self.post()
+        self.assertEqual((result.status_code, result.json["code"]), (503, "placement_busy"))
+        self.assertEqual(self.headers.call_count, 2)
+        self.assertIn("step=read_header", str(captured.output))
+        self.assertNotIn("example.org", str(captured.output) + result.text)
+        self.batch.assert_not_called()
+        self.delivery.assert_not_called()
+
     def test_storage_failure_blocks_delivery_mail_failure_preserves_booking(self):
         self.headers.return_value = {"values": [["Staff notes"]]}
-        with self.assertLogs("api", "ERROR"):
-            self.assertEqual(self.post().status_code, 503)
+        with self.assertLogs("api", "ERROR") as captured:
+            result = self.post()
+        self.assertEqual((result.status_code, result.json["code"]), (503, "placement_storage"))
+        self.assertIn("step=header_mismatch", str(captured.output))
+        self.sleep.assert_not_called()
         self.batch.assert_not_called()
         self.headers.return_value = {"values": [HEADERS]}
         self.batch.return_value.execute.side_effect = RuntimeError("private provider details")

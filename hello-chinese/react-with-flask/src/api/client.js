@@ -16,6 +16,10 @@ export async function apiRequest(endpoint, options = {}) {
     if (!response.ok) {
         const error = new Error(`API Error: ${response.status}`);
         error.status = response.status;
+        if (response.headers.get("content-type")?.includes("application/json")) {
+            const body = await response.json().catch(() => null);
+            if (typeof body?.code === "string") error.code = body.code;
+        }
         throw error;
     }
 
