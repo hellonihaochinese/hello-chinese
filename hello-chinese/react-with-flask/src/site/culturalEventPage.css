@@ -1,35 +1,152 @@
 .hc-wrap.hc-recap {
-  max-width:1080px;
-  padding-block:clamp(16px, 3.5vw, 44px) clamp(24px, 4vw, 52px);
+  --recap-gap:clamp(24px,3.1vw,38px);
+  max-width:1110px;
+  padding-block:clamp(10px,1.8vw,24px) var(--recap-gap);
+  font-size:clamp(17px,1.5vw,18px);
+  line-height:1.58;
+  overflow-wrap:anywhere;
 }
-.hc-recap .hc-text-link {display:inline-flex;align-items:center;min-height:44px;}
+.hc-recap .hc-text-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-size:16px;
+}
+.hc-recap .hc-text-link:hover {text-decoration:underline;text-underline-offset:4px;}
+.hc-recap header {margin:10px 0 var(--recap-gap);}
+.hc-recap h1 {font-size:clamp(36px,4.1vw,54px);text-wrap:balance;}
+.hc-recap h1:focus {outline:none;}
+.hc-recap .hc-event-edition {color:var(--hc-red);}
+.hc-recap .hc-recap-meta {
+  display:flex;
+  align-items:center;
+  gap:8px 16px;
+  margin-top:14px;
+  color:var(--hc-green);
+  font-size:17px;
+  font-weight:600;
+  line-height:1.35;
+}
+.hc-recap-meta > * {display:flex;align-items:flex-start;gap:7px;}
+.hc-recap-meta time {flex:none;color:var(--hc-red);}
+.hc-recap-meta span {padding-left:16px;border-left:1px solid #bfb198;text-wrap:pretty;}
+.hc-recap-meta svg {
+  width:1.12em;
+  height:1.12em;
+  flex:none;
+  margin-top:.1em;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+/* Keep all four original photos visible, including both halves of the portrait collage. */
 .hc-recap-grid {
   display:grid;
-  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
-  column-gap:clamp(30px,5vw,68px);
-  row-gap:24px;
-  margin-block:24px 40px;
+  grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
+  gap:clamp(24px,4vw,50px);
   align-items:center;
+  padding-top:var(--recap-gap);
+  border-top:1px solid var(--hc-line);
 }
-.hc-recap-grid > header {align-self:end;}
-.hc-recap-grid .hc-event-date {font-size:16px;letter-spacing:.04em;}
-.hc-recap h1 {font-size:clamp(36px,4.3vw,58px);text-wrap:balance;overflow-wrap:anywhere;}
-.hc-recap h1:focus {outline:none;}
-.hc-recap .hc-recap-place {font-size:18px;font-weight:600;color:var(--hc-green);margin-top:12px;text-wrap:pretty;}
 .hc-recap-grid > img {
-  grid-column:2;grid-row:1/3;justify-self:center;
-  display:block;max-width:100%;height:auto;max-height:540px;
-  border-radius:10px;box-shadow:0 3px 16px rgba(32,32,31,.1);
+  grid-column:2;
+  grid-row:1;
+  justify-self:center;
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:510px;
+  background:#fffdf8;
+  padding:6px;
+  border:1px solid var(--hc-line);
+  border-radius:10px;
 }
-.hc-recap-story {align-self:start;font-size:18px;line-height:1.6;overflow-wrap:anywhere;text-wrap:pretty;}
-.hc-recap-story p+p {margin-top:12px;color:var(--hc-muted);}
-.hc-recap-nav {display:flex;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--hc-line);padding-top:12px;}
+.hc-recap-story p {text-wrap:pretty;}
+.hc-recap-story p:first-child {
+  font:600 clamp(23px,2.1vw,28px)/1.3 var(--font-serif);
+  color:var(--hc-green);
+  letter-spacing:-.01em;
+}
+.hc-recap-story p+p {margin-top:14px;color:#514d44;}
+.hc-recap h2 {
+  font-size:clamp(30px,3vw,38px);
+  color:var(--hc-green);
+  text-wrap:balance;
+}
+.hc-recap-highlights {margin-block:var(--recap-gap);}
+.hc-recap-highlights h2 {display:flex;align-items:center;gap:12px;}
+.hc-recap-highlights h2::after {
+  content:"";
+  flex:1;
+  border-top:1px solid var(--hc-line);
+  margin-left:6px;
+}
+.hc-recap-highlights svg {width:1.22em;flex:none;color:var(--hc-red);}
+.hc-recap-highlights ul {
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 40px;
+  margin:18px 0 0;
+  padding:0;
+}
+.hc-recap-highlights li {position:relative;padding-left:22px;line-height:1.42;text-wrap:pretty;}
+.hc-recap-highlights li::before {
+  content:"";
+  position:absolute;
+  top:.52em;
+  left:4px;
+  width:7px;
+  height:7px;
+  transform:rotate(45deg);
+  background:var(--hc-red);
+}
+.hc-recap-closing {
+  padding:clamp(20px,2.5vw,32px);
+  background:linear-gradient(95deg,#fffaf0 10%,#fffaf0ed 60%,#fffaf05c),url(/assets/bg-wide-2.png) right bottom/cover;
+  border-left:3px solid var(--hc-green);
+  border-radius:0 10px 10px 0;
+}
+.hc-recap-closing p,.hc-recap-closing ul {max-width:78ch;text-wrap:pretty;}
+.hc-recap-closing p {margin-top:12px;}
+.hc-recap-closing ul {padding-left:1.3em;margin-top:6px;}
+.hc-recap-closing li {padding-left:4px;}
+.hc-recap-closing li+li {margin-top:6px;}
+.hc-recap-closing li::marker {color:var(--hc-red);}
+.hc-recap-closing ul+p {color:var(--hc-green);font-weight:600;}
+.hc-recap-nav {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  margin-top:var(--recap-gap);
+  padding-top:12px;
+  border-top:1px solid var(--hc-line);
+}
 .hc-recap-later {margin-left:auto;}
-@media(max-width:800px) {
-  .hc-wrap.hc-recap {max-width:600px;}
-  .hc-recap-grid {grid-template-columns:minmax(0,1fr);gap:18px;margin-block:14px 26px;}
-  .hc-recap-grid > img {grid-column:auto;grid-row:auto;}
-  .hc-recap h1 {font-size:clamp(32px,7.2vw,44px);}
-  .hc-recap .hc-recap-place {font-size:16px;margin-top:8px;}
-  .hc-recap-story {font-size:17px;}
+.hc-recap:lang(zh) {line-height:1.8;}
+.hc-recap:lang(zh) :is(h1,h2) {line-height:1.3;letter-spacing:0;}
+.hc-recap:lang(zh) .hc-recap-story p:first-child {font:600 clamp(19px,1.7vw,22px)/1.65 var(--font-zh);}
+@media(max-width:900px) {
+  .hc-wrap.hc-recap {max-width:680px;}
+  .hc-recap header {margin-block:4px 18px;}
+  .hc-recap-grid {grid-template-columns:minmax(0,1fr);gap:18px;padding:0;border:0;}
+  .hc-recap-grid > img {grid-column:auto;max-height:clamp(345px,78vw,470px);}
+  .hc-recap h1 {font-size:clamp(33px,7.1vw,46px);}
+  .hc-recap .hc-recap-meta {font-size:16px;margin-top:12px;}
+  .hc-recap-highlights ul {column-gap:22px;}
+  .hc-recap-closing {
+    background:linear-gradient(#fffaf0 max(0%, 100% - 195px),#fffaf0b3),url(/assets/bg-wide-2.png) right bottom/auto 200px no-repeat #fffaf0;
+  }
+}
+@media(max-width:650px) {
+  .hc-recap .hc-recap-meta {flex-direction:column;align-items:start;gap:6px;}
+  .hc-recap-meta span {padding-left:0;border-left:0;}
+  .hc-recap .hc-text-link {font-size:15px;}
+}
+@media(max-width:540px) {
+  .hc-recap-highlights ul {grid-template-columns:minmax(0,1fr);margin-top:14px;}
 }

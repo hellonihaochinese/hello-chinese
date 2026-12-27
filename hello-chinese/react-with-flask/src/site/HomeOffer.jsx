@@ -12,8 +12,8 @@ const useCopy = () => { const {lang} = useLanguage(); return (en,zh) => lang ===
 const titleDashes = <span className="hc-title-dashes">--</span>;
 
 export function EventTitle({ title }) {
-  const [name, edition] = title.split(" -- ");
-  return edition ? <>{name} <span className="hc-event-edition">{titleDashes} {edition}</span></> : name;
+  const [name, edition] = title.split(" — ");
+  return edition ? <>{name} <span className="hc-event-edition">— {edition}</span></> : name;
 }
 
 export function CultureTimeline() {
@@ -37,7 +37,7 @@ export function CultureTimeline() {
           <div className="hc-event-copy">
             <p className="hc-event-date">{c(event.date,event.dateZh)}</p>
             <h3>{c(<EventTitle title={event.title}/>,event.zh)}</h3>
-            <p className="hc-event-place">{event.location}</p>
+            <p className="hc-event-place">{c(event.location, event.locationZh)}</p>
           </div>
           <span className="hc-event-chevron" aria-hidden="true"/>
         </Link>

@@ -58,8 +58,8 @@ const publicPages = {
 for (const event of pastEvents) {
   const venue = (event.location === "Washington, DC" ? "in " : "at ") + event.location;
   publicPages["/events/" + event.slug] = page(
-    event.title.replace(" -- ", " · "),
-    "See photos and highlights from our " + event.date + " cultural event " + venue + ".",
+    event.title,
+    "See photos and highlights from our cultural event " + venue + " (" + event.date + ").",
     event.zh, "回顾你好中文" + event.dateZh + "的" + event.zh + "，查看现场照片和活动亮点。");
 }
 

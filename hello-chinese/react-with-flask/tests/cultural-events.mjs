@@ -6,24 +6,24 @@ import { createServer } from "vite";
 
 const events = [
   {
-    slug: "first-cultural-celebration", image: "hc-event-2023.webp", venue: "Washington, DC",
-    en: ["August 2023", "Calligraphy, acrobatics, tea and Chinese food brought more than 12 families together."],
-    zh: ["2023 年 8 月", "12 余组家庭共同体验书法、杂技、茶艺与中国美食。"],
+    slug: "first-cultural-celebration", image: "hc-event-2023.webp", dateTime: "2023-08", count: 8,
+    en: ["August 2023", "Washington, DC", "Our First Chinese Cultural Celebration", "13 student families", "Community Impact"],
+    zh: ["2023 年 8 月", "华盛顿特区", "我们的首场中华文化庆典", "13 组学生家庭", "社区影响"],
   },
   {
-    slug: "year-of-the-dragon", image: "hc-event-2024.webp", venue: "Martin Luther King Jr. Memorial Library, DC",
-    en: ["February 2024", "Over 30 families and 100 attendees explored Hanfu, traditional clay art, zodiac stories and calligraphy."],
-    zh: ["2024 年 2 月", "30 余组家庭、100 余位来宾体验汉服、传统泥塑、生肖故事与书法。"],
+    slug: "year-of-the-dragon", image: "hc-event-2024.webp", dateTime: "2024-02-11", count: 7,
+    en: ["February 11, 2024", "Martin Luther King Jr. Memorial Library, Washington, DC", "Lunar New Year Celebration — Year of the Dragon", "30 student families", "Community Impact"],
+    zh: ["2024 年 2 月 11 日", "华盛顿特区 · 马丁·路德·金纪念图书馆", "龙年新春庆典", "30 组学生家庭", "社区影响"],
   },
   {
-    slug: "lunar-new-year-grand-opening", image: "hc-event-2026.webp", venue: "The Yard, Washington, DC",
-    en: ["February 2026", "We celebrated the Lunar New Year in our new home with our Hello Chinese community."],
-    zh: ["2026 年 2 月", "我们与你好中文大家庭在自己的新家共同庆祝春节。"],
+    slug: "lunar-new-year-grand-opening", image: "hc-event-2026.webp", dateTime: "2026-02", count: 6,
+    en: ["February 2026", "The Yard, Washington, DC", "Lunar New Year Family Day — Year of the Horse", "Lunar New Year gift packages for every family", "A New Chapter for Hello Chinese"],
+    zh: ["2026 年 2 月", "华盛顿特区 · The Yard", "马年新春家庭日", "为每个家庭准备的新春礼包", "你好中文的新篇章"],
   },
   {
-    slug: "terracotta-warriors", image: "hc-event-embassy.webp", venue: "Embassy of the People's Republic of China, Washington, DC",
-    en: ["April 2026", "Our teaching team supported a special cultural event celebrating Chinese history and heritage."],
-    zh: ["2026 年 4 月", "你好中文教师团队助力中国历史与文化遗产特色活动。"],
+    slug: "terracotta-warriors", image: "hc-event-embassy.webp", dateTime: "2026-05-02", count: 4,
+    en: ["May 2, 2026", "Embassy of the People's Republic of China, Washington, DC", "Exploring the Terracotta Warriors", "Smithsonian Institution", "Terracotta Warriors Conservation Workshop"],
+    zh: ["2026 年 5 月 2 日", "华盛顿特区 · 中华人民共和国驻美利坚合众国大使馆", "探秘秦始皇兵马俑", "史密森学会", "兵马俑保护与修复工作坊"],
   },
 ];
 
@@ -46,22 +46,31 @@ try {
     const rows = [...timeline.matchAll(/<li\b[^>]*>(.*?)<\/li>/gs)];
     assert.equal(rows.length, events.length);
     for (const [i, event] of events.entries()) {
-      const [date, description] = event[lang];
+      const [date, venue, expectedTitle, description, heading] = event[lang];
       const path = "/events/" + event.slug;
       const links = [...rows[i][1].matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
       assert.equal(links.length, 1, path);
       const [, href, card] = links[0];
       assert.equal(href, path);
       const title = text(card.match(/<h3\b[^>]*>(.*?)<\/h3>/s)?.[1] ?? "");
-      assert.ok(title, path);
+      assert.equal(title, expectedTitle, path);
       assert.ok(!text(home).includes(description), "Homepage should omit " + description);
       const page = render(href);
       assert.equal(text(page.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? ""), title, path);
       assert.ok(text(page).includes(description), description);
+      assert.ok(page.includes('<time dateTime="' + event.dateTime + '"'), date);
+      assert.doesNotMatch(text(page), /April 2026|2026 年 4 月|Grand Opening|Over 30 families|more than 12 families/);
+      const headings = [...page.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/gs)].map(match => text(match[1]));
+      assert.deepEqual(headings, [lang === "zh" ? "活动亮点" : "Event Highlights", heading]);
+      const counts = [...page.matchAll(/<ul\b[^>]*>(.*?)<\/ul>/gs)].map(match => match[1].match(/<li\b/g)?.length);
+      assert.deepEqual(counts, event.slug === "terracotta-warriors" ? [4, 3] : [event.count]);
+      const adjacent = [events[i - 1], events[i + 1]].filter(Boolean);
+      assert.deepEqual([...page.matchAll(/href="\/events\/([^"]+)"/g)].map(m => m[1]), adjacent.map(other => other.slug));
+      for (const other of adjacent) assert.ok(text(page).includes(other[lang][0]));
       assert.match(page, /href="\/#cultural-events"/);
       for (const html of [card, page]) {
         assert.ok(text(html).includes(date), date);
-        assert.ok(text(html).includes(event.venue), event.venue);
+        assert.ok(text(html).includes(venue), venue);
         assert.ok(html.match(/<img\b[^>]*>/g)?.some(img => img.includes("/assets/" + event.image)), event.image);
       }
     }
