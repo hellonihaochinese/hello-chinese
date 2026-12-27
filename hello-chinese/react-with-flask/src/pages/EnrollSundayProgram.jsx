@@ -54,7 +54,7 @@ function EnrollSundayProgram() {
       <section className="enroll-header">
         <div className="enroll-header__inner">
           <div className="enroll-back">
-            <NavLink to="/" className="enroll-back__link">{t("enrollCommon.backToPrograms")}</NavLink>
+            <NavLink to="/programs" className="enroll-back__link">{t("enrollCommon.backToPrograms")}</NavLink>
           </div>
           <span className="enroll-badge enroll-badge--live">{t("enrollCommon.nowEnrolling")}</span>
           {childNo > 1 && (

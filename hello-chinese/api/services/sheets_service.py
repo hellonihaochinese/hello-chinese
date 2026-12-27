@@ -1,4 +1,6 @@
+import hashlib
 import json
+import secrets
 import logging
 import os
 from datetime import datetime, timezone
@@ -110,9 +112,12 @@ def _ensure_tab(sheets, tab):
     meta = sheets.get(spreadsheetId=SHEET_ID, fields="sheets.properties.title").execute()
     titles = [s["properties"]["title"] for s in meta.get("sheets", [])]
     if tab not in titles:
+        properties = {"title": tab}
+        if tab == SUNDAY_TAB:
+            properties["gridProperties"] = {"columnCount": len(SUNDAY_HEADERS)}
         sheets.batchUpdate(
             spreadsheetId=SHEET_ID,
-            body={"requests": [{"addSheet": {"properties": {"title": tab}}}]},
+            body={"requests": [{"addSheet": {"properties": properties}}]},
         ).execute()
         logger.info("Sheets: created tab %s", tab)
 
@@ -142,16 +147,27 @@ def _append(sheets, tab, headers, rows, *, raw=False):
     ).execute()
 
 
-def _append_sunday_and_event(sheets, rows, event_row):
+def _append_sunday_and_event(sheets, rows, event_row, key):
     """Append both sets of rows in one atomic Sheets batch, rather than risk
     recording tuition but losing the accompanying family RSVP."""
     for tab, headers in ((SUNDAY_TAB, SUNDAY_HEADERS), (EVENT_TAB, EVENT_HEADERS)):
         _ensure_tab(sheets, tab)
         _ensure_headers(sheets, tab, headers)
-    meta = sheets.get(spreadsheetId=SHEET_ID,
-                      fields="sheets.properties(sheetId,title)").execute()
-    ids = {sheet["properties"]["title"]: sheet["properties"]["sheetId"]
-           for sheet in meta.get("sheets", [])}
+
+    def status():
+        meta = sheets.get(
+            spreadsheetId=SHEET_ID,
+            fields="sheets(properties(sheetId,title)),namedRanges(namedRangeId,name)",
+        ).execute()
+        ids = {s["properties"]["title"]: s["properties"]["sheetId"] for s in meta["sheets"]}
+        saved = next((r["name"] for r in meta.get("namedRanges", [])
+                      if r["namedRangeId"] == key), None)
+        return ids, saved
+
+    ids, existing = status()
+    if existing:
+        return False
+
     def cell(value):
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             return {"userEnteredValue": {"numberValue": value}}
@@ -162,7 +178,22 @@ def _append_sunday_and_event(sheets, rows, event_row):
                          "fields": "userEnteredValue"}}
         for tab, tab_rows in ((SUNDAY_TAB, rows), (EVENT_TAB, [event_row]))
     ]
-    sheets.batchUpdate(spreadsheetId=SHEET_ID, body={"requests": requests}).execute()
+    # The unique retry marker and both sets of rows are one atomic commit.
+    reference = "HC_SUNDAY_" + secrets.token_hex(12)
+    requests.append({"addNamedRange": {"namedRange": {
+        "namedRangeId": key, "name": reference,
+        "range": {"sheetId": ids[SUNDAY_TAB], "startRowIndex": 0, "endRowIndex": 1,
+                  "startColumnIndex": 0, "endColumnIndex": 1},
+    }}})
+    try:
+        sheets.batchUpdate(spreadsheetId=SHEET_ID, body={"requests": requests}).execute()
+    except Exception:
+        # A concurrent submission may have won, or only our response was lost.
+        _, saved = status()
+        if not saved:
+            raise
+        return saved == reference
+    return True
 
 
 def append_event_registration(payload):
@@ -276,8 +307,18 @@ def append_sunday_registration(payload):
                  parent.get("name", ""), parent.get("email", ""),
                  event["eventDate"], "Yes" if event["attending"] else "No",
                  event["adults"], event["children"], event["total"]]
-    _append_sunday_and_event(sheets, rows, event_row)
-    logger.info("Sheets: appended %s row(s) for %s", len(rows), parent.get("email"))
+    # The same draft can be retried in a different language. Use ISO due
+    # dates rather than translated labels, keeping financial choices distinct.
+    attempt = dict(payload)
+    attempt.pop("language", None)
+    if payment.get("method") == "plan":
+        attempt["payment"] = {"method": "plan", "installments": [
+            [item.get("iso") or item.get("due"), item["amount"]]
+            for item in payment["installments"]
+        ]}
+    receipt = json.dumps(attempt, sort_keys=True, separators=(",", ":")).encode()
+    key = "hc_sunday_" + hashlib.sha256(receipt).hexdigest()
+    return _append_sunday_and_event(sheets, rows, event_row, key)
 
 
 def append_saturday_interest(payload):

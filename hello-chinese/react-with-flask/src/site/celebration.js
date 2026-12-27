@@ -1,12 +1,6 @@
 import { FESTIVAL_DATE } from "../data/enrollment";
 
-// Match the server's event date even if a family visits from another time zone.
-export function celebrationOpen(now = new Date()) {
-  const eastern = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
-  });
-  return eastern.format(now) <= FESTIVAL_DATE;
-}
+export { festivalOpen as celebrationOpen } from "../data/enrollment";
 
 export function familyRegistration(data, language) {
   const field = name => data.get(name).trim();

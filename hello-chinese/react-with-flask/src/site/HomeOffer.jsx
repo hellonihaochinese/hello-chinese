@@ -1,3 +1,4 @@
+import { useSchoolDay } from "../data/useSchoolDay";
 import logo from "../assets/logo-panda.png";
 import { celebrationOpen } from "./celebration";
 import { Link } from "react-router-dom";
@@ -17,7 +18,7 @@ export function EventTitle({ title }) {
 
 export function CultureTimeline() {
   const c = useCopy();
-  const open = celebrationOpen();
+  const open = celebrationOpen(useSchoolDay());
   return <section id="cultural-events" className="hc-offer-section hc-culture">
     <div className="hc-wrap"><div className="hc-offer-title"><h2>{c("Our Chinese Cultural Events","我们的中华文化活动")}</h2><p>{c("Bringing culture into students’ lives to be seen, experienced, and truly understood.","让文化走进孩子的生活，被看见、被体验，也被真正理解。")}</p></div>
     {/* Improve contrast in the two small archival photos without regenerating faces. */}

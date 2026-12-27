@@ -1,3 +1,4 @@
+import { useSchoolDay } from "../data/useSchoolDay";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -16,7 +17,7 @@ export function LunarNewYearForm() {
   const [receipt, setReceipt] = useState(null);
   const message = useRef(null);
   const preview = import.meta.env.MODE === "hc-preview";
-  const open = celebrationOpen() && problem !== 410;
+  const open = celebrationOpen(useSchoolDay()) && problem !== 410;
   const admission = due => due
     ? c("$20 per family", "每户 20 美元")
     : c("Free for enrolled families", "已注册家庭免费");

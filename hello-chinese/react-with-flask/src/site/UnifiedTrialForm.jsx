@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { apiRequest } from "../api/client";
+import { useSchoolDay } from "../data/useSchoolDay";
 import { TERMS, sundaysByMonth } from "../data/enrollment";
 import { YARD, options, preferences, experiences, trialSubmission } from "./trialData";
 
@@ -22,8 +23,9 @@ function TrialForm({ initial }) {
   const [status,setStatus] = useState("");
   const [confirmation,setConfirmation] = useState(null);
   const isYard = program === YARD;
-  const groups = sundaysByMonth(TERMS[0],new Date());
+  const groups = sundaysByMonth(TERMS[0],useSchoolDay());
   const eligible = groups.flatMap(group => group.dates).filter(day => !day.unavailable);
+  const yardClosed = isYard && !eligible.length;
   const preview = import.meta.env.MODE === "hc-preview";
 
   function changeProgram(e) {
@@ -31,7 +33,7 @@ function TrialForm({ initial }) {
   }
   async function submit(e) {
     e.preventDefault();
-    if (sending) return;
+    if (sending || yardClosed) return;
     if (!options.some(item => item.id === program)) return setStatus("program");
     if (isYard && !eligible.some(day => day.iso === date)) return setStatus("date");
     const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -62,6 +64,10 @@ function TrialForm({ initial }) {
         <option value="">{c("Choose an option","请选择")}</option>
         {options.map(item => <option key={item.id} value={item.id}>{c(item.en,item.zh)}</option>)}
       </select></label>
+      {yardClosed ? <p role="status" className="hc-notice">
+        {c("No Sunday trial dates are available at The Yard. Choose another option or ", "The Yard 暂无可选的周日试听日期。您可以更换课程或")}
+        <a href="mailto:hello.nihao.chinese@gmail.com">{c("contact us", "联系我们")}</a>.
+      </p> : <>
       {program && <p className="hc-notice">{isYard ? c("Choose a Sunday trial date below. Our team will confirm the class arrangement based on your child’s information.","请在下方选择一个周日试听日期，老师将根据孩子的情况确认课程安排。") : c("Our team will contact you within one business day to arrange a date. This is a request, not a confirmed reservation.","我们将在一个工作日内与您联系安排试听日期。本表单为申请，并非已确认预约。")}</p>}
       <div className="hc-form-grid">
         <label>{c("Parent / guardian name","家长姓名")}<input name="parentName" required maxLength={100} autoComplete="name"/></label>
@@ -78,18 +84,18 @@ function TrialForm({ initial }) {
         </div>
         <fieldset className="hc-date-field" aria-labelledby="hc-trial-date"><h3 className="hc-field-title" id="hc-trial-date">{t("freeTrial.step5")}</h3>
           <p>{t("freeTrial.dateHint")}</p>
-          {eligible.length === 0 && <p className="hc-error">{c("There are no available Sunday trial dates. Please contact our team.","目前没有可预约的周日试听日期，请联系我们。")}</p>}
           {groups.map(group => <div className="hc-trial-month" key={group.month}><h3>{tDate(group.dates[0].iso,{year:"numeric",month:"long"})}</h3><div className="hc-trial-dates">{group.dates.map(day => <label key={day.iso} className={"hc-date-choice"+(date===day.iso?" hc-date-selected":"")+(day.unavailable?" hc-date-disabled":"")}><input type="radio" name="date" value={day.iso} disabled={!!day.unavailable} checked={date===day.iso} onChange={() => {setDate(day.iso);setStatus("");}}/><span>{tDate(day.iso,{month:"short",day:"numeric"})}{day.unavailable && <small>{t("freeTrial.dateUnavailable")}</small>}</span></label>)}</div></div>)}
         </fieldset>
       </div>}
       <label>{c("Learning experience / notes (optional)","学习经历或备注（选填）")}<textarea name="notes" maxLength={1000} rows={4}/></label>
       <p className="hc-small hc-muted">{c("We use your information to respond to this request.","我们使用您提供的信息处理本次申请。")} <Link to="/Terms">{c("Terms","条款")}</Link></p>
-      <button className="hc-button" disabled={sending || (isYard && !eligible.length)} type="submit">{sending ? c("Submitting…","提交中…") : c("Submit Trial Request","提交试听申请")} →</button>
+      <button className="hc-button" disabled={sending} type="submit">{sending ? c("Submitting…","提交中…") : c("Submit Trial Request","提交试听申请")} →</button>
       {status==="date" && <p role="alert" className="hc-error">{t("freeTrial.warnDate")}</p>}
       {status==="program" && <p role="alert" className="hc-error">{c("Please choose a program or location.","请选择课程或教学点。")}</p>}
       {status==="fields" && <p role="alert" className="hc-error">{c("Please complete the required parent and child information.","请填写必填的家长和孩子信息。")}</p>}
       {status==="preview" && <p role="status">{c("The form is ready for submission. Preview mode does not send any data.","表单填写完成。预览模式不会发送任何数据。")}</p>}
       {status==="error" && <p role="alert" className="hc-error">{c("We couldn’t submit your request. Please try again, or email hello.nihao.chinese@gmail.com.","暂时无法提交，请重试或发送邮件至 hello.nihao.chinese@gmail.com。")}</p>}
+      </>}
     </fieldset>
   </form>;
 }

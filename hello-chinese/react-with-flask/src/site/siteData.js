@@ -61,7 +61,7 @@ export const reasons = [
     detailZh: "课后，老师会通过邮件分享本节课的学习重点和家长辅导建议。孩子还可以通过我们的 YouTube 频道获取学习资源，在家巩固课堂所学。",
   },
   {
-    title: "Small Class Settings", zh: "小班教学",
+    title: "Small Class Sizes", zh: "小班教学",
     detail: "We keep our classes small, aiming for a teacher-to-student ratio of 1:5 to give each child more individualized attention and support.",
     detailZh: "我们坚持小班教学，力求将师生比保持在 1:5，让老师有更多时间关注每个孩子的需要，给予有针对性的指导和支持。",
   },

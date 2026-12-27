@@ -1,3 +1,4 @@
+import { useSchoolDay } from "../data/useSchoolDay";
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -22,6 +23,7 @@ export default function EnrollSelectDates() {
   const levelKey = search.get("level") || "";
   const planId = Number(search.get("plan")) || 0;
   const term = TERMS[0];
+  const todayISO = useSchoolDay();
 
   const draft = useMemo(() => readDraft(), []);
   const childIndex = search.get("child")
@@ -70,10 +72,10 @@ export default function EnrollSelectDates() {
   }
 
   const level = LEVELS[levelKey];
-  const months = sundaysByMonth(term, new Date(), locale);
+  const months = sundaysByMonth(term, todayISO, locale);
   const quote = priceQuote(planId, selected.length);
-  const validation = validateDateSelectionInfo(selected, term);
-  const minimum = minimumDatesFor(term);
+  const validation = validateDateSelectionInfo(selected, term, todayISO);
+  const minimum = minimumDatesFor(term, todayISO);
   const minimumReduced = minimum < MIN_SESSION_DATES;
   const childQuery = childIndex > 0 ? `?child=${childIndex + 1}` : "";
 
@@ -96,7 +98,7 @@ export default function EnrollSelectDates() {
   const onContinue = (event) => {
     event.preventDefault();
     if (validation) { setWarning(validation); return; }
-    if (festivalOpen() && !eventRsvpPayload(eventRsvp)) {
+    if (festivalOpen(todayISO) && !eventRsvpPayload(eventRsvp, todayISO)) {
       setWarning({ code: eventRsvp.responded ? "festivalCounts" : "festivalChoice" });
       document.getElementById("festival-rsvp")?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
@@ -188,7 +190,7 @@ export default function EnrollSelectDates() {
 
             {minimumReduced && minimum > 0 && <p className="picker__hint">{t("enrollDates.lateStandardPrice")}</p>}
             <div className="picker__quick">
-              <button type="button" onClick={() => { setWarning(null); setSelected(eligibleSundays(term).map((s) => s.iso)); }}>
+              <button type="button" onClick={() => { setWarning(null); setSelected(eligibleSundays(term, todayISO).map((s) => s.iso)); }}>
                 {t("enrollDates.selectAll")}
               </button>
               <button type="button" className="picker__clear" onClick={() => { setWarning(null); setSelected([]); }}>
@@ -230,7 +232,7 @@ export default function EnrollSelectDates() {
 
           </section>
 
-          {festivalOpen() && (
+          {festivalOpen(todayISO) && (
             <section className="festival-picker" id="festival-rsvp" aria-labelledby="festival-rsvp-title">
               <div className="festival-picker__head">
                 <div className="festival-picker__date" aria-hidden="true">

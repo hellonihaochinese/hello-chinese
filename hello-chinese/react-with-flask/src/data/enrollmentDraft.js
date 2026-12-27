@@ -17,13 +17,14 @@ export function readDraft() {
     if (!raw) return emptyDraft();
     const d = JSON.parse(raw);
     return {
+      firstSubmittedAt: d.firstSubmittedAt,
       parent: { name: "", email: "", phone: "", notes: "", ...(d.parent || {}) },
       // Drop malformed entries so a hand-edited or half-written draft cannot
       // break the review summary.
       enrollments: (d.enrollments || []).filter((e) => e && e.planId && e.levelKey),
       eventRsvp: { ...emptyEventRsvp(), responded: d.eventRsvp?.attending === true, ...(d.eventRsvp || {}) },
     };
-  } catch (e) {
+  } catch {
     return emptyDraft();
   }
 }

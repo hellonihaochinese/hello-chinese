@@ -4,9 +4,10 @@ import logo from "../assets/logo-panda.png";
 import cover from "../assets/enroll-hero.png";
 import { useLanguage } from "../i18n/LanguageContext";
 import { campuses, levels, personalized, faqs, homeFaqs, tutoring, mathProgram, assessmentContent, values } from "./siteData";
+import { useSundayEnrollmentOpen } from "../data/useSchoolDay";
 import { LunarNewYearForm } from "./LunarNewYearForm";
 import { UnifiedTrialForm } from "./UnifiedTrialForm";
-import { applicationPath, classPath, tuitionPath, useClassGroup } from "./classLinks";
+import { applicationPath, classPath, trialPath, tuitionPath, useCampusTrialPath, useClassGroup } from "./classLinks";
 import { WhatWeOffer, InOurClassroom } from "./HomeOffer";
 import { PlacementCard, PlacementLink } from "./Placement";
 import SharedFooter from "../components/Footer";
@@ -31,15 +32,17 @@ export function SitePastEvent() {
 
 const locationPath = "/programs/weekend#weekend-programs";
 const campusPath = (id) => "/programs/weekend/" + id;
-const trialPath = (id) => "/free-trial" + (id ? "?program=" + encodeURIComponent(id) : "");
 function Button({ to, children, outline = false, green = false }) {
   return <Link to={to} className={"hc-button" + (outline ? " hc-outline" : green ? " hc-green" : "")}>{children}</Link>;
 }
-function Header() {
+function Header({trial}) {
   const { lang, toggleLang, t } = useLanguage();
   const c = useCopy();
+  const enrolling = useSundayEnrollmentOpen();
   return <header className="hc-header">
-    <div className="hc-season">{c("SPRING 2027 ENROLLMENT · AGES 2½–12", "2027 春季课程 · 2 岁半至 12 岁")}</div>
+    <div className="hc-season">{enrolling
+      ? c("SPRING 2027 ENROLLMENT · AGES 2½–12", "2027 春季课程 · 2 岁半至 12 岁")
+      : c("CHINESE PROGRAMS · AGES 2½–12", "中文课程 · 2 岁半至 12 岁")}</div>
     <div className="hc-header-main hc-wrap">
       <Link to="/" className="navbar__brand">
         <img className="navbar__logo" src={logo} alt="" />
@@ -53,7 +56,7 @@ function Header() {
         <NavLink to="/why-hello-chinese">{c("Why Hello Chinese", "选择你好中文")}</NavLink>
         <NavLink to="/faq">{c("Parents FAQ", "家长常见问题")}</NavLink>
         <NavLink to="/about-us">{c("About Us", "关于我们")}</NavLink>
-        <Button to="/free-trial">{c("Book Free Trial", "预约免费试听")}</Button>
+        <Button to={trial}>{c("Book a Free Trial", "预约免费试听")}</Button>
       </div></nav>
       <button type="button" className="navbar__lang" onClick={toggleLang} aria-label={c("Switch to Chinese", "切换至英文")}>{lang === "en" ? "中文" : "EN"}</button>
     </div>
@@ -61,16 +64,17 @@ function Header() {
 }
 export function SiteLayout() {
   const c = useCopy();
+  const trial = useCampusTrialPath();
   return <div className="hc-site" style={{ "--hc-cover": `url("${cover}")` }}>
     <div className="hc-page-scroll">
       <a className="hc-skip" href="#hc-main">Skip to content</a>
-      <Header/>
+      <Header trial={trial}/>
       <main id="hc-main"><Outlet/></main>
       <SharedFooter/>
     </div>
     <div className="hc-mobile-actions">
-      <Button to="/programs" outline>{c("Find Your Programs", "查找课程")}</Button>
-      <Button to="/free-trial">{c("Book Free Trial Classes", "预约免费试听课")}</Button>
+      <Button to="/programs" outline>{c("Find a Program", "查找课程")}</Button>
+      <Button to={trial}>{c("Book a Free Trial", "预约免费试听课")}</Button>
     </div>
   </div>;
 }
@@ -81,6 +85,7 @@ function Slogan() {
   return <>从<span>你好</span>开始<span className="hc-sc-punct" lang="zh-CN">，</span>与<span>世界</span>相见<span className="hc-sc-punct" lang="zh-CN">！</span></>;
 }
 function Hero() {
+  const enrolling = useSundayEnrollmentOpen();
   const c = useCopy();
   return <section className="hc-hero"><div className="hc-hero-copy">
     <span className="hc-kicker">{c("LANGUAGE · CULTURE · CONNECTION","语言 · 文化 · 连接")}</span>
@@ -89,7 +94,9 @@ function Hero() {
       <p className="hc-slogan hc-kai" lang="zh-CN"><Slogan/></p>
     </>, <h1 lang="zh-CN"><Slogan/></h1>)}
     <p className="hc-hero-sub">{c("At Hello Chinese, we inspire the next generation through meaningful language learning and authentic cultural experiences, empowering them to explore, understand, and connect with the world.","在你好中文，我们希望通过语言学习启发下一代，用文化体验让世界彼此相连。")}</p>
-    <Button to="/programs">{c("Enroll for Spring 2027", "2027 春季课程报名")} →</Button>
+    <Button to="/programs">{enrolling
+      ? c("Enroll for Spring 2027", "2027 春季课程报名")
+      : c("Explore Our Programs", "了解我们的课程")} →</Button>
   </div><div className="hc-hero-photo">
     <img src="/assets/hc-hero-classroom.webp" width={1536} height={1024} fetchPriority="high"
       alt={c("Three children in red Hello Chinese shirts sitting together with an open picture book", "三个孩子穿着你好中文的红色校服并排坐在桌前，桌上摊着一本绘本")} />
@@ -109,6 +116,7 @@ function Schedule({ detail = false }) {
   return <div className="hc-schedule">{rows.map(item => <div className="hc-schedule-row" key={item.name}><div><strong>{c(item.name, item.nameZh)}</strong><p>{detail ? c(item.description,item.zh) : c(item.short,item.shortZh)}</p></div><time>{item.time}</time></div>)}</div>;
 }
 function Locations() {
+  const enrolling = useSundayEnrollmentOpen();
   const c = useCopy();
   const { lang } = useLanguage();
   const zh = lang === "zh";
@@ -147,10 +155,10 @@ function Locations() {
       <p className="hc-muted">{c("Three levels of Chinese · Additional Chinese Learning Support · Grade-Level Math", "三级中文课程 · 课前课后中文辅导 · 分年级数学拓展")}</p>
       <Schedule/>
       <div className="hc-flagship-links">
-        <Button to={campusPath("dc-the-yard")} green>{c("View Programs in The Yard", "查看 The Yard 校区课程")} →</Button>
+        <Button to={campusPath("dc-the-yard")} green>{c("View Programs at The Yard", "查看 The Yard 校区课程")} →</Button>
       </div>
     </article>
-    <p className="hc-muted hc-small">{c("Spring schedules and enrollment details outside The Yard are to be confirmed.", "The Yard 以外的春季课表及报名信息待确认。")}</p>
+    {enrolling && <p className="hc-muted hc-small">{c("Spring schedules and enrollment details outside The Yard are to be confirmed.", "The Yard 以外的春季课表及报名信息待确认。")}</p>}
   </div>;
 }
 function ClassOptions({ selected }) {
@@ -223,7 +231,8 @@ function FAQList({ detail = false }) {
     </div>
   </section>;
 }
-function Invite({home = false, program}) {
+function Invite({home = false}) {
+  const trial = useCampusTrialPath();
   const c = useCopy();
   const clauses = home
     ? ["从一间课堂，", "到一个不断成长的语言文化社区。"]
@@ -244,7 +253,7 @@ function Invite({home = false, program}) {
       zh={tagline}
       center
     />
-    <Button to={trialPath(program)}>{c("New to Hello Chinese? Book a Free Trial", "初次了解你好中文？预约免费试听")} →</Button>
+    <Button to={trial}>{c("New to Hello Chinese? Book a Free Trial", "初次了解你好中文？预约免费试听")} →</Button>
   </div></section>;
 }
 function HomeLocations() {
@@ -321,6 +330,7 @@ export function SiteWeekend() {
   </>;
 }
 export function SiteCampus() {
+  const enrolling = useSundayEnrollmentOpen();
   const { campusId } = useParams();
   const c = useCopy();
   const campus = campuses.find(x => x.id === campusId);
@@ -332,8 +342,12 @@ export function SiteCampus() {
     <div className="hc-wrap hc-yard-intro">
       <PageHeader title="The Yard · DC Eastern Market" crumbs={crumbs}
         subtitle={c("Sundays 9:00 AM–12:00 PM · Eastern Market", "周日上午 9:00–12:00 · Eastern Market")}>
-        <Button to="/Enroll/Sunday">{c("Sunday Program Enrollment", "周日课程报名")}</Button>
-        <p className="hc-yard-term">{c("Spring 2027 · Class dates, tuition and payment plans", "2027 春季 · 上课日期、学费与付款方案")}</p>
+        {enrolling ? <>
+          <Button to="/Enroll/Sunday">{c("Sunday Program Enrollment", "周日课程报名")}</Button>
+          <p className="hc-yard-term">{c("Spring 2027 · Class dates, tuition and payment plans", "2027 春季 · 上课日期、学费与付款方案")}</p>
+        </> : <p className="hc-yard-term">{c("Sunday enrollment is closed. ", "本学期周日课程报名已结束。")}
+          <Link to="/programs">{c("Explore other programs", "查看其他课程")} →</Link>
+        </p>}
       </PageHeader>
       {photo}
     </div>
@@ -350,7 +364,7 @@ export function SiteCampus() {
         alt={c("An aerial architectural rendering of the Eastern Market neighborhood", "Eastern Market 社区鸟瞰建筑效果图")}
         loading="lazy"/>
     </div>
-    <Invite program={campus.id}/>
+    <Invite/>
   </>;
   const place = campus.region ? campus.place + ", " + campus.region : campus.place;
   return <>
@@ -360,7 +374,9 @@ export function SiteCampus() {
     <div className="hc-wrap hc-campus-detail">
       <article className="hc-panel">
         <h2>{c("Chinese Classes", "中文课程")}</h2>
-        <p>{c("Apply for spring classes here. We’ll email you when dates and tuition are available.", "欢迎提交春季课程报名意向。课表和学费确定后，我们会通过邮件联系您。")}</p>
+        <p>{enrolling
+          ? c("Apply for spring classes here. We’ll email you when dates and tuition are available.", "欢迎提交春季课程报名意向。课表和学费确定后，我们会通过邮件联系您。")
+          : c("We’ll email you when dates and tuition are available.", "课表和学费确定后，我们会通过邮件联系您。")}</p>
         <div className="hc-campus-actions">
           <Button to={campusPath(campus.id) + "/apply"}>{c("Apply for Classes", "提交报名意向")} →</Button>
           <Button to={trialPath(campus.id)} outline>{c("Request a Free Trial", "申请免费试听")}</Button>

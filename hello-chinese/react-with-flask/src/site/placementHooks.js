@@ -16,9 +16,13 @@ export function useSessions() {
     // Browser timers only accept delays up to about 24 days.
     const timer = setTimeout(refresh, Math.max(0, Math.min(boundary - Date.now(), 2147483647)));
     window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+      document.removeEventListener("visibilitychange", refresh);
     };
   }, [sessions, boundary]);
   return sessions;

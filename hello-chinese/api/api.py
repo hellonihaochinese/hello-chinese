@@ -269,31 +269,37 @@ def register_lunar_new_year():
 def sunday_registration_email():
     data = request.get_json(silent=True)
 
-    if not data:
-        return jsonify({"error" : "Missing or invalid JSON body"}), 400
-    
-    parent = data.get("parent") or {}
-    if not parent.get("email") or not parent.get("name"):
-        return jsonify({"error" : "Parent name and email are required"}), 400
+    if not isinstance(data, dict):
+        return jsonify(error="Missing or invalid JSON body"), 400
+
+    parent = data.get("parent")
+    if not isinstance(parent, dict) or any(
+        not isinstance(parent.get(key), str) or not parent[key].strip()
+        for key in ("email", "name")
+    ):
+        return jsonify(error="Parent name and email are required"), 400
 
     try:
         data["eventRsvp"] = validate_registration(data)
     except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
+        return jsonify(error=str(exc)), 400
 
+    try:
+        # Preserve the staging recipient and workbook restrictions before saving.
+        check_event_destination(parent["email"])
+        created = append_sunday_registration(data)
+    except Exception:
+        app.logger.error("Sunday registration save could not be confirmed")
+        return jsonify(error="Registration could not be saved. Please contact Hello Chinese."), 503
+
+    if not created:
+        return jsonify(message="OK", duplicate=True, emailSent=None)
     try:
         send_sunday_program_email(data)
     except Exception:
-        app.logger.exception("Sunday Registration email failed")
-        return jsonify({"error" : "Could not send confirmation email"}), 500
-
-    try:
-        append_sunday_registration(data)
-    except Exception:
-        app.logger.exception("Sunday Registration sheet append failed")
-        return jsonify({"error": "Registration could not be saved. Please contact Hello Chinese."}), 500
-
-    return jsonify({"message": "OK"}), 200
+        app.logger.error("Sunday registration saved but confirmation failed")
+        return jsonify(message="OK", emailSent=False)
+    return jsonify(message="OK", emailSent=True)
 
 
 if __name__ == "__main__":

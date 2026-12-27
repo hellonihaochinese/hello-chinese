@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import { useSchoolDay } from "../data/useSchoolDay";
+import React, { useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   PLANS,
@@ -64,9 +65,10 @@ export default function EnrollRegistration({ onSubmit }) {
   const [termsAccepted, setTermsAccepted] = useState(false);
   // null when closed, otherwise the tab the parent asked for.
   const [legalTab, setLegalTab] = useState(null);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = useSchoolDay();
   const [warning, setWarning] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const firstSubmittedAt = useRef(initial.firstSubmittedAt);
   // True while the send is in flight, so the button can lock itself.
   const [sending, setSending] = useState(false);
 
@@ -85,14 +87,14 @@ export default function EnrollRegistration({ onSubmit }) {
   };
 
   const persist = (nextParent = parent, nextEnrollments = enrollments, nextRsvp = eventRsvp) =>
-    writeDraft({ parent: nextParent, enrollments: nextEnrollments, eventRsvp: nextRsvp });
+    writeDraft({ parent: nextParent, enrollments: nextEnrollments, eventRsvp: nextRsvp, firstSubmittedAt: firstSubmittedAt.current });
   const updateEvent = (fields) => {
     const next = { ...eventRsvp, ...fields };
     setEventRsvp(next);
     setWarning(null);
     persist(parent, enrollments, next);
   };
-  const rsvp = eventRsvpPayload(eventRsvp);
+  const rsvp = eventRsvpPayload(eventRsvp, todayISO);
 
   const updateParent = (field) => (event) => {
     const next = { ...parent, [field]: event.target.value };
@@ -131,7 +133,7 @@ export default function EnrollRegistration({ onSubmit }) {
   })));
   const schedule = paymentSchedule(
     householdTotal,
-    new Date(),
+    todayISO,
     undefined,
     locale,
   );
@@ -172,7 +174,7 @@ export default function EnrollRegistration({ onSubmit }) {
     );
   }
 
-  if (submitted) {
+  if (receipt) {
     const childCount =
       enrollments.length === 1
         ? t("enrollReg.childCountOne")
@@ -191,11 +193,23 @@ export default function EnrollRegistration({ onSubmit }) {
               children: childCount,
             })}
           </p>
+          {receipt.emailSent === false && <p role="status">
+            {lang === "zh"
+              ? "报名已保存，但确认邮件未能发出。请勿重复提交。如需确认副本，请联系 "
+              : "Your registration is saved, but we couldn’t send the confirmation email. Please don’t resubmit. For a copy, contact "}
+            <a href="mailto:hello.nihao.chinese@gmail.com">hello.nihao.chinese@gmail.com</a>.
+          </p>}
+          {receipt.duplicate && <p role="status">
+            {lang === "zh"
+              ? "之前的报名已保存，无需再次提交。如未收到确认邮件，请联系 "
+              : "Your earlier registration is on file. If you haven’t received a confirmation email, contact "}
+            <a href="mailto:hello.nihao.chinese@gmail.com">hello.nihao.chinese@gmail.com</a>.
+          </p>}
           <div className="reg__doneTotal">
             <span>{t("enrollReg.doneTotalLabel")}</span>
             <strong>{money(householdTotal)}</strong>
           </div>
-          <Link className="reg__cta" to="/">
+          <Link className="reg__cta" to="/programs">
             {t("enrollReg.doneCta")}
           </Link>
         </main>
@@ -261,7 +275,6 @@ export default function EnrollRegistration({ onSubmit }) {
       type: "enrollment",
       term: TERMS[0].label,
       eventRsvp: rsvp,
-      submittedAt: new Date().toISOString(),
       // Recorded so the confirmation email can be sent in the language the
       // family actually enrolled in.
       language: lang,
@@ -291,14 +304,19 @@ export default function EnrollRegistration({ onSubmit }) {
       termsVersion: LEGAL_VERSION,
       privacy: { mediaConsent },
     };
-    // The draft is only cleared once the send succeeds, so a failed submit
-    // leaves the family's answers intact and they can retry.
+    // Keep the first attempt timestamp with the existing tab's draft. The
+    // server also compares the enrollment details before treating it as a retry.
+    firstSubmittedAt.current ??= new Date().toISOString();
+    payload.submittedAt = firstSubmittedAt.current;
     setSending(true);
+    let response;
     try {
-      await apiRequest("/sunday-registration-email", {
+      persist();
+      response = await apiRequest("/sunday-registration-email", {
         method: "POST",
         body: JSON.stringify(payload),
       });
+      if (response?.message !== "OK") throw new Error("Registration not confirmed");
     } catch {
       setWarning({ code: "warnSend", vars: {} });
       setSending(false);
@@ -308,7 +326,8 @@ export default function EnrollRegistration({ onSubmit }) {
     if (onSubmit) onSubmit(payload);
     clearDraft();
     setWarning(null);
-    setSubmitted(true);
+    firstSubmittedAt.current = null;
+    setReceipt(response);
   };
 
   return (
@@ -695,7 +714,7 @@ export default function EnrollRegistration({ onSubmit }) {
               </section>
             ))}
 
-            {festivalOpen() && (
+            {festivalOpen(todayISO) && (
               <section className="card">
                 <div className="card__head">
                   <h2 className="card__title">{t("enrollReg.festivalTitle")}</h2>

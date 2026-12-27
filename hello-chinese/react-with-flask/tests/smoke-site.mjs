@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {mock} from "node:test";
 import React from "react";
 import {createServer} from "vite";
 import {renderToStaticMarkup} from "react-dom/server";
@@ -9,6 +10,8 @@ const h = React.createElement;
 process.env.TZ = "America/New_York";
 const server = await createServer({server:{middlewareMode:true}, appType:"custom"});
 try {
+  // Exercise in-season pages regardless of when this test runs.
+  mock.timers.enable({apis:["Date"], now:Date.parse("2027-01-01T12:00:00-05:00")});
   globalThis.localStorage = {getItem(){return "en";},setItem(){}};
   const m = await server.ssrLoadModule("/src/site/Site.jsx");
   const {default: StudyTourInterest} = await server.ssrLoadModule("/src/site/StudyTourInterest.jsx");
@@ -18,6 +21,11 @@ try {
       assert.ok(html.includes(`class="${name}" lang="en">Hello Chinese — <span lang="zh-CN">你好中文</span>`), name);
     }
     assert.ok(html.includes('<p class="footer__tagline"><span lang="en">Meet the World Through Chinese.</span><span lang="zh-CN">从你好开始，与世界相见！</span></p>'));
+  }
+  function checkTrialLinks(html, campusId, count) {
+    const href = campusId ? "/free-trial?program=" + campusId : "/free-trial";
+    const trials = [...html.matchAll(/href="(\/free-trial[^"]*)"/g)].map(match => match[1]);
+    assert.deepEqual(trials, Array(count).fill(href), "Trial links for " + (campusId || "general pages"));
   }
   function questions(html) {
     return Array.from(html.matchAll(/<summary>([^<]+)<span/g), match => match[1]);
@@ -29,8 +37,8 @@ try {
     assert.equal(options.match(/<article /g)?.length, 3);
     assert.deepEqual([...options.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1]), [
       "/programs/weekend#weekend-programs",
-      "/programs/personalized#online-classes",
-      "/programs/personalized#in-person-classes",
+      "/programs/personalized/online-classes",
+      "/programs/personalized/in-person-classes",
     ]);
   }
   const {upcomingSessions} = await server.ssrLoadModule("/src/site/placementSchedule.js");
@@ -94,6 +102,8 @@ try {
     ["/programs/weekend/georgetown",m.SiteCampus,"Georgetown"],
     ["/programs/weekend/silver-spring",m.SiteCampus,"Silver Spring"],
     ["/programs/weekend/rockville",m.SiteCampus,"Rockville"],
+    ["/programs/personalized/online-classes",m.SitePersonalized,"Online Classes"],
+    ["/programs/personalized/in-person-classes",m.SitePersonalized,"In-Person Private Classes"],
     ["/programs/personalized#online-classes",m.SitePersonalized,"Online Classes"],
     ["/programs/personalized#in-person-classes",m.SitePersonalized,"In-Person Private Classes"],
     ["/programs/personalized",m.SitePersonalized,"In-Person Private Classes"],
@@ -111,7 +121,7 @@ try {
     checkBrand(markup);
     const nav = markup.match(/<nav class="hc-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
     assert.ok(nav, "main nav");
-    for(const name of ["Our Programs","Why Hello Chinese","Parents FAQ","About Us","Book Free Trial"]) assert.ok(nav.includes(name), name);
+    for(const name of ["Our Programs","Why Hello Chinese","Parents FAQ","About Us","Book a Free Trial"]) assert.ok(nav.includes(name), name);
     assert.ok(nav.includes('href="/about-us"'), "About Us link");
     const footerMap = markup.match(/<a class="footer__map"[^>]*>[\s\S]*?<\/a>/)?.[0];
     assert.ok(footerMap?.includes("<img") && footerMap.includes("The Yard · Flagship Campus"));
@@ -162,7 +172,7 @@ try {
       assert.ok(!markup.includes("hc-reasons") && !markup.includes("Our Chinese Program Structure"));
       assert.ok(!markup.includes("hc-pathway") && !markup.includes("Pre- &amp; After-Class Tutoring Support"));
       assert.ok(markup.includes('id="yct-hsk-pathway"') && markup.includes("AP Chinese"));
-      for (const name of ["YCT","HSK","Small Class Settings","Our Own Curriculum","Rich Learning Resources"]) assert.ok(markup.includes(name),name);
+      for (const name of ["YCT","HSK","Small Class Sizes","Our Own Curriculum","Rich Learning Resources"]) assert.ok(markup.includes(name),name);
       assert.ok(!markup.includes("Ages 3–6") && !markup.includes("Ages 7–10"));
       assert.ok(markup.includes("Professional Teachers") && markup.includes("Our teaching team brings together young, passionate educators with at least three years of classroom teaching experience in Chinese immersion programs. We share a genuine love for teaching and working with children."));
       assert.ok(markup.includes("HSK- and YCT-aligned curriculum") && markup.includes("take-home workbooks"));
@@ -249,13 +259,13 @@ try {
       assert.doesNotMatch(main, /Personalized Programs|Learn at your child’s pace|因材施教，循序渐进/);
       assert.match(main, /href="\/programs\/weekend#weekend-programs"[^>]*>Find Your Location →<\/a>/);
       assert.doesNotMatch(main, /hc-weekend-copy|hc-campus-tile|hc-flagship/);
-      assert.match(markup, /class="hc-mobile-actions"><a [^>]*href="\/programs"[^>]*>Find Your Programs<\/a>/);
-      assert.match(markup, /href="\/free-trial"[^>]*>Book Free Trial Classes<\/a>/);
+      assert.match(markup, /class="hc-mobile-actions"><a [^>]*href="\/programs"[^>]*>Find a Program<\/a>/);
+      assert.match(markup, /href="\/free-trial"[^>]*>Book a Free Trial<\/a>/);
       checkProgramChoices(main);
     }
-    if (path.startsWith("/programs/personalized#")) {
+    if (path.startsWith("/programs/personalized#") || path.startsWith("/programs/personalized/")) {
       const main = markup.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
-      const online = path.endsWith("#online-classes");
+      const online = path.endsWith("online-classes");
       assert.ok(main.includes("<h1>" + expected + "</h1>"));
       assert.doesNotMatch(main, /Personalized Programs/);
       const trials = [...main.matchAll(/href="\/free-trial\?program=([^"]+)"/g)].map(m => m[1]);
@@ -288,7 +298,7 @@ try {
     if (path === "/programs/weekend") {
       const flagship = markup.match(/<article class="hc-panel hc-flagship">([\s\S]*?)<\/article>/)?.[1];
       assert.ok(flagship?.includes("Flagship Campus") && flagship.includes("The Yard"));
-      assert.ok(flagship.includes("View Programs in The Yard"));
+      assert.ok(flagship.includes("View Programs at The Yard"));
       assert.ok(flagship.includes('href="/programs/weekend/dc-the-yard"'));
       assert.equal(flagship.match(/<a /g)?.length, 1);
     }
@@ -298,7 +308,8 @@ try {
       assert.ok(markup.includes('href="/free-trial?program=dc-the-yard"'), "unified dated trial link");
     }
     if (path === "/programs/personalized") assert.ok(markup.includes('href="/Enroll/Personalized"'), "latest personalized prices reachable");
-    if(path.includes("program=rockville")) {
+    if (path.startsWith("/free-trial?program=")) checkTrialLinks(markup, path.split("=")[1], 3);
+    if (path.includes("program=rockville")) {
       assert.ok(markup.includes('value="rockville" selected=""'));
       assert.ok(!markup.includes('name="date"'));
       assert.ok(markup.includes('value="dc-the-yard"'));
@@ -337,6 +348,7 @@ try {
   }
   console.log("PASS all nine dated/undated request payloads");
   const {default: Enrollment} = await server.ssrLoadModule("/src/pages/EnrollPersonalized.jsx");
+  const {default: Sunday} = await server.ssrLoadModule("/src/pages/EnrollSundayProgram.jsx");
   const {campuses} = await server.ssrLoadModule("/src/site/siteData.js");
   const {default: PlacementPage} = await server.ssrLoadModule("/src/site/PlacementPage.jsx");
   for (const lang of ["en", "zh"]) {
@@ -344,6 +356,13 @@ try {
     const page = (path, component) => renderToStaticMarkup(h(LanguageProvider,null,
       h(MemoryRouter,{initialEntries:[path]},h(component))));
     const home = page("/", m.SiteHome);
+    assert.match(page("/Enroll/Sunday", Sunday), /class="enroll-back__link"[^>]*href="\/programs"/);
+    // Include the shared header, footer and sticky actions on both language versions.
+    const campusPage = id => renderToStaticMarkup(h(LanguageProvider,null,
+      h(MemoryRouter,{initialEntries:["/programs/weekend/" + id]},h(Routes,null,
+        h(Route,{element:h(m.SiteLayout)},h(Route,{path:"/programs/weekend/:campusId",element:h(m.SiteCampus)}))))));
+    checkTrialLinks(campusPage("unknown"), null, 3);
+    checkTrialLinks(page("/programs/weekend", m.SiteWeekend), null, 1);
     const locations = home.match(/<section class="hc-wrap hc-home-locations"[\s\S]*?<\/section>/)?.[0];
     assert.equal(locations?.match(/class="hc-home-location"/g)?.length, 4);
     assert.ok(home.indexOf(locations) < home.indexOf('id="cultural-events"'));
@@ -357,12 +376,13 @@ try {
       const card = locations.split('id="home-' + campus.id + '"')[1]?.split("</a>")[0];
       assert.ok(card?.includes('href="' + path + '"') && card.includes('src="/assets/' + campus.image + '"'));
       assert.ok(card.includes(campus.locationTitle));
+      checkTrialLinks(campusPage(campus.id), campus.id, campus.flagship ? 4 : 5);
       if (campus.flagship) continue;
       const form = renderToStaticMarkup(h(LanguageProvider,null,
         h(MemoryRouter,{initialEntries:[path + "/apply"]},h(Routes,null,
           h(Route,{path:"/programs/weekend/:campusId/apply",element:h(Enrollment)})))));
       assert.ok(form.includes(campus.locationTitle) && form.includes('class="personalized-submit"'));
-      assert.ok(form.includes('href="/free-trial?program=' + campus.id + '"'));
+      checkTrialLinks(form, campus.id, 2);
       assert.doesNotMatch(form, /personalized-price|name="plan"|href="\/Enroll\/Sunday"/);
     }
     console.log("PASS " + lang + " campus photos, booking copy and campus-specific forms");
@@ -440,4 +460,7 @@ try {
     assert.equal(renderToStaticMarkup(h(LanguageProvider,null,h(DateProbe))), "<p>"+expected+"</p>");
   }
   console.log("PASS date-only calendars in both languages, timestamp behavior preserved");
-} finally {await server.close();}
+} finally {
+  mock.timers.reset();
+  await server.close();
+}

@@ -238,12 +238,25 @@ export const TERMS = [{
   ],
 }];
 export const FULL_DATES = [];
+
+// Match spring_registration.today_et() without parsing date-only labels as UTC.
+const eastern = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+});
+export function schoolDate(now = new Date()) {
+  return typeof now === "string" ? now : eastern.format(now);
+}
+export function sundayEnrollmentOpen(today = schoolDate()) {
+  const day = schoolDate(today);
+  return TERMS[0].dates.some(iso => iso >= day && !FULL_DATES.includes(iso));
+}
+
 export const NOTED_DATES = {};
 export const NOTED_DATE_CODES = {};
 
 export const emptyEventRsvp = () => ({ responded: false, attending: false, adults: "0", children: "0" });
 export function festivalOpen(today = new Date()) {
-  return toISODate(today) <= FESTIVAL_DATE;
+  return schoolDate(today) <= FESTIVAL_DATE;
 }
 export function eventRsvpPayload(rsvp, today = new Date()) {
   if (festivalOpen(today) && !rsvp.responded) return null;
@@ -269,12 +282,12 @@ function parseISODate(iso) {
 
 // Every published Sunday in a term, with the reason a date cannot be picked.
 export function termSundays(term, today = new Date(), locale = "en-US") {
-  const floor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const floor = schoolDate(today);
   return (term.dates || []).map((iso) => {
     const d = parseISODate(iso);
     let unavailable = null;
     let unavailableCode = null;
-    if (d < floor) { unavailable = "Past date"; unavailableCode = "pastDate"; }
+    if (iso < floor) { unavailable = "Past date"; unavailableCode = "pastDate"; }
     else if (FULL_DATES.includes(iso)) { unavailable = "Group full"; unavailableCode = "groupFull"; }
     return {
       iso,
@@ -380,21 +393,14 @@ export const PAYMENT_DUE_DATES = ["2027-01-24", "2027-03-07", "2027-04-11"];
 
 export const MIN_PLAN_INSTALLMENTS = 2;
 
-function startOfDay(d) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-}
-
 // The due date actually charged for one scheduled installment, or null when the
 // month has run out of Sundays.
 function resolveDueDate(iso, today, term) {
-  const floor = startOfDay(today);
-  const due = parseISODate(iso);
-  if (due >= floor) return iso;
+  const floor = schoolDate(today);
+  if (iso >= floor) return iso;
   const month = iso.slice(0, 7);
   const next = (term && term.dates ? term.dates : [])
-    .filter((d) => d.startsWith(month) && parseISODate(d) >= floor)
+    .filter((d) => d.startsWith(month) && d >= floor)
     .sort()[0];
   return next || null;
 }

@@ -596,6 +596,7 @@ html[lang=zh] .hc-weekend-offer h1 {font-size:clamp(26px,8vw,40px);line-height:1
   .hc-schedule-row p {font-size:13px;}
 }
 @media(max-width:440px){
+  .hc-flagship-links .hc-button {font-size:15px;padding-inline:8px;}
   .hc-why .hc-page-heading .hc-wrap {padding-right:10px;}
   .hc-why .hc-page-heading::before {left:calc(100% - 16px);}
   .hc-classroom-cards {grid-template-columns:1fr;gap:22px;}

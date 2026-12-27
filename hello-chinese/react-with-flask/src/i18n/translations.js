@@ -704,8 +704,8 @@ enrollReg: {
     },
 
     warnSend: {
-      en: "We could not submit your registration just now. Please try again, or contact us if it keeps happening — nothing has been lost.",
-      zh: "目前无法提交您的报名信息。请重试，若仍不成功请联系我们——您填写的内容不会丢失。",
+      en: "We couldn’t confirm that your registration was saved. Please retry in this tab or contact us if the problem continues.",
+      zh: "暂时无法确认报名是否已保存。请在当前页面重试，若仍不成功请联系我们。",
     },
     warnMissingChild: {
       en: "One child is missing required information. Use Edit to complete it.",

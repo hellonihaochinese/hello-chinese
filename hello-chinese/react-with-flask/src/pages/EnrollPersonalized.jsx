@@ -168,7 +168,7 @@ function Application({ course, campus }) {
   const online = course?.slug.startsWith("online-");
   const back = campus ? "/programs/weekend/" + campus.id
     : state?.returnAnchor === "option-" + course.slug ? "/Enroll/Personalized#" + state.returnAnchor
-    : "/programs/personalized#" + (online ? "online-classes" : "in-person-classes");
+    : "/programs/personalized/" + (online ? "online-classes" : "in-person-classes");
   const total = plan === "package" ? course?.pack : course?.single;
   const title = campus ? campus.locationTitle : copy(course.id + "Title");
 
