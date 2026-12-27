@@ -16,14 +16,16 @@ const events = [
   { date: "April 2026", dateZh: "2026 年 4 月", title: "Terracotta Warriors Cultural Event", zh: "兵马俑专场文化活动", location: "Embassy of the People's Republic of China, Washington, DC", detail: "Our teaching team supported a special cultural event celebrating Chinese history and heritage.", detailZh: "你好中文教师团队助力中国历史与文化遗产特色活动。", image: "hc-event-embassy.webp", photoClass: "hc-event-archive" },
 ];
 
-export function CampusTiles() {
-  const c = useCopy();
-  return <div className="hc-campus-tiles">{campuses.map(campus => <Link key={campus.id} className={"hc-campus-tile" + (campus.flagship ? " hc-campus-primary" : "")} to={campusLink(campus.id)}>
-    <img src={"/assets/" + campus.image} alt={c(campus.imageAlt,campus.imageAltZh)} loading="lazy" />
+export function CampusTiles({ home = false }) {
+  const { lang } = useLanguage();
+  const zh = lang === "zh";
+  const compact = home && !zh;
+  return <div className={compact ? "hc-campus-tiles hc-campus-tiles-compact" : "hc-campus-tiles"}>{campuses.map(campus => <Link key={campus.id} className={"hc-campus-tile" + (campus.flagship ? " hc-campus-primary" : "")} to={campusLink(campus.id)}>
+    <img src={"/assets/" + campus.image} alt={zh ? campus.imageAltZh : campus.imageAlt} loading="lazy" />
     <div className="hc-campus-tile-copy">
-      {campus.flagship && <span className="hc-campus-badge">DC · Eastern Market</span>}
-      <h3>{c(campus.name,campus.zh)}</h3>
-      <p>{c(campus.place,campus.placeZh)}</p>
+      {campus.flagship && <span className="hc-campus-badge">{compact ? campus.name : "DC · Eastern Market"}</span>}
+      <h3>{compact ? campus.homeTitle : zh ? campus.zh : campus.name}</h3>
+      {!compact && <p>{zh ? campus.placeZh : campus.place}</p>}
     </div>
     <span className="hc-campus-arrow" aria-hidden="true">↗</span>
   </Link>)}</div>;
@@ -131,7 +133,7 @@ export function WhatWeOffer() {
       )}</p>
       <p>{c("Families can explore our programs and choose the location that best suits their needs and learning goals.", "欢迎家长了解各地课程，根据孩子的需求和学习目标选择合适的教学点。")}</p>
     </div>
-    <CampusTiles/><Link className="hc-button hc-green hc-weekend-link" to="/programs/weekend">{c("Explore Our Programs","了解我们的课程")} →</Link></section>
+    <CampusTiles home/><Link className="hc-button hc-green hc-weekend-link" to="/programs/weekend">{c("Explore Our Programs","了解我们的课程")} →</Link></section>
     <CultureTimeline/><StudyTour/><TestCenter/>
   </div>;
 }

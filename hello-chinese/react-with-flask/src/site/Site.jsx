@@ -76,7 +76,7 @@ function Hero() {
       <h1>Meet the World<br/>Through Chinese</h1>
       <p className="hc-slogan hc-kai" lang="zh-CN"><Slogan/></p>
     </>, <h1 lang="zh-CN"><Slogan/></h1>)}
-    <p className="hc-hero-sub">{c("At Hello Chinese, we believe in inspiring the next generation through language learning and connecting the world through cultural experiences.","在你好中文，我们希望通过语言学习启发下一代，用文化体验让世界彼此相连。")}</p>
+    <p className="hc-hero-sub">{c("At Hello Chinese, we inspire the next generation through meaningful language learning and authentic cultural experiences, empowering them to explore, understand, and connect with the world.","在你好中文，我们希望通过语言学习启发下一代，用文化体验让世界彼此相连。")}</p>
     <Button to="/programs">{c("Enroll for Spring 2027", "2027 春季课程报名")} →</Button>
   </div><div className="hc-hero-photo">
     <img src="/assets/hc-hero-classroom.webp" width={1536} height={1024} fetchPriority="high"

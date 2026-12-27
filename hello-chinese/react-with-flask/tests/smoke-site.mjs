@@ -132,7 +132,14 @@ try {
       assert.ok(markup.includes("Our 2026 Journey in China"));
       assert.ok(markup.replace(/<[^>]+>/g, "").includes("Find a Location Near You -- Weekend Chinese Learning Programs"));
       assert.ok(activity.replace(/<[^>]+>/g, "").includes("Hello Chinese Lunar New Year Celebration 2027 -- Year of the Goat"));
-      for (const name of ["Rockville Town Center","Georgetown Neighborhood Library, Washington, DC","Rockville Memorial Library, MD","Our Chinese Cultural Events","Bringing culture into students’ lives to be seen, experienced, and truly understood.","Embassy of the People&#x27;s Republic of China, Washington, DC","LANGUAGE · CULTURE · CONNECTION","inspiring the next generation","four learning locations","February 2024","February 2026","April 2026","Explore Our Programs","Chinese Proficiency Certificates","authorized HSK and YCT","cross-cultural exchange","everything we do begins with the child","Our Shared Beliefs","Enroll for Spring 2027","The Yard","Georgetown","Silver Spring","Rockville","Cultural Events","China Study Tour","Authorized YCT &amp; HSK Exam Services","Learning at Hello Chinese","Small Class Settings","13 days"]) assert.ok(markup.includes(name),name);
+      assert.ok(markup.includes('<p class="hc-hero-sub">At Hello Chinese, we inspire the next generation through meaningful language learning and authentic cultural experiences, empowering them to explore, understand, and connect with the world.</p>'));
+      const cards = [...markup.matchAll(/<div class="hc-campus-tile-copy">([\s\S]*?)<\/div>/g)].map(m => m[1]);
+      assert.deepEqual(cards.map(card => card.match(/<h3>(.*?)<\/h3>/)?.[1]), [
+        "Eastern Market, Washington DC", "Georgetown, Washington DC", "Silver Spring, MD", "Rockville Town Center, MD",
+      ]);
+      assert.ok(cards[0].includes('<span class="hc-campus-badge">The Yard</span>'));
+      assert.ok(cards.every(card => !card.includes("<p>")), "Avoid repeated locations on the home cards");
+      for (const name of ["Our Chinese Cultural Events","Bringing culture into students’ lives to be seen, experienced, and truly understood.","Embassy of the People&#x27;s Republic of China, Washington, DC","LANGUAGE · CULTURE · CONNECTION","four learning locations","February 2024","February 2026","April 2026","Explore Our Programs","Chinese Proficiency Certificates","authorized HSK and YCT","cross-cultural exchange","everything we do begins with the child","Our Shared Beliefs","Enroll for Spring 2027","The Yard","Georgetown","Silver Spring","Rockville","Cultural Events","China Study Tour","Authorized YCT &amp; HSK Exam Services","Learning at Hello Chinese","Small Class Settings","13 days"]) assert.ok(markup.includes(name),name);
       const main=markup.match(/<main id="hc-main">[\s\S]*?<\/main>/)[0];
       assert.ok(!main.split('<section class="hc-faq"')[0].includes("Step-In") && !main.includes("Personalized Programs"), "homepage excludes timetable and personalized cards");
       for (const id of ["dc-the-yard","georgetown","silver-spring","rockville"]) assert.ok(main.includes('href="/programs/weekend/'+id+'"'));
@@ -147,6 +154,9 @@ try {
       assert.equal(markup.match(/class="hc-sc-punct" lang="zh-CN">[，。]/g)?.length, 4);
     }
     if (path === "/programs/weekend" || path === "/programs") {
+      for (const place of ["Georgetown Neighborhood Library, Washington, DC", "Rockville Memorial Library, MD"]) {
+        assert.ok(markup.includes("<p>" + place + "</p>"), path + " retains " + place);
+      }
       const flagship = markup.match(/<article class="hc-panel hc-flagship">([\s\S]*?)<\/article>/)?.[1];
       assert.ok(flagship?.includes("Flagship Campus") && flagship.includes("The Yard"));
       assert.ok(flagship.includes("View Programs in The Yard") && flagship.includes("New to Hello Chinese? Book a Free Trial"));
@@ -205,6 +215,7 @@ try {
   const chinese = renderToStaticMarkup(h(LanguageProvider,null,h(MemoryRouter,{initialEntries:["/"]},h(Routes,null,h(Route,{element:h(m.SiteLayout)},h(Route,{path:"/",element:h(m.SiteHome)}))))));
   checkLocationIntro(chinese);
   checkBrand(chinese);
+  assert.ok(chinese.includes("The Yard 旗舰教学点") && chinese.includes("马里兰州") && !chinese.includes("Silver Spring, MD"));
   for (const phrase of ["线上学习资源", "课后练习册", "家长辅导建议", "Hello Journey Program", "力求将师生比保持在 1:5", "至少三年", "分班测评", "本学期补课", "下学期抵扣", "直接在官网报名"]) {
     assert.ok(chinese.includes(phrase), phrase);
   }
