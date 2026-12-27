@@ -127,9 +127,10 @@ function Locations() {
         to={campusPath(campus.id)} state={{ returnAnchor: "campus-" + campus.id }}>
         <img src={"/assets/" + campus.image} alt={zh ? campus.imageAltZh : campus.imageAlt} loading="lazy"/>
         <div className="hc-campus-tile-copy">
-          {campus.flagship && <span className="hc-campus-badge">{zh ? "DC · Eastern Market" : campus.name}</span>}
-          <h2>{zh ? campus.zh : campus.locationTitle}</h2>
-          {zh && <p>{campus.placeZh}</p>}
+          {campus.flagship && <span className="hc-campus-badge">{c("Flagship Campus", "旗舰校区")}</span>}
+          <h2>{campus.flagship ? campus.name : c(campus.locationTitle, campus.zh)}</h2>
+          <p>{campus.flagship ? c(campus.locationTitle, "华盛顿特区 Eastern Market") : c(campus.place, campus.placeZh)}</p>
+          {campus.note && <p className="hc-campus-note">{c(campus.note, campus.noteZh)}</p>}
         </div>
         <svg className="hc-campus-arrow" aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
           <path d="M4 16 16 4M6 4h10v10" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
@@ -147,7 +148,6 @@ function Locations() {
       <Schedule/>
       <div className="hc-flagship-links">
         <Button to={campusPath("dc-the-yard")} green>{c("View Programs in The Yard", "查看 The Yard 校区课程")} →</Button>
-        <Button to={trialPath("dc-the-yard")}>{c("New to Hello Chinese? Book a Free Trial", "初次了解你好中文？预约免费试听")}</Button>
       </div>
     </article>
     <p className="hc-muted hc-small">{c("Spring schedules and enrollment details outside The Yard are to be confirmed.", "The Yard 以外的春季课表及报名信息待确认。")}</p>
@@ -223,7 +223,7 @@ function FAQList({ detail = false }) {
     </div>
   </section>;
 }
-function Invite({home = false}) {
+function Invite({home = false, program}) {
   const c = useCopy();
   const clauses = home
     ? ["从一间课堂，", "到一个不断成长的语言文化社区。"]
@@ -244,21 +244,24 @@ function Invite({home = false}) {
       zh={tagline}
       center
     />
-    <Button to="/free-trial">{c("Book a Free Trial", "预约免费试听")} →</Button>
+    <Button to={trialPath(program)}>{c("New to Hello Chinese? Book a Free Trial", "初次了解你好中文？预约免费试听")} →</Button>
   </div></section>;
 }
 function HomeLocations() {
   const c = useCopy();
   return <section className="hc-wrap hc-home-locations" aria-labelledby="hc-locations-heading">
     <div className="hc-home-locations-head">
-      <h2 id="hc-locations-heading">{c("Our Locations", "我们的教学点")}</h2>
-      <Link className="hc-text-link" to={locationPath}>{c("Weekend Programs", "周末课程")} →</Link>
+      <h2 id="hc-locations-heading">{c("Find a Class Near You", "查找附近的课程")}</h2>
+      <Link className="hc-text-link" to="/programs" state={{returnAnchor: "hc-locations-heading"}}>{c("More Details", "更多详情")} →</Link>
     </div>
+    <p className="hc-home-locations-sub">{c("Explore our Chinese learning programs across the DC area.", "了解我们在大华盛顿地区开设的中文课程。")}</p>
     <div className="hc-home-locations-grid">
       {campuses.map(campus => <Link className="hc-home-location" key={campus.id}
         id={"home-" + campus.id} to={campusPath(campus.id)} state={{returnAnchor: "home-" + campus.id}}>
         <img src={"/assets/" + campus.image} loading="lazy" alt=""/>
-        {campus.flagship && <span className="hc-campus-badge">{campus.name}</span>}
+        {campus.flagship && <span className="hc-campus-badge">
+          {c("Flagship Campus", "旗舰校区")} <span>{campus.name}</span>
+        </span>}
         <span className="hc-home-location-name">{campus.locationTitle}</span>
       </Link>)}
     </div>
@@ -272,9 +275,14 @@ export function SiteHome() {
   }
   return <><Hero/><PlacementCard/><HomeLocations/><WhatWeOffer/><InOurClassroom/><FAQList/><Invite home/></>;
 }
-function PageHeader({ title, subtitle, crumbs = [], crumbLabel = title, children }) {
+function PageHeader({ title, subtitle, eyebrow, crumbs = [], crumbLabel = title, children }) {
   const c = useCopy();
-  return <div className="hc-page-heading"><div className="hc-wrap"><nav className="hc-crumb" aria-label={c("Breadcrumb", "当前位置")}><Link to="/">{c("Home", "首页")}</Link>{crumbs.map(([label,to]) => <span key={to}> / <Link to={to}>{label}</Link></span>)}<span> / {crumbLabel}</span></nav><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}{children}</div></div>;
+  return <div className="hc-page-heading"><div className="hc-wrap"><nav className="hc-crumb" aria-label={c("Breadcrumb", "当前位置")}><Link to="/">{c("Home", "首页")}</Link>{crumbs.map(([label,to]) => <span key={to}> / <Link to={to}>{label}</Link></span>)}<span> / {crumbLabel}</span></nav>
+    {eyebrow && <span className="hc-kicker">{eyebrow}</span>}
+    <h1>{title}</h1>
+    {subtitle && <p>{subtitle}</p>}
+    {children}
+  </div></div>;
 }
 export function SitePrograms() {
   const c = useCopy();
@@ -331,22 +339,24 @@ export function SiteCampus() {
     </div>
     <div className="hc-wrap hc-campus-detail hc-yard-detail">
       <article className="hc-panel">
-        <PlacementLink/>
+        <PlacementLink yard/>
         <h2>{c("Sunday Programs", "周日课程")}</h2>
         <Schedule detail/>
         <h3>{c("Math Enrichment", "数学拓展")}</h3>
         <p>{c("K–1 · Grades 2–3 · Grades 4–5", "K–1 年级 · 2–3 年级 · 4–5 年级")}</p>
         <p>{c(mathProgram.en, mathProgram.zh)}</p>
-        <Button to={trialPath(campus.id)} outline>{c("Book Free Trial", "预约免费试听")}</Button>
       </article>
       <img className="hc-campus-image hc-campus-secondary" src="/assets/hc-yard-neighborhood.webp"
         alt={c("An aerial architectural rendering of the Eastern Market neighborhood", "Eastern Market 社区鸟瞰建筑效果图")}
         loading="lazy"/>
     </div>
-    <Invite/>
+    <Invite program={campus.id}/>
   </>;
+  const place = campus.region ? campus.place + ", " + campus.region : campus.place;
   return <>
-    <PageHeader title={campus.name} crumbs={crumbs} subtitle={c(campus.place, campus.placeZh)}/>
+    <PageHeader title={campus.name} crumbs={crumbs} subtitle={c(place, campus.placeZh)}>
+      {campus.note && <p className="hc-campus-note">{c(campus.note, campus.noteZh)}</p>}
+    </PageHeader>
     <div className="hc-wrap hc-campus-detail">
       <article className="hc-panel">
         <h2>{c("Chinese Classes", "中文课程")}</h2>
@@ -386,9 +396,12 @@ function Assessments() {
 export function SiteWhy() {
   const c = useCopy();
   return <>
-    <PageHeader title={c("Why Hello Chinese", "为什么选择你好中文")}/>
-    <section className="hc-why hc-wrap">
-      <SectionTitle title={c("What your child gains here", "孩子在这里，获得什么")}/>
+    <section className="hc-why">
+      <PageHeader
+        crumbLabel={c("Why Hello Chinese", "为什么选择你好中文")}
+        eyebrow={c("WHY HELLO CHINESE", "为什么选择你好中文")}
+        title={c("What Makes Us Different", "我们的教学特色")}
+      />
       <InOurClassroom detail/>
     </section>
     <Assessments/>

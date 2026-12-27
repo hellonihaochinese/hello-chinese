@@ -64,10 +64,14 @@ export function PlacementCard() {
   </section>;
 }
 
-export function PlacementLink({ faq = false }) {
+export function PlacementLink({ faq = false, yard = false }) {
   const c = usePlacementCopy();
   const sessions = useSessions();
   if (!sessions.length) return null;
+  if (yard) return <Link to="/placement" className="hc-placement-link hc-yard-placement">
+    <span><CalendarIcon/>{c("Start with a Spring Placement Day", "预约春季分班日")} →</span>
+    <small>{c("Strongly recommended for new and returning families.", "我们强烈建议新老学员家庭都来参加。")}</small>
+  </Link>;
   return <Link to="/placement" className={"hc-placement-link" + (faq ? " hc-placement-faq" : "")}>
     {!faq && <CalendarIcon/>}
     <span>{faq ? c("Reserve a Spring Placement Day", "预约春季分班日")

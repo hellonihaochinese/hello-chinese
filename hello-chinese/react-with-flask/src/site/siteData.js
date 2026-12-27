@@ -2,9 +2,10 @@ import { LEVELS } from "../data/enrollment";
 
 export const campuses = [
   { id: "dc-the-yard", locationTitle: "Eastern Market, Washington DC", name: "The Yard", zh: "The Yard 旗舰教学点", flagship: true, place: "Washington, DC", placeZh: "华盛顿特区", image: "hc-campus-yard.webp", imageAlt: "The Yard building at Eastern Market", imageAltZh: "Eastern Market 的 The Yard 教学楼" },
-  { id: "georgetown", locationTitle: "Georgetown, Washington DC", name: "Georgetown", zh: "Georgetown", place: "Georgetown Neighborhood Library, Washington, DC", placeZh: "Georgetown 社区图书馆，华盛顿特区", image: "hc-campus-georgetown.webp", imageAlt: "Georgetown Neighborhood Library exterior", imageAltZh: "Georgetown 图书馆外观" },
-  { id: "silver-spring", locationTitle: "Silver Spring, MD", name: "Silver Spring", zh: "Silver Spring", place: "Maryland", placeZh: "马里兰州", image: "hc-campus-silver-spring.webp", imageAlt: "Silver Spring classroom", imageAltZh: "Silver Spring 真实课堂" },
-  { id: "rockville", locationTitle: "Rockville Town Center, MD", name: "Rockville Town Center", zh: "Rockville Town Center", place: "Rockville Memorial Library, MD", placeZh: "Rockville 纪念图书馆，马里兰州", image: "hc-campus-rockville.webp", imageAlt: "Rockville Memorial Library entrance", imageAltZh: "Rockville Memorial 图书馆入口" },
+  { id: "georgetown", locationTitle: "Georgetown, Washington DC", name: "Georgetown", zh: "Georgetown", place: "Georgetown Neighborhood Library", region: "Washington, DC", placeZh: "Georgetown 社区图书馆，华盛顿特区", image: "hc-campus-georgetown.webp", imageAlt: "Georgetown Neighborhood Library exterior", imageAltZh: "Georgetown 图书馆外观" },
+  { id: "silver-spring", locationTitle: "Silver Spring, MD", name: "Silver Spring", zh: "Silver Spring", place: "Sligo Creek Area", placeZh: "马里兰州 Sligo Creek 一带",
+    note: "Location details provided upon registration.", noteZh: "报名后提供具体上课地址。", image: "hc-campus-silver-spring.webp", imageAlt: "Silver Spring classroom", imageAltZh: "Silver Spring 真实课堂" },
+  { id: "rockville", locationTitle: "Rockville Town Center, MD", name: "Rockville Town Center", zh: "Rockville Town Center", place: "Rockville Memorial Library", region: "MD", placeZh: "Rockville 纪念图书馆，马里兰州", image: "hc-campus-rockville.webp", imageAlt: "Rockville Memorial Library entrance", imageAltZh: "Rockville Memorial 图书馆入口" },
 ];
 // Public program descriptions: placements are based on readiness rather than fixed ages.
 const descriptions = [

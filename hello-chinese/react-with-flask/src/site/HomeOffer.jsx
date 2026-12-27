@@ -83,7 +83,7 @@ export function StudyTour() {
           <h3>{c("Beijing & Shandong","北京与山东")}</h3>
           <p className="hc-tour-period">{c("June–July 2027 · 13 days","2027 年 6–7 月 · 13 天")}</p>
           <p>{c("Our next journey is taking shape. Details will be shared as they are finalized.","新一年的游学正在筹备中，详细安排确认后将陆续发布。")}</p>
-          <Link className="hc-button hc-green" to="/study-tour-interest">{c("I’m Interested","我感兴趣")} →</Link>
+          <Link className="hc-button" to="/study-tour-interest">{c("I’m Interested","我感兴趣")} →</Link>
         </div>
       </div>
     </div>
@@ -147,7 +147,7 @@ export function InOurClassroom({ detail = false }) {
 
 function ClassroomCards() {
   const c = useCopy();
-  return <div className="hc-classroom-cards">{reasons.map((item,i) => <article key={item.title} className="hc-classroom-card">
+  return <div className="hc-classroom-cards hc-wrap">{reasons.map((item,i) => <article key={item.title} className="hc-classroom-card">
     {i===0 && <img src="/assets/hc-teachers.webp" alt={c("Hello Chinese teaching team","你好中文教学团队")} loading="lazy"/>}
     {i===1 && <div className="hc-resource-preview"><img src="/assets/hc-classroom-2023.webp" alt={c("Early Hello Chinese language-learning activity","你好中文早期语言学习活动")} loading="lazy"/></div>}
     {i===2 && <a className="hc-resource-preview hc-learning-resources" href={channel}
@@ -161,6 +161,6 @@ function ClassroomCards() {
       </span>
     </a>}
     {i===3 && <img src="/assets/hc-small-class.webp" alt={c("A teacher working with a small group of students","老师指导中文小班学生")} loading="lazy"/>}
-    <h3>{c(item.title,item.zh)}</h3><p>{c(item.detail,item.detailZh)}</p>
+    <h2>{c(item.title,item.zh)}</h2><p>{c(item.detail,item.detailZh)}</p>
   </article>)}</div>;
 }

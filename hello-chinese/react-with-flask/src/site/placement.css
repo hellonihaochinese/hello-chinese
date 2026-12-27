@@ -74,7 +74,13 @@
   text-underline-offset:4px;line-height:1.45;
 }
 .enroll-overview .hc-placement-link {max-width:1050px;margin:18px auto;width:calc(100% - 34px);}
-.hc-campus-detail .hc-placement-link {margin-bottom:20px;}
+.hc-site .hc-yard-placement {
+  flex-direction:column;gap:4px;margin-bottom:20px;background:var(--hc-green);
+  border-color:var(--hc-green);color:white;text-align:center;text-decoration:none;text-wrap:balance;
+}
+.hc-yard-placement span {display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;}
+.hc-yard-placement small {font-size:14px;font-weight:400;line-height:1.35;}
+.hc-site .hc-yard-placement:hover {background:#173e30;}
 .hc-site .hc-placement-faq {background:none;justify-content:flex-start;border:0;padding-inline:0;}
 @media (min-width:860px) {
   .hc-placement-feature .hc-placement-day {display:grid;align-items:center;grid-template-columns:200px 1fr;gap:10px;}
