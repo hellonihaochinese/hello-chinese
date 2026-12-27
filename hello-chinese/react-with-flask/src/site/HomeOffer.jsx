@@ -3,16 +3,11 @@ import { celebrationOpen } from "./celebration";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { campuses, reasons } from "./siteData";
+import { pastEvents } from "./eventArchive";
 
 export const channel = "https://www.youtube.com/@HelloChinese-ow3dw/videos";
 const campusLink = (id) => "/programs/weekend/" + id;
 const useCopy = () => { const {lang} = useLanguage(); return (en,zh) => lang === "zh" ? zh : en; };
-const events = [
-  { date: "August 2023", dateZh: "2023 年 8 月", title: "Our First Chinese Cultural Celebration", zh: "首场中华文化展示活动", location: "Washington, DC", detail: "Calligraphy, acrobatics, tea and Chinese food brought more than 12 families together.", detailZh: "12 余组家庭共同体验书法、杂技、茶艺与中国美食。", image: "hc-event-2023.webp" },
-  { date: "February 2024", dateZh: "2024 年 2 月", title: "Lunar New Year Celebration -- Year of the Dragon", zh: "甲辰龙年新春庆祝活动", location: "Martin Luther King Jr. Memorial Library, DC", detail: "Over 30 families and 100 attendees explored Hanfu, traditional clay art, zodiac stories and calligraphy.", detailZh: "30 余组家庭、100 余位来宾体验汉服、传统泥塑、生肖故事与书法。", image: "hc-event-2024.webp", photoClass: "hc-event-performance" },
-  { date: "February 2026", dateZh: "2026 年 2 月", title: "Lunar New Year & Grand Opening", zh: "春节活动暨开业庆典", location: "The Yard, Washington, DC", detail: "We celebrated the Lunar New Year in our new home with our Hello Chinese community.", detailZh: "我们与你好中文大家庭在自己的新家共同庆祝春节。", image: "hc-event-2026.webp", photoClass: "hc-event-archive" },
-  { date: "April 2026", dateZh: "2026 年 4 月", title: "Terracotta Warriors Cultural Event", zh: "兵马俑专场文化活动", location: "Embassy of the People's Republic of China, Washington, DC", detail: "Our teaching team supported a special cultural event celebrating Chinese history and heritage.", detailZh: "你好中文教师团队助力中国历史与文化遗产特色活动。", image: "hc-event-embassy.webp", photoClass: "hc-event-archive" },
-];
 
 export function CampusTiles({ home = false }) {
   const { lang } = useLanguage();
@@ -31,7 +26,7 @@ export function CampusTiles({ home = false }) {
 
 const titleDashes = <span className="hc-title-dashes">--</span>;
 
-function EventTitle({ title }) {
+export function EventTitle({ title }) {
   const [name, edition] = title.split(" -- ");
   return edition ? <>{name} <span className="hc-event-edition">{titleDashes} {edition}</span></> : name;
 }
@@ -48,10 +43,21 @@ export function CultureTimeline() {
         <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1.55" k3="-0.55"/>
       </filter></defs>
     </svg>
-    <ol className="hc-event-timeline">{events.map(event => <li key={event.title}>
-      <div className="hc-event-photo"><img className={event.photoClass} src={"/assets/"+event.image} alt={c(event.title,event.zh)} loading="lazy"/></div>
-      <div className="hc-event-copy"><p className="hc-event-date">{c(event.date,event.dateZh)}</p><h3>{c(<EventTitle title={event.title}/>,event.zh)}</h3><p className="hc-event-place">{event.location}</p><p>{c(event.detail,event.detailZh)}</p></div>
-    </li>)}</ol>
+    <ol className="hc-event-timeline">
+      {pastEvents.map(event => <li key={event.slug}>
+        <Link className="hc-event-link" to={"/events/" + event.slug} state={{ returnAnchor: "cultural-events" }}>
+          <div className="hc-event-photo">
+            <img className={event.photoClass} src={"/assets/" + event.image} alt="" loading="lazy"/>
+          </div>
+          <div className="hc-event-copy">
+            <p className="hc-event-date">{c(event.date,event.dateZh)}</p>
+            <h3>{c(<EventTitle title={event.title}/>,event.zh)}</h3>
+            <p className="hc-event-place">{event.location}</p>
+          </div>
+          <span className="hc-event-chevron" aria-hidden="true"/>
+        </Link>
+      </li>)}
+    </ol>
     <article className="hc-event-next hc-panel">
       <div>
         <p className="hc-kicker">{open

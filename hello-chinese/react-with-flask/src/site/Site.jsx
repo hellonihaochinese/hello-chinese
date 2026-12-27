@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useParams } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import logo from "../assets/logo-panda.png";
 import cover from "../assets/enroll-hero.png";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -18,6 +19,15 @@ const useCopy = () => {
   const { lang } = useLanguage();
   return (en, zh) => lang === "zh" ? zh || en : en;
 };
+const CulturalEventPage = lazy(() => import("./CulturalEventPage"));
+
+export function SitePastEvent() {
+  const c = useCopy();
+  return <Suspense fallback={<p role="status" className="hc-wrap">{c("Loading event…", "正在加载活动回顾…")}</p>}>
+    <CulturalEventPage/>
+  </Suspense>;
+}
+
 const campusPath = (id) => "/programs/weekend/" + id;
 const trialPath = (id) => "/free-trial" + (id ? "?program=" + encodeURIComponent(id) : "");
 function Button({ to, children, outline = false, green = false }) {

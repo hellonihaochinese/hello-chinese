@@ -30,7 +30,7 @@ import EnrollRegistration from "./pages/EnrollRegistration";
 import Terms from "./pages/Terms";
 import StudyTourInterest from "./site/StudyTourInterest";
 
-import { SiteLayout, SiteHome, SitePrograms, SiteWeekend, SiteCampus, SitePersonalized, SiteWhy, SiteFAQ, SiteAbout, SiteTrial, SiteCelebration } from "./site/Site";
+import { SiteLayout, SiteHome, SitePrograms, SiteWeekend, SiteCampus, SitePersonalized, SiteWhy, SiteFAQ, SiteAbout, SiteTrial, SiteCelebration, SitePastEvent } from "./site/Site";
 import ScrollToTop from "./components/ScrollToTop";
 const PlacementPage = lazy(() => import("./site/PlacementPage"));
 const Router = import.meta.env.MODE === "hc-preview" ? HashRouter : BrowserRouter;
@@ -51,6 +51,7 @@ function App() {
 
           <Route element={<SiteLayout />}>
             <Route path="/" element={<SiteHome />} />
+            <Route path="/events/:slug" element={<SitePastEvent />} />
             <Route path="/programs" element={<SitePrograms />} />
             <Route path="/programs/weekend" element={<SiteWeekend />} />
             <Route path="/programs/weekend/:campusId" element={<SiteCampus />} />
