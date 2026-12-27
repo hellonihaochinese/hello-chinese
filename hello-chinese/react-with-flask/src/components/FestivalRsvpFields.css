@@ -1,0 +1,12 @@
+.festival-fields{margin:18px 0 0;padding:0;border:0;min-width:0}
+.festival-fields legend{font-size:14px;font-weight:700;color:#20201f;margin-bottom:10px;padding:0}
+.festival-fields__choices,.festival-fields__counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.festival-choice{display:flex;align-items:center;gap:9px;min-height:46px;padding:12px 14px;border:1.5px solid #ecdcba;border-radius:11px;background:#fff;color:#20201f;font-size:14px;font-weight:600;cursor:pointer}
+.festival-choice input{flex:none;accent-color:#a72620;margin:0;width:17px;height:17px}
+.festival-choice--selected{border-color:#a72620;background:#fdeee9}
+.festival-fields__counts{margin-top:16px}
+.festival-fields__counts label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:#20201f;min-width:0}
+.festival-fields__counts input{box-sizing:border-box;width:100%;min-height:44px;border:1.5px solid #ecdcba;border-radius:9px;background:#fff;color:#20201f;padding:9px 12px;font:inherit}
+.festival-fields__note{font-size:13px;margin:10px 0 0;color:#5b5348}
+.festival-choice:focus-within,.festival-fields__counts input:focus-visible{outline:2px solid #a72620;outline-offset:3px}
+@media(max-width:460px){.festival-fields__choices{grid-template-columns:1fr}}

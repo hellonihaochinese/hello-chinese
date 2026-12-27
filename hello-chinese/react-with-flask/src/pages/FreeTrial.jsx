@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { TERMS, sundaysByMonth } from "../data/enrollment";
 import { apiRequest } from "../api/client";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
@@ -7,44 +8,11 @@ import { useLanguage } from "../i18n/LanguageContext";
 import "../styles/variables.css";
 import "./FreeTrial.css";
 
-/* Fall 2026 trial schedule — one Sunday per family.
-   `blocked` marks a date that stays visible but is not selectable; `blockedKey`
-   is its translation key. `month` and `label` are kept as English fallbacks —
-   the page itself renders localized labels via tDate(). */
-export const TRIAL_DATES = [
-  {
-    month: "September 2026",
-    days: [
-      { key: "2026-09-06", label: "Sep 6" },
-      { key: "2026-09-13", label: "Sep 13" },
-      { key: "2026-09-20", label: "Sep 20" },
-      { key: "2026-09-27", label: "Sep 27" },
-    ],
-  },
-  {
-    month: "October 2026",
-    days: [
-      { key: "2026-10-04", label: "Oct 4" },
-      { key: "2026-10-18", label: "Oct 18" },
-      { key: "2026-10-25", label: "Oct 25" },
-    ],
-  },
-  {
-    month: "November 2026",
-    days: [
-      { key: "2026-11-08", label: "Nov 8" },
-      { key: "2026-11-15", label: "Nov 15" },
-      { key: "2026-11-22", label: "Nov 22", blocked: "YCT Test", blockedKey: "dateBlockedYct" },
-    ],
-  },
-  {
-    month: "December 2026",
-    days: [
-      { key: "2026-12-06", label: "Dec 6" },
-      { key: "2026-12-13", label: "Dec 13" },
-    ],
-  },
-];
+// Trial choices use exactly the same 12 formal class dates as enrollment.
+export const TRIAL_DATES = sundaysByMonth(TERMS[0], new Date()).map((group) => ({
+  month: group.month,
+  days: group.dates.map((day) => ({ key: day.iso, label: day.dayLabel })),
+}));
 
 // `value` is submitted and stored; `key` is the visible label.
 const EXPERIENCE_OPTIONS = [
@@ -110,7 +78,7 @@ function FreeTrial() {
       return setError("warnParent");
     if (!form.childName.trim() || !form.childAge.trim() || !form.experience)
       return setError("warnChild");
-    if (!form.date) return setError("warnDate");
+    if (!form.date || !TERMS[0].dates.includes(form.date) || isPast(form.date)) return setError("warnDate");
 
     const payload = {
       type: "free-trial",

@@ -76,7 +76,10 @@ export function LanguageProvider({ children }) {
     const tDate = (value, opts = { month: "short", day: "numeric" }) => {
       const d = value instanceof Date ? value : new Date(value);
       if (Number.isNaN(d.getTime())) return String(value);
-      return new Intl.DateTimeFormat(locale, opts).format(d);
+      // A date-only ISO value represents a calendar day, not a local instant.
+      // Keep that day in every time zone; actual timestamps still use local time.
+      const dateOnly = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+      return new Intl.DateTimeFormat(locale, dateOnly ? { ...opts, timeZone: "UTC" } : opts).format(d);
     };
     const tMoney = (amount, currency = "USD") =>
       new Intl.NumberFormat(locale, {

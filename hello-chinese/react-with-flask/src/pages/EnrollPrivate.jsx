@@ -18,8 +18,8 @@ const EMPTY_FORM = {
   enrolled: "",
   currentClass: "",
   lessonType: "",
-  lessonLength: "",
-  format: "",
+  lessonLength: "60 Minutes",
+  format: "In person",
   preferredTime: "",
   specificTimes: "",
   experience: "",
@@ -49,16 +49,14 @@ const EXPERIENCE = [
 ];
 
 const CURRENT_CLASSES = [
-  { value: "Step-In Chinese (Ages 3-6+)", key: "classStepIn" },
-  { value: "Step-Up Chinese (Ages 7-10)", key: "classStepUp" },
-  { value: "Step-Beyond Chinese (Ages 10-12+)", key: "classStepBeyond" },
+  { value: "Step-In Chinese", key: "classStepIn" },
+  { value: "Step-Up Chinese", key: "classStepUp" },
+  { value: "Step-Beyond Chinese", key: "classStepBeyond" },
   { value: "Other / Not Sure", key: "classOther" },
 ];
 
 const LENGTHS = [
-  { value: "30 Minutes", key: "length30" },
   { value: "60 Minutes", key: "length60" },
-  { value: "Not Sure - Please Recommend", key: "lengthUnsure" },
 ];
 
 function ageFrom(dob) {
@@ -538,10 +536,6 @@ function EnrollPrivate() {
                   onChange={onField}
                   className="field__input"
                 >
-                  <option value="">{t("enrollPrivate.formatNone")}</option>
-                  <option value="Online">
-                    {t("enrollPrivate.formatOnline")}
-                  </option>
                   <option value="In person">
                     {t("enrollPrivate.formatInPerson")}
                   </option>

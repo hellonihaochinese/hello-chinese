@@ -72,7 +72,6 @@ function EnrollSunday() {
                   <div className={`sun-row__title sun-row__title--${lvl.tone}`}>
                     {t(`enrollSunday.${lvl.key}Title`)}
                   </div>
-                  <div className="sun-row__age">{t(`enrollSunday.${lvl.key}Age`)}</div>
                 </div>
                 <div className="sun-row__time"><CalendarIcon />{t(`enrollSunday.${lvl.key}Time`)}</div>
                 <p className="sun-row__desc">{t(`enrollSunday.${lvl.key}Desc`)}</p>

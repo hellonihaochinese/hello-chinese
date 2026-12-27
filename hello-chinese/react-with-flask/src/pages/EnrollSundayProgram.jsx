@@ -44,7 +44,7 @@ function EnrollSundayProgram() {
   const [search] = useSearchParams();
   const { t, tList } = useLanguage();
   const childNo = Number(search.get("child")) || 1;
-  const childQuery = childNo > 1 ? `?child=${childNo}` : "";
+  const childQuery = search.has("child") ? `?child=${childNo}` : "";
 
   return (
     <div className="enroll-overview">
@@ -54,7 +54,7 @@ function EnrollSundayProgram() {
       <section className="enroll-header">
         <div className="enroll-header__inner">
           <div className="enroll-back">
-            <NavLink to="/" className="enroll-back__link">{t("enrollCommon.backToPrograms")}</NavLink>
+            <NavLink to="/programs" className="enroll-back__link">{t("enrollCommon.backToPrograms")}</NavLink>
           </div>
           <span className="enroll-badge enroll-badge--live">{t("enrollCommon.nowEnrolling")}</span>
           {childNo > 1 && (
@@ -90,7 +90,6 @@ function EnrollSundayProgram() {
                   <div className={`sun-row__subtitle sun-row__subtitle--${lvl.tone}`}>
                     {t(`enrollSundayProgram.${lvl.key}Subtitle`)}
                   </div>
-                  <div className="sun-row__age">{t(`enrollSundayProgram.${lvl.key}Age`)}</div>
                 </div>
                 <div className="sun-row__time">
                   <CalendarIcon />{t(`enrollSundayProgram.${lvl.key}Time`)}
@@ -136,7 +135,6 @@ function EnrollSundayProgram() {
                 <div className="sun-row__subtitle sun-row__subtitle--blue">
                   {t("enrollSundayProgram.mathSubtitle")}
                 </div>
-                <div className="sun-row__age">{t("enrollSundayProgram.mathAge")}</div>
               </div>
               <div className="sun-row__time"><CalendarIcon />{t("enrollSundayProgram.mathTime")}</div>
               <div>

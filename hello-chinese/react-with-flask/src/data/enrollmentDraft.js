@@ -1,11 +1,14 @@
 // Shared enrollment draft: one parent/guardian, one entry per child.
 // Mirrors what the enrollment pages write to sessionStorage.
 
-const KEY = "hc.enrollmentDraft";
+import { emptyEventRsvp } from "./enrollment";
+
+const KEY = "hc.enrollmentDraft.spring-2027";
 
 export const emptyDraft = () => ({
   parent: { name: "", email: "", phone: "", notes: "" },
   enrollments: [],
+  eventRsvp: emptyEventRsvp(),
 });
 
 export function readDraft() {
@@ -14,18 +17,25 @@ export function readDraft() {
     if (!raw) return emptyDraft();
     const d = JSON.parse(raw);
     return {
+      firstSubmittedAt: d.firstSubmittedAt,
       parent: { name: "", email: "", phone: "", notes: "", ...(d.parent || {}) },
       // Drop malformed entries so a hand-edited or half-written draft cannot
       // break the review summary.
       enrollments: (d.enrollments || []).filter((e) => e && e.planId && e.levelKey),
+      eventRsvp: { ...emptyEventRsvp(), responded: d.eventRsvp?.attending === true, ...(d.eventRsvp || {}) },
     };
-  } catch (e) {
+  } catch {
     return emptyDraft();
   }
 }
 
 export function writeDraft(draft) {
   sessionStorage.setItem(KEY, JSON.stringify(draft));
+}
+
+export function saveEventRsvp(eventRsvp) {
+  const draft = readDraft();
+  writeDraft({ ...draft, eventRsvp });
 }
 
 export function clearDraft() {

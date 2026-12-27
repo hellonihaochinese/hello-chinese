@@ -1,42 +1,61 @@
-import React, { useMemo, useState } from "react";
+import { useSchoolDay } from "../data/useSchoolDay";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  LEVELS, PLANS, TERMS, MIN_SESSION_DATES, BONUS_SESSIONS, isBonusPlan, minimumDatesFor, planConflictInfo, planTitle, priceQuote, scheduleFor,
-  sundaysByMonth, eligibleSundays, validateDateSelectionInfo, formatDateShort,
+  LEVELS, PLANS, TERMS, MIN_SESSION_DATES, minimumDatesFor, planConflictInfo, planTitle, priceQuote, scheduleFor,
+  sundaysByMonth, eligibleSundays, validateDateSelectionInfo, festivalOpen, eventRsvpPayload,
 } from "../data/enrollment";
-import { readDraft, saveEnrollment, nextOpenIndex, money } from "../data/enrollmentDraft";
+import { readDraft, saveEnrollment, saveEventRsvp, nextOpenIndex, money } from "../data/enrollmentDraft";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
 import { useLanguage } from "../i18n/LanguageContext";
 import { ChineseIcon, MathIcon } from "../components/EnrollIcons";
+import FestivalRsvpFields from "../components/FestivalRsvpFields";
+import MathGradeSelect from "../components/MathGradeSelect";
+import { gradeLabel, validGrade } from "../data/grades";
 import "./EnrollSelectDates.css";
 
 // Step 2 of the Sunday flow: pick any combination of the term's Sundays and see
 // the price update live. Each component earns its package discount on its own
 // quantity, so a short schedule can still qualify.
 export default function EnrollSelectDates() {
-  const [search] = useSearchParams();
+  const [search, setSearch] = useSearchParams();
   const navigate = useNavigate();
-  const { t, locale } = useLanguage();
+  const { t, locale, lang } = useLanguage();
   const levelKey = search.get("level") || "";
   const planId = Number(search.get("plan")) || 0;
   const term = TERMS[0];
+  const todayISO = useSchoolDay();
 
   const draft = useMemo(() => readDraft(), []);
-  const childIndex = search.get("child")
-    ? Math.max(0, Number(search.get("child")) - 1)
+  const requested = Number(search.get("child"));
+  const childIndex = Number.isInteger(requested) && requested > 0
+    ? Math.min(requested - 1, draft.enrollments.length)
     : nextOpenIndex(draft.enrollments);
   const existing = draft.enrollments[childIndex];
+  const hasMath = PLANS[planId]?.math;
+  const [grade, setGrade] = useState(existing?.student?.grade || "");
+
+  // Keep Back on this child after entering a name changes nextOpenIndex.
+  useEffect(() => {
+    if (!hasMath || requested === childIndex + 1) return;
+    const params = new URLSearchParams(search);
+    params.set("child", String(childIndex + 1));
+    setSearch(params, { replace: true });
+  }, [hasMath, requested, childIndex, search, setSearch]);
 
   const [selected, setSelected] = useState(existing?.dates || []);
+  const [eventRsvp, setEventRsvp] = useState(draft.eventRsvp);
   // Warning is held as a code + values so it re-renders in the active language.
   const [warning, setWarning] = useState(null);
 
-  const termLabel = t("enrollDates.termFall2026");
+  const termLabel = t("enrollDates.termSpring2027");
   const planLabel = (id) =>
     t("enrollDates.planTitle", { order: PLANS[id].order, name: t(`enrollData.planName.${id}`) });
   const messageFor = (info) => {
     if (!info) return "";
+    if (info.code === "festivalChoice") return t("enrollDates.festivalChoiceRequired");
+    if (info.code === "festivalCounts") return t("enrollReg.warnEventCount");
     if (info.code === "tooFewDates" && info.vars.minimum === 1) {
       return t("enrollValidation.tooFewDatesOne");
     }
@@ -66,12 +85,12 @@ export default function EnrollSelectDates() {
   }
 
   const level = LEVELS[levelKey];
-  const months = sundaysByMonth(term, new Date(), locale);
+  const months = sundaysByMonth(term, todayISO, locale);
   const quote = priceQuote(planId, selected.length);
-  const validation = validateDateSelectionInfo(selected, term);
-  const minimum = minimumDatesFor(term);
+  const validation = validateDateSelectionInfo(selected, term, todayISO);
+  const minimum = minimumDatesFor(term, todayISO);
   const minimumReduced = minimum < MIN_SESSION_DATES;
-  const childQuery = childIndex > 0 ? `?child=${childIndex + 1}` : "";
+  const childQuery = `?child=${childIndex + 1}`;
 
   const levelTitle =
     t(`enrollData.levelName.${levelKey}`) +
@@ -82,14 +101,32 @@ export default function EnrollSelectDates() {
     setSelected((prev) => (prev.includes(iso) ? prev.filter((d) => d !== iso) : [...prev, iso].sort()));
   };
 
+  const updateEvent = (fields) => {
+    const next = { ...eventRsvp, ...fields };
+    setEventRsvp(next);
+    saveEventRsvp(next);
+    setWarning(null);
+  };
+
   const onContinue = (event) => {
     event.preventDefault();
+    if (hasMath && !validGrade(grade)) {
+      setWarning({ code: "mathGradeRequired" });
+      document.getElementById("math-grade")?.focus();
+      return;
+    }
     if (validation) { setWarning(validation); return; }
+    if (festivalOpen(todayISO) && !eventRsvpPayload(eventRsvp, todayISO)) {
+      setWarning({ code: eventRsvp.responded ? "festivalCounts" : "festivalChoice" });
+      document.getElementById("festival-rsvp")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     // The draft keeps English names — it feeds the backend and the confirmation
     // email, which are not language-switched.
     saveEnrollment(childIndex, {
       levelKey,
       levelName: level.name,
+      ...(hasMath && { student: { ...existing?.student, grade } }),
       planId,
       planName: planTitle(planId),
       schedule: scheduleFor(levelKey, planId),
@@ -148,6 +185,24 @@ export default function EnrollSelectDates() {
             </div>
           </section>
 
+          {hasMath && (
+            <section className="math-placement" aria-labelledby="math-placement-title">
+              <h2 id="math-placement-title">{t("enrollDates.mathPlacement")}</h2>
+              <p id="math-grade-hint">{t("enrollDates.mathGradeHint")}</p>
+              <label htmlFor="math-grade">{t("enrollDates.mathGrade")} <span aria-hidden="true">*</span></label>
+              <MathGradeSelect
+                id="math-grade"
+                value={grade}
+                onChange={(event) => { setGrade(event.target.value); setWarning(null); }}
+                aria-invalid={warning?.code === "mathGradeRequired"}
+                aria-describedby={warning?.code === "mathGradeRequired" ? "math-grade-hint math-grade-error" : "math-grade-hint"}
+              />
+              {warning?.code === "mathGradeRequired" && (
+                <p className="sundays__warning" id="math-grade-error" role="alert">{t("enrollDates.mathGradeRequired")}</p>
+              )}
+            </section>
+          )}
+
           <section className="picker">
             <div className="picker__head">
               <h2>{t("enrollDates.pickerTitle")}</h2>
@@ -156,7 +211,9 @@ export default function EnrollSelectDates() {
               </span>
             </div>
             <p className="picker__hint">
-              {minimumReduced
+              {minimum === 0
+                ? t("enrollDates.noDates")
+                : minimumReduced
                 ? t(minimum === 1 ? "enrollDates.hintReducedOne" : "enrollDates.hintReduced", {
                     term: termLabel,
                     minimum,
@@ -168,28 +225,15 @@ export default function EnrollSelectDates() {
                   })}
             </p>
 
+            {minimumReduced && minimum > 0 && <p className="picker__hint">{t("enrollDates.lateStandardPrice")}</p>}
             <div className="picker__quick">
-              <button type="button" onClick={() => { setWarning(null); setSelected(eligibleSundays(term).map((s) => s.iso)); }}>
+              <button type="button" onClick={() => { setWarning(null); setSelected(eligibleSundays(term, todayISO).map((s) => s.iso)); }}>
                 {t("enrollDates.selectAll")}
               </button>
               <button type="button" className="picker__clear" onClick={() => { setWarning(null); setSelected([]); }}>
                 {t("enrollDates.clear")}
               </button>
             </div>
-
-            {isBonusPlan(levelKey, planId) && (
-            <aside className={`bonus${selected.length >= BONUS_SESSIONS ? " bonus--on" : ""}`}>
-              <span className="bonus__icon" aria-hidden="true">★</span>
-              <div>
-                <h3 className="bonus__title">{t("enrollDates.bonusTitle")}</h3>
-                <p className="bonus__body">
-                  {selected.length >= BONUS_SESSIONS
-                    ? t("enrollDates.bonusEarned")
-                    : t("enrollDates.bonusBody")}
-                </p>
-              </div>
-            </aside>
-            )}
 
             {months.map((group) => (
               <div className="picker__month" key={group.month}>
@@ -223,19 +267,27 @@ export default function EnrollSelectDates() {
               </div>
             ))}
 
-            <aside className="yct">
-              <span className="yct__icon" aria-hidden="true">i</span>
-              <div>
-                <h3 className="yct__title">{t("enrollDates.yctTitle")}</h3>
-                <p>{t("enrollDates.yctBody")}</p>
-                <p>
-                  {t("enrollDates.yctAskPre")}{" "}
-                  <a href="mailto:hello.nihao.chinese@gmail.com">{t("enrollDates.yctAskLink")}</a>{" "}
-                  {t("enrollDates.yctAskPost")}
-                </p>
-              </div>
-            </aside>
           </section>
+
+          {festivalOpen(todayISO) && (
+            <section className="festival-picker" id="festival-rsvp" aria-labelledby="festival-rsvp-title">
+              <div className="festival-picker__head">
+                <div className="festival-picker__date" aria-hidden="true">
+                  <span>{t("enrollDates.festivalMonth")}</span><strong>7</strong>
+                </div>
+                <div className="festival-picker__heading">
+                  <h2 id="festival-rsvp-title">{t("enrollDates.festivalCardTitle")}</h2>
+                  <span>{t("enrollDates.festivalDateLabel")}</span>
+                </div>
+                <span className="festival-picker__free">{t("enrollDates.festivalFree")}</span>
+              </div>
+              <p className="festival-picker__body">{t("enrollDates.festivalBody")}</p>
+              <FestivalRsvpFields value={eventRsvp} onChange={updateEvent} />
+              {warning && ["festivalChoice", "festivalCounts"].includes(warning.code) && (
+                <p className="sundays__warning" role="alert">{messageFor(warning)}</p>
+              )}
+            </section>
+          )}
 
           <section className="summary">
             <div className="summary__head">
@@ -274,7 +326,7 @@ export default function EnrollSelectDates() {
             <p className="summary__note">{t("enrollDates.allPerStudent")}</p>
           </section>
 
-          {warning && <p className="sundays__warning">{messageFor(warning)}</p>}
+          {warning && !["festivalChoice", "festivalCounts", "mathGradeRequired"].includes(warning.code) && <p className="sundays__warning">{messageFor(warning)}</p>}
 
           <a className="sundays__continue" href="#continue" onClick={onContinue}>
             {t("enrollDates.continue")}
@@ -290,6 +342,9 @@ export default function EnrollSelectDates() {
           <div className="recap__level">{levelTitle}</div>
           <div className="recap__plan">{planLabel(planId)}</div>
           <dl className="recap__list">
+            {hasMath && validGrade(grade) && (
+              <div><dt>{t("enrollDates.gradeSummary")}</dt><dd>{gradeLabel(grade, lang)}</dd></div>
+            )}
             <div><dt>{t("enrollDates.recapSundays")}</dt><dd>{selected.length}</dd></div>
             <div>
               <dt>{t("enrollDates.recapRate")}</dt>
@@ -305,7 +360,7 @@ export default function EnrollSelectDates() {
             {selected.length
               ? t("enrollDates.recapDates", {
                   dates: selected
-                    .map((iso) => formatDateShort(iso, locale).replace(", 2026", "").replace("2026年", ""))
+                    .map((iso) => new Date(iso + "T00:00:00").toLocaleDateString(locale, { month: "short", day: "numeric" }))
                     .join(" · "),
                 })
               : t("enrollDates.recapNone")}

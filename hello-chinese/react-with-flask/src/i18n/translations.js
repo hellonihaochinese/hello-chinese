@@ -6,6 +6,8 @@
    Sections below are grouped by area. Enroll copy is the active work;
    the marketing block is already live and should not regress. */
 
+import { CHILD_PRIVACY_COPY } from "../data/legal.js";
+
 export const translations = {
   nav: {
     /* Nav links are off — the navbar is brand + language toggle only.
@@ -76,16 +78,18 @@ export const translations = {
   },
 
   enrollOverview: {
-    eyebrow: { en: "Fall Enrollment", zh: "秋季招生" },
+    eyebrow: { en: "Spring Enrollment", zh: "春季招生" },
     titleLine1: { en: "Find the Right", zh: "为您的孩子" },
     titleAccent: { en: "Program", zh: "选择合适的课程" },
     titleLine2: { en: "for Your Child", zh: "" },
     desc: {
-      en: "Explore our Sunday Chinese programs, free trial options, and flexible learning opportunities for Fall 2026.",
-      zh: "了解我们的周日中文课程、免费试听，以及2026年秋季的灵活学习选择。",
+      en: "Explore our Sunday programs, online Chinese classes, and personalized private lessons for Spring 2027.",
+      zh: "了解2027年春季周日课程、线上中文课程及个性化一对一私教课。",
     },
     ctaSunday: { en: "View Sunday Programs", zh: "查看周日课程" },
     ctaTrial: { en: "Book a Free Trial", zh: "预约免费试听" },
+    ctaPersonalized: { en: "Personalized Programs", zh: "个性化课程" },
+    ctaPersonalizedSub: { en: "Online & Private Classes", zh: "线上课程与一对一私教" },
     trialTitle: { en: "New to Hello Chinese?", zh: "初次了解 Hello Chinese？" },
     trialDesc: {
       en: "Join us for a free trial class and discover how your child can learn, connect, and grow with Hello Chinese.",
@@ -93,8 +97,8 @@ export const translations = {
     },
     trialCta: { en: "Book a Free Trial Class", zh: "预约免费试听课" },
     divider: {
-      en: "Already learning with us? Explore our fall programs below.",
-      zh: "已在我们这里学习？请查看下方的秋季课程。",
+      en: "Already learning with us? Explore our spring programs below.",
+      zh: "已在我们这里学习？请查看下方的春季课程。",
     },
     sundayTitle: { en: "Sunday Programs", zh: "周日课程" },
     sundayBullets: {
@@ -114,6 +118,83 @@ export const translations = {
       zh: ["一对一中文教学", "周一至周日", "线上或线下"],
     },
     privateCta: { en: "Learn More", zh: "了解更多" },
+    personalizedTitle: { en: "Personalized Programs", zh: "个性化课程" },
+    personalizedBullets: {
+      en: ["Online Chinese Group Classes", "Online One-on-One Chinese", "Private Chinese or Math Lessons"],
+      zh: ["线上中文小班课", "线上中文一对一课程", "中文或数学一对一私教课"],
+    },
+    personalizedCta: { en: "View Personalized Programs", zh: "查看个性化课程" },
+  },
+
+  enrollPersonalized: {
+    title: { en: "Personalized Programs", zh: "个性化课程" },
+    desc: {
+      en: "Live online Chinese tutoring and in-person one-on-one Chinese or math lessons.",
+      zh: "实时线上中文辅导，以及线下一对一中文或数学课程。",
+    },
+    onlineTitle: { en: "Online Chinese Classes", zh: "线上中文课程" },
+    onlineDesc: { en: "Live interactive lessons from home.", zh: "在家参与实时互动中文教学。" },
+    groupTitle: { en: "Group Classes", zh: "线上中文小班课" },
+    onlineIndividualTitle: { en: "One-on-One Classes", zh: "线上中文一对一" },
+    privateTitle: { en: "In-Person Private Classes", zh: "线下一对一私教课" },
+    privateDesc: { en: "Individual instruction tailored to your child's learning needs.", zh: "围绕孩子的学习需求，提供个性化一对一教学。" },
+    chineseTitle: { en: "Private Chinese", zh: "中文一对一私教" },
+    mathTitle: { en: "Private Math", zh: "数学一对一私教" },
+    groupSize: { en: "2–3 students", zh: "2–3名学生" },
+    individualSize: { en: "1 student", zh: "1名学生" },
+    duration: { en: "{minutes} min", zh: "{minutes}分钟" },
+    singleSession: { en: "Single Session", zh: "单次课程" },
+    perSession: { en: "Per session", zh: "每节课" },
+    packageTitle: { en: "10-Session Package", zh: "10次课程套餐" },
+    saving: { en: "Save {amount}", zh: "优惠 {amount}" },
+    installmentAmount: { en: "or 2 payments of {amount}", zh: "或分两期，每期 {amount}" },
+    groupSchedule: { en: "Tue & Thu · 6:30 PM ET", zh: "周二、周四 · 美东时间晚上6:30" },
+    groupScheduleNote: { en: "Choose either day or both. Schedule subject to adjustment.", zh: "可任选一天或两天均参加，课程时间可能调整。" },
+    flexibleSchedule: { en: "Flexible scheduling", zh: "上课时间灵活" },
+    appointmentSchedule: { en: "By appointment", zh: "预约安排" },
+    onlineIndividualScheduleNote: { en: "Lesson times arranged with our team.", zh: "与教学团队单独安排上课时间。" },
+    chineseScheduleNote: { en: "In-person Chinese language instruction.", zh: "线下个性化中文教学。" },
+    mathScheduleNote: { en: "In-person math instruction and enrichment.", zh: "线下数学教学及拓展。" },
+    groupCta: { en: "Select Group Classes", zh: "选择线上小班课" },
+    onlineIndividualCta: { en: "Select One-on-One Classes", zh: "选择线上一对一" },
+    chineseCta: { en: "Select Private Chinese", zh: "选择中文私教课" },
+    mathCta: { en: "Select Private Math", zh: "选择数学私教课" },
+    paymentTitle: { en: "Payment Options", zh: "付款方式" },
+    fullPayment: { en: "Pay in Full", zh: "一次性付款" },
+    fullPaymentNote: { en: "Full tuition before the first session.", zh: "首次上课前支付全部学费。" },
+    twoInstallments: { en: "Two Installments", zh: "两期付款" },
+    twoInstallmentsNote: { en: "50% before the first session · 50% before the sixth session.", zh: "首次上课前支付50%，第六次上课前支付余下50%。" },
+    paymentTerms: { en: "All prices are per student. Installments apply to 10-session packages with no additional fees.", zh: "以上价格均为每位学生的学费。10次课程套餐可分两期付款，无额外费用。" },
+    choosePlan: { en: "Choose a lesson plan", zh: "请选择课程套餐" },
+    choosePayment: { en: "Choose a payment option", zh: "请选择付款方式" },
+    chooseDays: { en: "Preferred class days", zh: "希望的上课日" },
+    tuesday: { en: "Tuesday", zh: "周二" },
+    thursday: { en: "Thursday", zh: "周四" },
+    bothDays: { en: "Tuesday and Thursday", zh: "周二和周四" },
+    tuitionTotal: { en: "Total tuition per student", zh: "每位学生学费总额" },
+    campusApplication: { en: "Enrollment for Classes", zh: "课程报名" },
+    campusInfo: { en: "We’ll email you with class dates and tuition when they’re available.", zh: "课表和学费确定后，我们会通过邮件联系您。" },
+    campusNote: { en: "This application does not reserve a seat. No payment is due.", zh: "提交意向无需付款，名额待确认。" },
+    campusReceipt: { en: "We’ll email you when dates and tuition are available. No seat has been reserved or payment taken.", zh: "课表和学费确定后，我们会通过邮件联系您。名额待确认，本次申请未扣款。" },
+    submitCampus: { en: "Submit Enrollment Application", zh: "提交报名意向" },
+    backClasses: { en: "Back to Classes", zh: "返回课程列表" },
+    bookTrial: { en: "Book a Free Trial", zh: "预约免费试听" },
+    familyDetails: { en: "Family information", zh: "家庭信息" },
+    parentName: { en: "Parent or guardian name", zh: "家长或监护人姓名" },
+    studentName: { en: "Child’s first name", zh: "孩子的名字" },
+    email: { en: "Email address", zh: "电子邮箱" },
+    age: { en: "Child’s age", zh: "孩子年龄" },
+    ageMonths: { en: "Child’s age in months (6–36)", zh: "孩子月龄（6–36 个月）" },
+    submit: { en: "Submit Enrollment Application", zh: "提交报名申请" },
+    submitting: { en: "Submitting…", zh: "正在提交…" },
+    applicationNote: { en: "No payment is due now. We’ll email you to confirm availability and scheduling.", zh: "提交时无需付款。我们会通过邮件与您确认名额和上课时间。" },
+    terms: { en: "Terms", zh: "相关条款" },
+    received: { en: "Application received", zh: "已收到您的报名申请" },
+    nextSteps: { en: "We’ll email you to confirm availability and arrange your child’s classes. No payment has been taken.", zh: "老师会通过邮件与您确认名额和上课时间。本次申请未扣款。" },
+    invalid: { en: "Please check the names, email address and age, then try again.", zh: "请核对姓名、邮箱和孩子年龄后重新提交。" },
+    saveFailed: { en: "We couldn’t confirm your application. Please try again with the same details.", zh: "暂时无法确认是否收到申请，请保留原有信息并重试。" },
+    preview: { en: "Preview only. No application was sent.", zh: "当前为预览模式，未发送报名申请。" },
+    contactNote: { en: "Our team will confirm availability and scheduling before enrollment.", zh: "正式报名之前，教学团队将与您确认课程名额和上课时间。" },
   },
 
   enrollSunday: {
@@ -127,7 +208,6 @@ export const translations = {
 
     stepInBadge: { en: "入门", zh: "入门" },
     stepInTitle: { en: "Step-In (Level 1)", zh: "入门（一级）" },
-    stepInAge: { en: "Ages 3–6", zh: "3–6岁" },
     stepInTime: { en: "9:00 – 10:00 AM", zh: "上午 9:00 – 10:00" },
     stepInDesc: {
       en: "Build a strong foundation in Chinese through stories, songs, games, and vocabulary.",
@@ -136,7 +216,6 @@ export const translations = {
 
     stepUpBadge: { en: "进阶", zh: "进阶" },
     stepUpTitle: { en: "Step-Up (Level 2)", zh: "进阶（二级）" },
-    stepUpAge: { en: "Ages 6–10", zh: "6–10岁" },
     stepUpTime: { en: "10:00 – 11:00 AM", zh: "上午 10:00 – 11:00" },
     stepUpDesc: {
       en: "Expand vocabulary and sentence patterns through interactive lessons and reading.",
@@ -145,7 +224,6 @@ export const translations = {
 
     stepBeyondBadge: { en: "精进", zh: "精进" },
     stepBeyondTitle: { en: "Step-Beyond (Level 3)", zh: "精进（三级）" },
-    stepBeyondAge: { en: "Ages 10+", zh: "10岁以上" },
     stepBeyondTime: { en: "11:00 AM – 12:00 PM", zh: "上午 11:00 – 12:00" },
     stepBeyondDesc: {
       en: "Strengthen reading, writing, speaking, and advanced language skills.",
@@ -195,12 +273,6 @@ export const translations = {
       "step-up": { en: "Developing Language Skills", zh: "提升语言能力" },
       "step-beyond": { en: "Advancing Language Independence", zh: "走向自主表达" },
       math: { en: "Grouped by Grade & Skill Level", zh: "按年级与能力分组" },
-    },
-    levelAges: {
-      "step-in": { en: "Recommended Ages 3–6+", zh: "建议年龄 3–6岁以上" },
-      "step-up": { en: "Recommended Ages 7–10", zh: "建议年龄 7–10岁" },
-      "step-beyond": { en: "Recommended Ages 10+", zh: "建议年龄 10岁以上" },
-      math: { en: "Recommended Ages 7–12", zh: "建议年龄 7–12岁" },
     },
     planName: {
       1: { en: "Chinese Only", zh: "仅中文课" },
@@ -278,7 +350,6 @@ export const translations = {
 
     stepInTitle: { en: "Step-In Chinese", zh: "入门中文" },
     stepInSubtitle: { en: "Building Language Foundations", zh: "打好语言基础" },
-    stepInAge: { en: "Recommended Ages 3–6+", zh: "建议年龄 3–6岁以上" },
     stepInTime: { en: "9:00 – 10:00 AM", zh: "上午 9:00 – 10:00" },
     stepInDesc: {
       en: "Build a strong foundation through vocabulary, sentence formation, and early literacy, while developing confidence and a natural feel for Chinese.",
@@ -287,7 +358,6 @@ export const translations = {
 
     stepUpTitle: { en: "Step-Up Chinese", zh: "进阶中文" },
     stepUpSubtitle: { en: "Developing Language Skills", zh: "提升语言能力" },
-    stepUpAge: { en: "Recommended Ages 7–10", zh: "建议年龄 7–10岁" },
     stepUpTime: { en: "10:00 – 11:00 AM", zh: "上午 10:00 – 11:00" },
     stepUpDesc: {
       en: "Develop core language skills through expanded sentence patterns, structured reading and writing, and comprehension, while applying Chinese in meaningful contexts.",
@@ -296,7 +366,6 @@ export const translations = {
 
     stepBeyondTitle: { en: "Step-Beyond Chinese", zh: "精进中文" },
     stepBeyondSubtitle: { en: "Advancing Language Independence", zh: "走向自主表达" },
-    stepBeyondAge: { en: "Recommended Ages 10+", zh: "建议年龄 10岁以上" },
     stepBeyondTime: { en: "11:00 AM – 12:00 PM", zh: "上午 11:00 – 12:00" },
     stepBeyondDesc: {
       en: "Advance toward independent language use through deeper reading, more complex writing, real-world communication, and project-based learning, while developing the confidence to express ideas with greater depth and clarity.",
@@ -319,7 +388,6 @@ export const translations = {
 
     mathTitle: { en: "Math Enrichment", zh: "数学思维拓展" },
     mathSubtitle: { en: "Grouped by Grade & Skill Level", zh: "按年级与能力分组" },
-    mathAge: { en: "Recommended Ages 7–12", zh: "建议年龄 7–12岁" },
     mathTime: { en: "11:00 AM – 12:00 PM", zh: "上午 11:00 – 12:00" },
     mathDesc: {
       en: "An independent Sunday course that builds core skills, reasoning, and confidence. Students are grouped by both grade level and mathematical ability.",
@@ -357,7 +425,7 @@ export const translations = {
   },
 
   enrollDates: {
-    termFall2026: { en: "Fall Term 2026", zh: "2026年秋季学期" },
+    termSpring2027: { en: "Spring Term 2027", zh: "2027年春季学期" },
     lostPlanTitle: { en: "We lost track of your plan", zh: "未能找到您的课程方案" },
     backToSunday: { en: "Back to Sunday Programs", zh: "返回周日课程" },
     backToPlans: { en: "← Back to plans", zh: "← 返回课程方案" },
@@ -376,17 +444,25 @@ export const translations = {
       zh: "第{n}个孩子的报名——该孩子可选择不同的级别、方案与上课时间。",
     },
     perStudentNote: { en: "Standard weekly rates shown are per student.", zh: "所示标准周单价为每位学生的价格。" },
+    mathPlacement: { en: "Math Class Placement", zh: "数学课分班" },
+    mathGrade: { en: "Your child’s current grade", zh: "孩子目前就读的年级" },
+    gradePlaceholder: { en: "Select a grade", zh: "请选择年级" },
+    mathGradeHint: {
+      en: "Our teachers will use your child’s grade to find the right math class.",
+      zh: "老师会根据孩子目前就读的年级，为孩子安排合适的数学班。",
+    },
+    mathGradeRequired: {
+      en: "Please select your child’s current grade for math placement.",
+      zh: "请选择孩子目前就读的年级，方便老师安排数学班。",
+    },
+    gradeSummary: { en: "Current grade", zh: "就读年级" },
     pickerTitle: { en: "Select Your Sundays", zh: "选择上课的周日" },
-    bonusTitle: { en: "Extra Bonus — all 12 sessions", zh: "额外优惠——全部12次课" },
-    bonusBody: {
-      en: "Select all 12 sessions for this package and we will take an extra $30 off when we collect payment. Each sibling on this package earns their own $30.",
-      zh: "本套餐选择全部12次课，收取费用时我们将额外减免 $30。每位选择本套餐的孩子均可各自获得 $30 优惠。",
-    },
-    bonusEarned: {
-      en: "All 12 sessions selected — your $30 Extra Bonus will be applied when we collect payment.",
-      zh: "已选择全部12次课——收取费用时将为您减免 $30 额外优惠。",
-    },
+    noDates: { en: "No class dates remain available for this term.", zh: "本学期已没有可报名的上课日期。" },
     counter: { en: "{selected} of {total} Sundays selected", zh: "已选择 {selected} / {total} 个周日" },
+    lateStandardPrice: {
+      en: "When fewer than eight class dates remain, all remaining dates must be selected at standard tuition rates. Sibling discounts still apply.",
+      zh: "剩余正式课不足8次时，需报名全部剩余课次，按每节课原价计算。多孩优惠仍适用，不享受套餐折扣。",
+    },
     hintReduced: {
       en: "Some Sundays in {term} have already passed. Choose at least {minimum} of the remaining Sundays to enroll.",
       zh: "{term}的部分周日已经过去。请至少选择剩余周日中的 {minimum} 个才能报名。",
@@ -404,15 +480,20 @@ export const translations = {
     daySelected: { en: "Selected", zh: "已选择" },
     dayAvailable: { en: "Available", zh: "可选择" },
 
-    yctTitle: { en: "YCT Level 1 Exam Day — November 22", zh: "YCT一级考试日——11月22日" },
-    yctBody: {
-      en: "If your child plans to take the YCT Level 1 exam, please select this date. The exam lasts approximately 40 minutes, and all other scheduled classes continue as usual afterward. The $15 YCT exam registration fee is already included in the November 22 session fee — there is nothing extra to pay.",
-      zh: "如果孩子计划参加YCT一级考试，请选择这一天。考试约40分钟，考试结束后其余课程照常进行。15美元的YCT考试报名费已包含在11月22日的课程费用中，无需额外支付。",
+    festivalTitle: { en: "February 7 — Free Chinese New Year Celebration", zh: "2月7日——免费春节庆祝活动" },
+    festivalBody: {
+      en: "This is an optional family event, not one of the 12 paid class dates. Please RSVP once for your entire household below. It does not count toward the minimum enrollment or change tuition.",
+      zh: "这是自愿参加的家庭活动，不计入12次正式课，也不计入最低报名次数或学费。请在下方为全家登记一次到场人数。",
     },
-    yctAskPre: { en: "Not sure if your child is ready for the YCT Level 1 exam?", zh: "不确定孩子是否已准备好参加YCT一级考试？" },
-    yctAskLink: { en: "Email us", zh: "请发邮件给我们" },
-    yctAskPost: { en: "in advance to confirm with your child's teacher.", zh: "，我们会提前与老师确认。" },
 
+    festivalMonth: { en: "Feb", zh: "2月" },
+    festivalCardTitle: { en: "Chinese New Year Celebration", zh: "春节庆祝活动" },
+    festivalDateLabel: { en: "Sunday, February 7, 2027", zh: "2027年2月7日（星期日）" },
+    festivalFree: { en: "Free · $0", zh: "免费 · $0" },
+    festivalQuestion: { en: "Will your family attend?", zh: "您的家庭是否参加？" },
+    festivalYes: { en: "Yes, we will attend", zh: "是，我们会参加" },
+    festivalNo: { en: "No, we will not attend", zh: "否，我们不参加" },
+    festivalChoiceRequired: { en: "Please choose whether your family will attend the free celebration.", zh: "请选择您的家庭是否参加免费春节活动。" },
     summaryTitle: { en: "Pricing Summary", zh: "费用明细" },
     savingsBadge: { en: "✓ Package Savings Applied", zh: "✓ 已享套餐优惠" },
     regularLine: { en: "Regular: {amount}", zh: "原价：{amount}" },
@@ -526,6 +607,17 @@ enrollReg: {
     enrolledSoFar: { en: "Enrolled so far: {names} · Household total {amount}", zh: "已报名：{names} · 家庭合计 {amount}" },
     childFallback: { en: "Child {n}", zh: "第{n}个孩子" },
 
+    festivalTitle: { en: "February 7 — Free Chinese New Year Celebration", zh: "2月7日——免费春节庆祝活动" },
+    festivalDesc: { en: "Optional family RSVP: free of charge, separate from the 12 class dates. Please include everyone in your household who will attend.", zh: "活动免费，自愿参加，不计入12次正式课。请填写全家实际计划到场的成人和儿童人数。" },
+    festivalAttend: { en: "Our family will attend the celebration.", zh: "我们全家计划参加春节活动。" },
+    festivalAdults: { en: "Number of adults", zh: "到场成人（人数）" },
+    festivalChildren: { en: "Number of children", zh: "到场儿童（人数）" },
+    festivalTotal: { en: "Total attendees: {n} · $0", zh: "预计到场总人数：{n} 人 · 免费" },
+    festivalDone: { en: "Done", zh: "完成" },
+    festivalTotalLabel: { en: "Total attendees", zh: "到场总人数" },
+    warnEventChoice: { en: "Please choose whether your family will attend the free celebration.", zh: "请选择您的家庭是否参加免费春节活动。" },
+    warnEventCount: { en: "Please enter nonnegative whole numbers for adults and children, with at least one attendee.", zh: "请输入成人和儿童人数（非负整数），至少有一人参加。" },
+    warnInvalidDates: { en: "A child's plan or class dates are no longer valid. Return to the date selection and review your choices.", zh: "有孩子的课程方案或日期已不可用，请返回日期选择页面重新确认。" },
     reviewTitle: { en: "Final Review & Submit", zh: "最终确认并提交" },
     reviewLede: {
       en: "Check every detail below, then submit your household registration.",
@@ -549,31 +641,12 @@ enrollReg: {
     fieldSubtotal: { en: "Subtotal", zh: "小计" },
 
     householdEyebrow: { en: "Household total", zh: "家庭合计" },
-    couponPlaceholder: { en: "Coupon code", zh: "优惠码" },
-    couponApply: { en: "Apply", zh: "使用" },
-    couponAppliedLine: { en: "{code} applied — {label}", zh: "已使用 {code} — {label}" },
-    couponRemove: { en: "Remove", zh: "取消" },
-    couponPercent10: { en: "10% off", zh: "9折优惠" },
-    couponFlat20: { en: "$20 off", zh: "减20美元" },
-    couponFlat30: { en: "$30 off", zh: "减30美元" },
-    couponFlat60: { en: "$60 off", zh: "减60美元" },
-    couponFlat90: { en: "$90 off", zh: "减90美元" },
-    couponFlat100: { en: "$100 off", zh: "减100美元" },
-    couponFlat200: { en: "$200 off", zh: "减200美元" },
-    couponInvalid: {
-      en: "That code isn't valid. Check the spelling and try again.",
-      zh: "该优惠码无效，请检查后重新输入。",
-    },
     subtotal: { en: "Subtotal", zh: "小计" },
     siblingDiscount: { en: "Sibling discount ({n} children)", zh: "多孩优惠（{n}个孩子）" },
-    consistencyRow: { en: "Extra Bonus ({n} child)", zh: "额外优惠（{n} 名学生）" },
-    couponRow: { en: "Coupon ({code})", zh: "优惠码（{code}）" },
     totalDue: { en: "Total due", zh: "应付总额" },
     youSave: { en: "You save {amount}", zh: "共省 {amount}" },
     savePackage: { en: "{amount} package savings", zh: "套餐优惠 {amount}" },
     saveSibling: { en: "{amount} sibling discount", zh: "多孩优惠 {amount}" },
-    saveConsistency: { en: "{amount} Extra Bonus", zh: "额外优惠 {amount}" },
-    saveCoupon: { en: "{amount} coupon {code}", zh: "优惠码{code} {amount}" },
     householdNoteOne: {
       en: "All rates are per student. Enroll a second child and the household saves {amount} more.",
       zh: "所有价格均为每位学生的费用。再为第二个孩子报名，家庭可再省 {amount}。",
@@ -588,28 +661,28 @@ enrollReg: {
     payFullMeta: { en: "One payment before the first Sunday", zh: "首次上课前一次性付款" },
     payPlanUnavailable: { en: "Payment plan — unavailable", zh: "分期付款——暂不可用" },
     payPlan: { en: "Payment plan — {months}", zh: "分期付款——{months}" },
-    payMonthsOne: { en: "1 month", zh: "1个月" },
-    payMonthsMany: { en: "{n} months", zh: "{n}个月" },
+    payMonthsOne: { en: "1 payment", zh: "1期" },
+    payMonthsMany: { en: "{n} payments", zh: "{n}期" },
     payPlanClosedMeta: {
       en: "Too few payment dates remain this term",
       zh: "本学期剩余的付款日期过少",
     },
     payPlanMeta: { en: "{months} · no fees", zh: "{months} · 无手续费" },
-    perMonth: { en: "/mo", zh: "／月" },
+    perMonth: { en: "/payment", zh: "／期" },
     dueOn: { en: "Due {date}", zh: "{date}到期" },
     payHelp: {
       en: "Need more time to pay? Let our team know and we will work out a schedule that fits your family.",
       zh: "需要更长的付款时间？请告知我们的团队，我们会安排适合您家庭的付款计划。",
     },
     payClosedNote: {
-      en: "The monthly plan is no longer available for this term — too few payment dates remain. Pay in full to enroll, or contact us to arrange a schedule.",
+      en: "The installment plan is no longer available for this term — too few payment dates remain. Pay in full to enroll, or contact us to arrange a schedule.",
       zh: "本学期已无法使用分期付款——剩余付款日期过少。请一次付清以完成报名，或联系我们另行安排。",
     },
 
     policyTitle: { en: "Enrollment, Make-Up & Refund Policy", zh: "报名、补课与退费政策" },
     policySummary: {
-      en: "You pay only for the Sundays you select, at the standard weekly rate per student. Package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.",
-      zh: "您只需为所选择的周日付费，按每位学生的标准周单价计算。当某一项课程达到优惠数量时，套餐优惠将自动生效——中文课、数学课与辅导课时各自独立计算。无需长期承诺。退费将按实际已付学费计算，并以书面形式逐项列明。",
+      en: "You pay only for the Sundays you select, at the standard weekly rate per student. For enrollments of at least eight Sundays, package savings are applied automatically when a component reaches an eligible quantity — Chinese classes, Math classes, and tutoring hours each qualify independently. If fewer than eight dates remain, standard rates apply. Sibling discounts still apply. There is no long-term commitment. Refunds are calculated from tuition actually paid and itemized in writing.",
+      zh: "您只需为所选择的周日付费，按每位学生的标准周单价计算。报名至少8次时，某一项课程达到优惠数量，套餐优惠将自动生效——中文课、数学课与辅导课时各自独立计算。剩余不足8次时，需报名全部剩余课次，按原价收费，保留多孩优惠，不适用套餐优惠。无需长期承诺。退费将按实际已付学费计算，并以书面形式逐项列明。",
     },
     policyMakeupFirst: {
       en: "If your child misses a class, we will first offer a make-up class on another available date.",
@@ -635,19 +708,7 @@ enrollReg: {
       zh: "我已阅读并接受报名、补课与退费政策。*",
     },
 
-    privacyTitle: { en: "Your child's privacy", zh: "关于孩子的隐私" },
-    privacySummary: {
-      en: "We collect your child's information only to place them in the right class and to reach you about their learning. We never sell or share it with anyone outside our teaching team.",
-      zh: "我们收集孩子的信息仅用于安排合适的班级，以及就学习情况与您联系。我们绝不会将其出售或分享给教学团队以外的任何人。",
-    },
-    privacyConsent: {
-      en: "I give permission for photos or video of my child taken in class to be used in Hello Chinese newsletters and social posts.",
-      zh: "我同意 Hello Chinese 将课堂上拍摄的孩子照片或视频用于通讯与社交媒体内容。",
-    },
-    privacyHint: {
-      en: "Optional — leave unchecked and we will keep your child out of all photos and videos.",
-      zh: "选填——不勾选则我们不会在任何照片或视频中出现您的孩子。",
-    },
+    ...CHILD_PRIVACY_COPY,
 
     submit: { en: "Submit Registration", zh: "提交报名" },
     submitNote: {
@@ -656,8 +717,8 @@ enrollReg: {
     },
 
     warnSend: {
-      en: "We could not submit your registration just now. Please try again, or contact us if it keeps happening — nothing has been lost.",
-      zh: "目前无法提交您的报名信息。请重试，若仍不成功请联系我们——您填写的内容不会丢失。",
+      en: "We couldn’t confirm that your registration was saved. Please retry in this tab or contact us if the problem continues.",
+      zh: "暂时无法确认报名是否已保存。请在当前页面重试，若仍不成功请联系我们。",
     },
     warnMissingChild: {
       en: "One child is missing required information. Use Edit to complete it.",
@@ -683,6 +744,14 @@ enrollReg: {
       en: "Please add your name, email, and phone number.",
       zh: "请填写您的姓名、电子邮箱和联系电话。",
     },
+    warnParentEmail: {
+      en: "Please enter a valid email address.",
+      zh: "请填写有效的电子邮箱地址。",
+    },
+    warnParentPhone: {
+      en: "Enter a phone number with 7 to 15 digits.",
+      zh: "请输入包含 7 至 15 位数字的电话号码。",
+    },
     warnStudentFields: {
       en: "Please add the child's name, date of birth, and grade.",
       zh: "请填写孩子的姓名、出生日期和年级。",
@@ -698,7 +767,7 @@ enrollMath: {
       en: "You are enrolling Child {n}. This child can choose a different level, plan, and Sundays — parent information is already saved.",
       zh: "您正在为第{n}个孩子报名。该孩子可选择不同的级别、方案与上课周日——家长信息已保存。",
     },
-    subtitle: { en: "Sunday {time} · {ages}", zh: "周日 {time} · {ages}" },
+    subtitle: { en: "Sunday {time}", zh: "周日 {time}" },
     scheduleAria: { en: "Sunday morning schedule", zh: "周日上午课程安排" },
     scheduleTitle: { en: "Sunday Morning Schedule", zh: "周日上午课程安排" },
     slotLabel: { en: "Math Enrichment", zh: "数学思维拓展" },
@@ -801,7 +870,7 @@ enrollPrivate: {
       zh: "每个家庭的时间与学习目标各不相同，因此私教课单独安排，不采用周日套餐的形式。请告诉我们您的需求，我们的团队会与您联系。",
     },
     tagDays: { en: "Available Monday–Sunday", zh: "周一至周日均可安排" },
-    tagFormat: { en: "Online or in person", zh: "线上或线下" },
+    tagFormat: { en: "In person", zh: "线下" },
     tagOneOnOne: { en: "One-on-one", zh: "一对一教学" },
 
     formTitle: { en: "Private Chinese Lesson Inquiry", zh: "中文私教课咨询" },
@@ -819,12 +888,12 @@ enrollPrivate: {
     childName: { en: "Child's Name", zh: "孩子姓名" },
     dob: { en: "Date of Birth", zh: "出生日期" },
     dobHint: {
-      en: "We will use the date of birth to understand your child's age and recommend the best fit.",
-      zh: "我们会根据出生日期了解孩子的年龄，并推荐最合适的安排。",
+      en: "Age is calculated from the date of birth.",
+      zh: "年龄将根据出生日期自动计算。",
     },
     dobAge: {
-      en: "Your child is {age} years old — we will use this to recommend the best fit.",
-      zh: "孩子今年{age}岁——我们会据此推荐最合适的安排。",
+      en: "Your child is {age} years old.",
+      zh: "孩子今年{age}岁。",
     },
 
     step2: {
@@ -842,9 +911,9 @@ enrollPrivate: {
       zh: "孩子目前没有就读任何 Hello Chinese 小班课。",
     },
     whichClass: { en: "Which class is your child currently enrolled in?", zh: "孩子目前就读的是哪个班级？" },
-    classStepIn: { en: "Step-In Chinese (Ages 3–6+)", zh: "入门中文（3–6岁以上）" },
-    classStepUp: { en: "Step-Up Chinese (Ages 7–10)", zh: "进阶中文（7–10岁）" },
-    classStepBeyond: { en: "Step-Beyond Chinese (Ages 10–12+)", zh: "精进中文（10–12岁以上）" },
+    classStepIn: { en: "Step-In Chinese", zh: "入门中文" },
+    classStepUp: { en: "Step-Up Chinese", zh: "进阶中文" },
+    classStepBeyond: { en: "Step-Beyond Chinese", zh: "精进中文" },
     classOther: { en: "Other / Not Sure", zh: "其他／不确定" },
 
     step3: { en: "What are you looking for from private lessons?", zh: "您希望私教课解决什么需求？" },
@@ -1066,6 +1135,7 @@ footer: {
     linkSunday: { en: "Sunday Programs", zh: "周日课程" },
     linkSaturday: { en: "Saturday Programs", zh: "周六课程" },
     linkPrivate: { en: "Private Lessons", zh: "一对一私教课" },
+    linkPersonalized: { en: "Personalized Programs", zh: "个性化课程" },
 
     contactHead: { en: "Contact", zh: "联系方式" },
     rights: { en: "© 2026 Hello Chinese. All rights reserved.", zh: "© 2026 Hello Chinese 版权所有" },

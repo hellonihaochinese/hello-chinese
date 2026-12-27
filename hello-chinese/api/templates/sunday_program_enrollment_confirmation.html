@@ -25,7 +25,7 @@ td, th, p, a { font-family: Arial, Helvetica, sans-serif; }
   table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
   img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
   body { margin: 0; padding: 0; width: 100% !important; height: 100% !important; }
-  @media only screen and (max-width: 600px) {
+  @media only screen and (max-width: 632px) {
     .email-container { width: 100% !important; }
     .fluid-pad { padding-left: 20px !important; padding-right: 20px !important; }
     .stack-col { display: block !important; width: 100% !important; padding: 0 0 12px 0 !important; }
@@ -50,7 +50,7 @@ We received your {{term}} Sunday Program enrollment &mdash; students, schedule a
 <tr>
 <td align="center" style="padding: 32px 16px;">
 
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="email-container" style="width:600px; max-width:600px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-container" style="width:100%; max-width:600px; table-layout:fixed; word-wrap:break-word; overflow-wrap:anywhere;">
 
 <!-- Header -->
 <tr>
@@ -58,7 +58,6 @@ We received your {{term}} Sunday Program enrollment &mdash; students, schedule a
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td width="44" valign="middle" style="padding-right: 12px;">
-<!-- Logo URL: set HELLO_CHINESE_LOGO_URL env var, or payload["logoUrl"] -->
 <img src="{{logoUrl}}" width="44" height="44" alt="Hello Chinese" style="display:block; border-radius: 8px; border: 0;">
 </td>
 <td valign="middle" style="font-family: Georgia, 'Times New Roman', serif; font-size: 24px; font-weight: 700; color: #fffdf8; letter-spacing: 0.2px;">
@@ -106,7 +105,7 @@ Household Total: {{householdTotal}}
 </td>
 </tr>
 
-{{yctBlock}}
+{{eventRsvpBlock}}
 
 <!-- Payment summary -->
 <tr>
@@ -123,8 +122,6 @@ Household Total: {{householdTotal}}
 </tr>
 {{packageSavingsRow}}
 {{siblingDiscountRow}}
-{{consistencyBonusRow}}
-{{couponRow}}
 <tr>
 <td class="border-line" style="padding: 14px 18px; border-top: 1px solid #e7d9c2;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>

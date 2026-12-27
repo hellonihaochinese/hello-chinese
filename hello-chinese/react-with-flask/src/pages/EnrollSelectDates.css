@@ -24,7 +24,15 @@
 .selected-plan__blocks li>span:first-child{color:#a72620;font-weight:700}
 .selected-plan__time{font-weight:600;color:#20201f;white-space:nowrap}
 .selected-plan__note{margin:12px 0 0;font-size:12.5px;color:#948977}
-.picker,.summary{background:#fffdf8;border:1px solid #ecdcba;border-radius:14px;padding:24px}
+.picker,.summary,.math-placement{background:#fffdf8;border:1px solid #ecdcba;border-radius:14px;padding:24px}
+.math-placement h2{margin:0;font-size:16px;line-height:1.3;color:#20201f}
+.math-placement #math-grade-hint{font-size:14px;line-height:1.5;margin:5px 0 14px;color:#5b5348}
+.math-placement label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#20201f}
+.math-placement label span{color:#a72620}
+.math-placement select{width:100%;min-height:46px;padding:10px 12px;font:inherit;font-size:16px;border:1.5px solid #c6b798;border-radius:9px;background:#fff;color:#20201f;scroll-margin-block:100px}
+.math-placement select:focus-visible{outline:2px solid #244b3e;outline-offset:2px}
+.math-placement select[aria-invalid=true]{border-color:#a72620}
+.math-placement .sundays__warning{margin:10px 0 0}
 .picker__head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .picker__head h2,.summary__head h2{font-size:14.5px;font-weight:700;color:#20201f;margin:0}
 .picker__counter{font-size:13px;font-weight:600;color:#a72620}
@@ -93,47 +101,15 @@
 .day__reason{flex:0 1 auto;min-width:0;color:#a0937c;font-size:10.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .day__label{white-space:nowrap}
 
-/* Consistency bonus note — 12 Sundays */
-.bonus {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin: 18px 0 4px;
-  padding: 14px 16px;
-  border: 1px solid var(--line, #e4ded3);
-  border-left: 3px solid var(--gold, #c8a24a);
-  border-radius: 10px;
-  background: rgba(200, 162, 74, 0.06);
-}
-
-.bonus--on {
-  background: rgba(200, 162, 74, 0.14);
-  border-left-color: #a8801f;
-}
-
-.bonus__icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--gold, #c8a24a);
-  color: #fff;
-  font-size: 12px;
-  line-height: 1;
-}
-
-.bonus__title {
-  margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink, #2b2620);
-}
-
-.bonus__body {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--ink-soft, #5c534a);
-}
+/* Separate household event, visually distinct from paid class dates. */
+.festival-picker{background:#fdf6ea;border:1px solid #e2c98f;border-radius:14px;padding:24px}
+.festival-picker__head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.festival-picker__date{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;min-height:62px;background:#fff;border:1.5px solid #e2c98f;border-radius:10px;color:#a72620}
+.festival-picker__date span{font-size:12px;font-weight:700;text-transform:uppercase}
+.festival-picker__date strong{font-size:26px;line-height:1.1}
+.festival-picker__heading{flex:1;min-width:140px}
+.festival-picker__heading h2{font-family:var(--font-serif);font-size:20px;font-weight:700;line-height:1.2;color:#a72620;margin:0 0 4px}
+.festival-picker__heading>span{font-size:13px;color:#5b5348}
+.festival-picker__free{font-size:12px;font-weight:700;border-radius:7px;padding:6px 10px;background:#e6f2e9;color:#1e6b3e;white-space:nowrap}
+.festival-picker__body{margin:14px 0 0;color:#5b5348;font-size:13.5px;line-height:1.65}
+.festival-picker .sundays__warning{margin-top:12px}

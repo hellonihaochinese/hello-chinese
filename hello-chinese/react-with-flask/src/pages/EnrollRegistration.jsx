@@ -1,15 +1,13 @@
-import React, { useMemo, useState } from "react";
+import { useSchoolDay } from "../data/useSchoolDay";
+import React, { useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   PLANS,
   SIBLING_DISCOUNT,
-  siblingDiscountFor,
-  ageFromDOB,
-  lookupCoupon,
-  couponDiscount,
+  householdQuote,
+  ageFromDOB, parentWarning, studentWarning,
   paymentSchedule,
-  priceQuote,
-  extraBonusFor,
+  TERMS, festivalOpen, eventRsvpPayload, validateDateSelectionInfo, planConflict,
 } from "../data/enrollment";
 
 import {
@@ -25,6 +23,9 @@ import LegalModal from "../components/LegalModal";
 import { LEGAL_VERSION } from "../data/legal";
 import { apiRequest } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
+import FestivalRsvpFields from "../components/FestivalRsvpFields";
+import MathGradeSelect from "../components/MathGradeSelect";
+import { gradeLabel } from "../data/grades";
 import "./EnrollRegistration.css";
 
 // Copy lives in i18n/translations.js under enrollReg. Steps carry only a key.
@@ -42,6 +43,8 @@ export default function EnrollRegistration({ onSubmit }) {
   const { t, lang, locale } = useLanguage();
   const initial = useMemo(() => readDraft(), []);
 
+  const [eventRsvp, setEventRsvp] = useState(initial.eventRsvp);
+  const [eventEditing, setEventEditing] = useState(false);
   const [parent, setParent] = useState(initial.parent);
   const [enrollments, setEnrollments] = useState(initial.enrollments);
   const [childIndex, setChildIndex] = useState(() => {
@@ -52,26 +55,17 @@ export default function EnrollRegistration({ onSubmit }) {
       Math.max(0, initial.enrollments.length - 1),
     );
   });
-  const parentDone = !!(
-    initial.parent.name &&
-    initial.parent.email &&
-    initial.parent.phone
-  );
-  const [step, setStep] = useState(parentDone ? "student" : "parent");
+  const [step, setStep] = useState(() => parentWarning(initial.parent) ? "parent" : "student");
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [payment, setPayment] = useState("full");
   const [mediaConsent, setMediaConsent] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   // null when closed, otherwise the tab the parent asked for.
   const [legalTab, setLegalTab] = useState(null);
-  const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState(null);
-  // Warnings and the coupon error are held as { code, vars } so they re-render
-  // in the active language if a parent switches mid-form.
-  const [couponError, setCouponError] = useState(null);
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = useSchoolDay();
   const [warning, setWarning] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const firstSubmittedAt = useRef(initial.firstSubmittedAt);
   // True while the send is in flight, so the button can lock itself.
   const [sending, setSending] = useState(false);
 
@@ -89,8 +83,15 @@ export default function EnrollRegistration({ onSubmit }) {
     );
   };
 
-  const persist = (nextParent = parent, nextEnrollments = enrollments) =>
-    writeDraft({ parent: nextParent, enrollments: nextEnrollments });
+  const persist = (nextParent = parent, nextEnrollments = enrollments, nextRsvp = eventRsvp) =>
+    writeDraft({ parent: nextParent, enrollments: nextEnrollments, eventRsvp: nextRsvp, firstSubmittedAt: firstSubmittedAt.current });
+  const updateEvent = (fields) => {
+    const next = { ...eventRsvp, ...fields };
+    setEventRsvp(next);
+    setWarning(null);
+    persist(parent, enrollments, next);
+  };
+  const rsvp = eventRsvpPayload(eventRsvp, todayISO);
 
   const updateParent = (field) => (event) => {
     const next = { ...parent, [field]: event.target.value };
@@ -120,33 +121,16 @@ export default function EnrollRegistration({ onSubmit }) {
     setWarning(null);
   };
 
-  const subtotalOf = (e) => {
-    const q = priceQuote(e.planId, (e.dates || []).length);
-    return q ? q.total : e.subtotal || 0;
-  };
-  const savingsOf = (e) => {
-    const q = priceQuote(e.planId, (e.dates || []).length);
-    return q ? q.savings : 0;
-  };
-  const householdSubtotal = enrollments.reduce(
-    (sum, e) => sum + subtotalOf(e),
-    0,
-  );
-  const sibling = siblingDiscountFor(enrollments.length);
-  // Extra Bonus: $30 per child on the Most Popular package with all 12 sessions.
-  const bonusOf = (e) => extraBonusFor(e.levelKey, e.planId, (e.dates || []).length);
-  const consistencyCount = enrollments.filter((e) => bonusOf(e) > 0).length;
-  const consistency = enrollments.reduce((sum, e) => sum + bonusOf(e), 0);
-  const discount = couponDiscount(
-    coupon,
-    householdSubtotal - sibling - consistency,
-  );
-  const householdTotal = householdSubtotal - sibling - consistency - discount;
-  const packageSavings = enrollments.reduce((sum, e) => sum + savingsOf(e), 0);
-  const householdSavings = packageSavings + sibling + consistency + discount;
+  const {
+    rows, subtotal: householdSubtotal, siblingDiscount: sibling,
+    packageSavings, total: householdTotal, savings: householdSavings,
+  } = householdQuote(enrollments.map((e) => ({
+    planId: e.planId,
+    sundayCount: e.dates?.length || 0,
+  })));
   const schedule = paymentSchedule(
     householdTotal,
-    new Date(),
+    todayISO,
     undefined,
     locale,
   );
@@ -162,37 +146,11 @@ export default function EnrollRegistration({ onSubmit }) {
     },
   );
 
-  const applyCoupon = () => {
-    const found = lookupCoupon(couponInput);
-    if (!found) {
-      setCoupon(null);
-      setCouponError({ code: "couponInvalid", vars: {} });
-      return;
-    }
-    setCoupon(found);
-    setCouponInput(found.code);
-    setCouponError(null);
-  };
-  const removeCoupon = () => {
-    setCoupon(null);
-    setCouponInput("");
-    setCouponError(null);
-  };
-
   const savingsDetail = [
     packageSavings > 0
       ? t("enrollReg.savePackage", { amount: money(packageSavings) })
       : null,
     sibling > 0 ? t("enrollReg.saveSibling", { amount: money(sibling) }) : null,
-    consistency > 0
-      ? t("enrollReg.saveConsistency", { amount: money(consistency) })
-      : null,
-    discount > 0 && coupon
-      ? t("enrollReg.saveCoupon", {
-          amount: money(discount),
-          code: coupon.code,
-        })
-      : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -213,7 +171,7 @@ export default function EnrollRegistration({ onSubmit }) {
     );
   }
 
-  if (submitted) {
+  if (receipt) {
     const childCount =
       enrollments.length === 1
         ? t("enrollReg.childCountOne")
@@ -232,11 +190,23 @@ export default function EnrollRegistration({ onSubmit }) {
               children: childCount,
             })}
           </p>
+          {receipt.emailSent === false && <p role="status">
+            {lang === "zh"
+              ? "报名已保存，但确认邮件未能发出。请勿重复提交。如需确认副本，请联系 "
+              : "Your registration is saved, but we couldn’t send the confirmation email. Please don’t resubmit. For a copy, contact "}
+            <a href="mailto:hello.nihao.chinese@gmail.com">hello.nihao.chinese@gmail.com</a>.
+          </p>}
+          {receipt.duplicate && <p role="status">
+            {lang === "zh"
+              ? "之前的报名已保存，无需再次提交。如未收到确认邮件，请联系 "
+              : "Your earlier registration is on file. If you haven’t received a confirmation email, contact "}
+            <a href="mailto:hello.nihao.chinese@gmail.com">hello.nihao.chinese@gmail.com</a>.
+          </p>}
           <div className="reg__doneTotal">
             <span>{t("enrollReg.doneTotalLabel")}</span>
             <strong>{money(householdTotal)}</strong>
           </div>
-          <Link className="reg__cta" to="/">
+          <Link className="reg__cta" to="/programs">
             {t("enrollReg.doneCta")}
           </Link>
         </main>
@@ -273,12 +243,27 @@ export default function EnrollRegistration({ onSubmit }) {
       ? `/enroll/sundays?level=${current.levelKey}&plan=${current.planId}&child=${childIndex + 1}`
       : "#";
 
-  const submit = async (e) => {
-    const missing = enrollments.find(
-      (e) => !e.student?.name || !e.student?.dob || !e.student?.grade,
-    );
-    if (missing) {
-      setWarning({ code: "warnMissingChild", vars: {} });
+  const submit = async () => {
+    if (enrollments.some((entry) => planConflict(entry.levelKey, entry.planId) ||
+        validateDateSelectionInfo(entry.dates, TERMS[0]))) {
+      setWarning({ code: "warnInvalidDates", vars: {} });
+      return;
+    }
+    if (!rsvp) {
+      setWarning({ code: eventRsvp.responded ? "warnEventCount" : "warnEventChoice", vars: {} });
+      return;
+    }
+    const parentError = parentWarning(parent);
+    if (parentError) {
+      setStep("parent");
+      setWarning({ code: parentError });
+      return;
+    }
+    const incomplete = enrollments.findIndex(entry => studentWarning(entry, todayISO));
+    if (incomplete !== -1) {
+      setChildIndex(incomplete);
+      setStep("student");
+      setWarning({ code: studentWarning(enrollments[incomplete], todayISO) });
       return;
     }
     if (!policyAccepted) {
@@ -291,28 +276,27 @@ export default function EnrollRegistration({ onSubmit }) {
     }
     const payload = {
       type: "enrollment",
-      submittedAt: new Date().toISOString(),
+      term: TERMS[0].label,
+      eventRsvp: rsvp,
       // Recorded so the confirmation email can be sent in the language the
       // family actually enrolled in.
       language: lang,
-      parent,
-      children: enrollments.map((e) => ({
-        student: { ...e.student, age: ageFromDOB(e.student?.dob) },
+      parent: { ...parent, name: parent.name.trim(), email: parent.email.trim(), phone: parent.phone.trim() },
+      children: enrollments.map((e, i) => ({
+        student: {
+          ...e.student, name: e.student.name.trim(), grade: e.student.grade.trim(),
+          age: ageFromDOB(e.student.dob, todayISO),
+        },
         levelKey: e.levelKey,
         levelName: e.levelName,
         planId: e.planId,
         planName: e.planName,
         schedule: e.schedule,
         sessionDates: e.dates,
-        pricing: priceQuote(e.planId, (e.dates || []).length),
+        pricing: rows[i].quote,
       })),
       householdSubtotal,
-      coupon: coupon
-        ? { code: coupon.code, label: coupon.label, discount }
-        : null,
       siblingDiscount: sibling,
-      consistencyBonus: consistency,
-      consistencyChildren: consistencyCount,
       packageSavings,
       householdTotal,
       householdSavings,
@@ -326,15 +310,20 @@ export default function EnrollRegistration({ onSubmit }) {
       termsVersion: LEGAL_VERSION,
       privacy: { mediaConsent },
     };
-    // The draft is only cleared once the send succeeds, so a failed submit
-    // leaves the family's answers intact and they can retry.
+    // Keep the first attempt timestamp with the existing tab's draft. The
+    // server also compares the enrollment details before treating it as a retry.
+    firstSubmittedAt.current ??= new Date().toISOString();
+    payload.submittedAt = firstSubmittedAt.current;
     setSending(true);
+    let response;
     try {
-      await apiRequest("/sunday-registration-email", {
+      persist();
+      response = await apiRequest("/sunday-registration-email", {
         method: "POST",
         body: JSON.stringify(payload),
       });
-    } catch (err) {
+      if (response?.message !== "OK") throw new Error("Registration not confirmed");
+    } catch {
       setWarning({ code: "warnSend", vars: {} });
       setSending(false);
       return;
@@ -343,7 +332,8 @@ export default function EnrollRegistration({ onSubmit }) {
     if (onSubmit) onSubmit(payload);
     clearDraft();
     setWarning(null);
-    setSubmitted(true);
+    firstSubmittedAt.current = null;
+    setReceipt(response);
   };
 
   return (
@@ -389,6 +379,7 @@ export default function EnrollRegistration({ onSubmit }) {
                   <span>{t("enrollReg.parentEmail")}</span>
                   <input
                     type="email"
+                    aria-invalid={warning?.code === "warnParentEmail"}
                     value={parent.email}
                     onChange={updateParent("email")}
                     placeholder={t("enrollReg.parentEmailPlaceholder")}
@@ -398,6 +389,7 @@ export default function EnrollRegistration({ onSubmit }) {
                   <span>{t("enrollReg.parentPhone")}</span>
                   <input
                     type="tel"
+                    aria-invalid={warning?.code === "warnParentPhone"}
                     value={parent.phone}
                     onChange={updateParent("phone")}
                     placeholder={t("enrollReg.parentPhonePlaceholder")}
@@ -414,17 +406,14 @@ export default function EnrollRegistration({ onSubmit }) {
                 />
               </label>
             </section>
-            {warning && <p className="reg__warning">{msg(warning)}</p>}
+            {warning && <p className="reg__warning" role="alert">{msg(warning)}</p>}
             <button
               type="button"
               className="reg__primary"
               onClick={() => {
-                if (
-                  !parent.name.trim() ||
-                  !parent.email.trim() ||
-                  !parent.phone.trim()
-                ) {
-                  setWarning({ code: "warnParentFields", vars: {} });
+                const code = parentWarning(parent);
+                if (code) {
+                  setWarning({ code });
                   return;
                 }
                 persist();
@@ -482,7 +471,7 @@ export default function EnrollRegistration({ onSubmit }) {
                 </span>
                 <strong>
                   {t("enrollReg.subtotalLabel", {
-                    amount: money(subtotalOf(current)),
+                    amount: money(rows[childIndex].subtotal),
                   })}
                 </strong>
               </div>
@@ -519,12 +508,16 @@ export default function EnrollRegistration({ onSubmit }) {
                 </label>
                 <label className="field">
                   <span>{t("enrollReg.grade")}</span>
-                  <input
-                    type="text"
-                    value={student.grade || ""}
-                    onChange={updateStudent("grade")}
-                    placeholder={t("enrollReg.gradePlaceholder")}
-                  />
+                  {PLANS[current.planId]?.math ? (
+                    <MathGradeSelect value={student.grade} onChange={updateStudent("grade")} />
+                  ) : (
+                    <input
+                      type="text"
+                      value={student.grade || ""}
+                      onChange={updateStudent("grade")}
+                      placeholder={t("enrollReg.gradePlaceholder")}
+                    />
+                  )}
                 </label>
                 <label className="field">
                   <span>
@@ -558,17 +551,14 @@ export default function EnrollRegistration({ onSubmit }) {
               </label>
             </section>
 
-            {warning && <p className="reg__warning">{msg(warning)}</p>}
+            {warning && <p className="reg__warning" role="alert">{msg(warning)}</p>}
             <button
               type="button"
               className="reg__primary"
               onClick={() => {
-                if (!student.name || !student.dob || !student.grade) {
-                  setWarning({ code: "warnStudentFields", vars: {} });
-                  return;
-                }
-                if (ageFromDOB(student.dob) === null) {
-                  setWarning({ code: "warnDob", vars: {} });
+                const code = studentWarning(current, todayISO);
+                if (code) {
+                  setWarning({ code });
                   return;
                 }
                 persist();
@@ -687,7 +677,7 @@ export default function EnrollRegistration({ onSubmit }) {
                           t("enrollReg.ageValue", {
                             age: ageFromDOB(e.student.dob),
                           }),
-                        e.student?.grade,
+                        gradeLabel(e.student?.grade, lang),
                         e.student?.school,
                       ]
                         .filter(Boolean)
@@ -723,12 +713,41 @@ export default function EnrollRegistration({ onSubmit }) {
                   <div>
                     <dt>{t("enrollReg.fieldSubtotal")}</dt>
                     <dd>
-                      <strong>{money(subtotalOf(e))}</strong>
+                      <strong>{money(rows[i].subtotal)}</strong>
                     </dd>
                   </div>
                 </dl>
               </section>
             ))}
+
+            {festivalOpen(todayISO) && (
+              <section className="card">
+                <div className="card__head">
+                  <h2 className="card__title">{t("enrollReg.festivalTitle")}</h2>
+                  {rsvp && (
+                    <button type="button" className="edit" onClick={() => setEventEditing((editing) => !editing)}>
+                      {t(eventEditing ? "enrollReg.festivalDone" : "enrollReg.edit")}
+                    </button>
+                  )}
+                </div>
+                <p className="card__text">{t("enrollReg.festivalDesc")}</p>
+                {(eventEditing || !rsvp) ? (
+                  <FestivalRsvpFields value={eventRsvp} onChange={updateEvent} />
+                ) : (
+                  <dl className="sumlist">
+                    <div>
+                      <dt>{t("enrollDates.festivalQuestion")}</dt>
+                      <dd>{t(rsvp.attending ? "enrollDates.festivalYes" : "enrollDates.festivalNo")}</dd>
+                    </div>
+                    {rsvp.attending && <>
+                      <div><dt>{t("enrollReg.festivalAdults")}</dt><dd>{rsvp.adults}</dd></div>
+                      <div><dt>{t("enrollReg.festivalChildren")}</dt><dd>{rsvp.children}</dd></div>
+                      <div><dt>{t("enrollReg.festivalTotalLabel")}</dt><dd>{rsvp.total} · $0</dd></div>
+                    </>}
+                  </dl>
+                )}
+              </section>
+            )}
 
             <section className="household">
               <div className="household__eyebrow">
@@ -738,56 +757,11 @@ export default function EnrollRegistration({ onSubmit }) {
                 {enrollments.map((e, i) => (
                   <div key={i}>
                     <dt>{childLabel(e, i)}</dt>
-                    <dd>{money(subtotalOf(e))}</dd>
+                    <dd>{money(rows[i].subtotal)}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="coupon">
-                <input
-                  type="text"
-                  className="coupon__input"
-                  placeholder={t("enrollReg.couponPlaceholder")}
-                  value={couponInput}
-                  onChange={(ev) => {
-                    setCouponInput(ev.target.value);
-                    setCouponError(null);
-                  }}
-                  onKeyDown={(ev) => {
-                    if (ev.key === "Enter") {
-                      ev.preventDefault();
-                      applyCoupon();
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  className="coupon__btn"
-                  onClick={applyCoupon}
-                >
-                  {t("enrollReg.couponApply")}
-                </button>
-              </div>
-              {coupon && (
-                <p className="coupon__applied">
-                  {t("enrollReg.couponAppliedLine", {
-                    code: coupon.code,
-                    label: coupon.labelKey
-                      ? t(`enrollReg.${coupon.labelKey}`)
-                      : coupon.label,
-                  })}
-                  <button
-                    type="button"
-                    className="coupon__remove"
-                    onClick={removeCoupon}
-                  >
-                    {t("enrollReg.couponRemove")}
-                  </button>
-                </p>
-              )}
-              {couponError && (
-                <p className="coupon__error">{msg(couponError)}</p>
-              )}
-              {(coupon || sibling > 0 || consistency > 0) && (
+              {sibling > 0 && (
                 <div className="household__sub">
                   <span>{t("enrollReg.subtotal")}</span>
                   <span>{money(householdSubtotal)}</span>
@@ -799,20 +773,6 @@ export default function EnrollRegistration({ onSubmit }) {
                     {t("enrollReg.siblingDiscount", { n: enrollments.length })}
                   </span>
                   <span>&minus;{money(sibling)}</span>
-                </div>
-              )}
-              {consistency > 0 && (
-                <div className="household__sub household__sub--off">
-                  <span>
-                    {t("enrollReg.consistencyRow", { n: consistencyCount })}
-                  </span>
-                  <span>&minus;{money(consistency)}</span>
-                </div>
-              )}
-              {coupon && (
-                <div className="household__sub household__sub--off">
-                  <span>{t("enrollReg.couponRow", { code: coupon.code })}</span>
-                  <span>&minus;{money(discount)}</span>
                 </div>
               )}
               <div className="household__total">
@@ -942,18 +902,29 @@ export default function EnrollRegistration({ onSubmit }) {
 
             <section className="card">
               <h2 className="card__title">{t("enrollReg.privacyTitle")}</h2>
-              <p className="card__text">{t("enrollReg.privacySummary")}</p>
-              <label className="policy">
-                <input
-                  type="checkbox"
-                  checked={mediaConsent}
-                  onChange={() => setMediaConsent((v) => !v)}
-                />
-                <span>
-                  {t("enrollReg.privacyConsent")}
-                  <em className="policy__hint">{t("enrollReg.privacyHint")}</em>
-                </span>
-              </label>
+              <p className="card__text">
+                {t("enrollReg.privacySummary")}{" "}
+                <strong>{t("enrollReg.privacyPromise")}</strong>
+              </p>
+              <p className="card__text media-consent__statement" id="media-consent-statement">
+                {t("enrollReg.privacyConsent")}
+              </p>
+              <fieldset className="media-consent" aria-describedby="media-consent-statement media-consent-hint">
+                <legend>{t("enrollReg.privacyQuestion")}</legend>
+                <div className="media-consent__choices">
+                  <label className={`media-consent__choice${mediaConsent ? " media-consent__choice--selected" : ""}`}>
+                    <input type="radio" name="mediaConsent" value="yes" checked={mediaConsent} onChange={() => setMediaConsent(true)} />
+                    <span>{t("enrollReg.privacyYes")}</span>
+                  </label>
+                  <label className={`media-consent__choice${!mediaConsent ? " media-consent__choice--selected" : ""}`}>
+                    <input type="radio" name="mediaConsent" value="no" checked={!mediaConsent} onChange={() => setMediaConsent(false)} />
+                    <span>{t("enrollReg.privacyNo")}</span>
+                  </label>
+                </div>
+                <p className="policy__hint media-consent__hint" id="media-consent-hint">
+                  {t("enrollReg.privacyHint")}
+                </p>
+              </fieldset>
             </section>
 
             <section className="card">
@@ -996,7 +967,7 @@ export default function EnrollRegistration({ onSubmit }) {
               </label>
             </section>
 
-            {warning && <p className="reg__warning">{msg(warning)}</p>}
+            {warning && <p className="reg__warning" role="alert">{msg(warning)}</p>}
             <button
               type="button"
               className="reg__primary"

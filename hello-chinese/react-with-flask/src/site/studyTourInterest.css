@@ -1,0 +1,61 @@
+/* Keep the mobile registration shortcuts out of the study tour form. */
+.hc-site:has(.hc-tour-interest) .hc-mobile-actions {display:none;}
+.hc-tour-interest {
+  background:linear-gradient(to bottom, #f7f1e7 12%, rgba(247,241,231,.48)), var(--hc-cover) center bottom / cover no-repeat;
+  border-bottom:1px solid var(--hc-line);
+}
+.hc-wrap.hc-interest-grid {
+  max-width:1140px;
+  display:grid;
+  grid-template-columns:minmax(0, .93fr) minmax(0, 1.07fr);
+  gap:clamp(32px, 5vw, 70px);
+  align-items:start;
+  padding-block:clamp(32px, 4vw, 60px);
+}
+.hc-interest-intro {color:var(--hc-muted);}
+.hc-interest-intro .hc-text-link {font-size:16px;}
+.hc-interest-intro .hc-kicker {margin:clamp(36px,5vw,70px) 0 12px;}
+.hc-interest-intro h1 {font-size:clamp(45px,5vw,65px);color:var(--hc-ink);text-wrap:balance;}
+.hc-interest-intro .hc-interest-place {
+  font:700 clamp(25px, 2.5vw, 33px)/1.2 var(--font-serif);
+  color:var(--hc-red);
+  margin:16px 0 4px;
+}
+.hc-tour-interest .hc-panel {
+  min-width:0;
+  border-top:4px solid var(--hc-green);
+  padding:clamp(20px, 3vw, 36px);
+  overflow-wrap:anywhere;
+}
+.hc-tour-interest h2 {font-size:clamp(31px,3.25vw,42px);text-wrap:balance;}
+.hc-interest-form p {color:var(--hc-muted);}
+.hc-interest-form fieldset {border:none;min-width:0;margin:0;padding:0;}
+.hc-interest-form > fieldset,.hc-interest-result {display:grid;gap:16px;}
+.hc-interest-form label {min-width:0;}
+.hc-interest-form :is(input,select,textarea) {min-height:44px;font-weight:400;font-size:16px;}
+.hc-interest-form textarea {resize:vertical;}
+.hc-interest-counts legend {font-weight:600;margin-bottom:5px;padding:0;}
+.hc-interest-counts > div,.hc-tour-child > div {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;
+}
+.hc-interest-form .hc-tour-total {
+  display:flex;justify-content:space-between;align-items:center;margin-top:12px;
+  padding:8px 12px;background:#edf1eb;color:var(--hc-green);border-radius:6px;font-weight:600;
+}
+.hc-tour-total strong {font-size:20px;}
+.hc-interest-form .hc-tour-child {border-bottom:1px solid var(--hc-line);padding-bottom:18px;}
+.hc-tour-child legend {font:700 24px/1.2 var(--font-serif);color:var(--hc-green);margin-bottom:10px;padding:0;}
+.hc-tour-child input:disabled {color:var(--hc-muted);background:transparent;}
+@media (max-width:475px), (min-width:801px) and (max-width:960px) {
+  .hc-tour-child > div {grid-template-columns:minmax(0,1fr);}
+}
+.hc-interest-counts label {color:var(--hc-muted);font-size:15px;}
+.hc-interest-form .hc-interest-error {color:var(--hc-red);}
+@media (max-width:800px) {
+  .hc-wrap.hc-interest-grid {max-width:580px;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:18px 32px;}
+  .hc-interest-intro .hc-kicker {margin:20px 0 6px;font-size:12px;}
+  .hc-interest-intro h1 {font-size:clamp(33px,9vw,46px);}
+  .hc-interest-intro .hc-interest-place {font-size:24px;margin:8px 0 2px;}
+  .hc-tour-interest {background-size:auto,auto 64%;background-position:center,70% bottom;}
+  .hc-tour-interest .hc-interest-form .hc-button {justify-self:stretch;}
+}

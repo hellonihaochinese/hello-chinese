@@ -1,10 +1,14 @@
+import hashlib
 import json
+import secrets
 import logging
 import os
 from datetime import datetime, timezone
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
+
+from services.trial_interest import consent_label
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +19,11 @@ SUNDAY_TAB = "Sunday Enrollment"
 SATURDAY_TAB = "Saturday Interest List"
 PRIVATE_TAB = "Private Lessons Inquiries"
 FREE_TRIAL_TAB = "Free Trial Requests"
+EVENT_TAB = "Spring 2027 Event RSVP"
+EVENT_HEADERS = ["Submitted At", "Term", "Parent Name", "Parent Email", "Event Date",
+                 "Attending", "Adults", "Children", "Total Attendees"]
+EVENT_FORM_HEADERS = ["Parent Phone", "Child Details (Name | Grade | Age)",
+                      "Enrolled (Self-Reported)", "Admission Due (USD)", "Source"]
 
 SUNDAY_HEADERS = [
     "Submitted At", "Language",
@@ -44,10 +53,13 @@ PRIVATE_HEADERS = [
     "Experience", "Goals",
 ]
 
-FREE_TRIAL_HEADERS = [
+LEGACY_TRIAL_HEADERS = [
     "Submitted At", "Parent Name", "Parent Email", "Parent Phone",
     "Child Name", "Child Age", "Experience",
     "Trial Preference", "Math Interest", "Trial Date", "Notes",
+]
+FREE_TRIAL_HEADERS = LEGACY_TRIAL_HEADERS + [
+    "Grade", "Chinese Placement Consent", "Math Placement Consent",
 ]
 
 # payload sends a short key; the sheet should read like the form did.
@@ -105,9 +117,12 @@ def _ensure_tab(sheets, tab):
     meta = sheets.get(spreadsheetId=SHEET_ID, fields="sheets.properties.title").execute()
     titles = [s["properties"]["title"] for s in meta.get("sheets", [])]
     if tab not in titles:
+        properties = {"title": tab}
+        if tab == SUNDAY_TAB:
+            properties["gridProperties"] = {"columnCount": len(SUNDAY_HEADERS)}
         sheets.batchUpdate(
             spreadsheetId=SHEET_ID,
-            body={"requests": [{"addSheet": {"properties": {"title": tab}}}]},
+            body={"requests": [{"addSheet": {"properties": properties}}]},
         ).execute()
         logger.info("Sheets: created tab %s", tab)
 
@@ -125,16 +140,112 @@ def _ensure_headers(sheets, tab, headers):
         ).execute()
 
 
-def _append(sheets, tab, headers, rows):
+def _append(sheets, tab, headers, rows, *, raw=False):
     _ensure_tab(sheets, tab)
     _ensure_headers(sheets, tab, headers)
     sheets.values().append(
         spreadsheetId=SHEET_ID,
         range=f"'{tab}'!A1",
-        valueInputOption="USER_ENTERED",
+        valueInputOption="RAW" if raw else "USER_ENTERED",
         insertDataOption="INSERT_ROWS",
         body={"values": rows},
     ).execute()
+
+
+def _append_sunday_and_event(sheets, rows, event_row, key):
+    """Append both sets of rows in one atomic Sheets batch, rather than risk
+    recording tuition but losing the accompanying family RSVP."""
+    for tab, headers in ((SUNDAY_TAB, SUNDAY_HEADERS), (EVENT_TAB, EVENT_HEADERS)):
+        _ensure_tab(sheets, tab)
+        _ensure_headers(sheets, tab, headers)
+
+    def status():
+        meta = sheets.get(
+            spreadsheetId=SHEET_ID,
+            fields="sheets(properties(sheetId,title)),namedRanges(namedRangeId,name)",
+        ).execute()
+        ids = {s["properties"]["title"]: s["properties"]["sheetId"] for s in meta["sheets"]}
+        saved = next((r["name"] for r in meta.get("namedRanges", [])
+                      if r["namedRangeId"] == key), None)
+        return ids, saved
+
+    ids, existing = status()
+    if existing:
+        return False
+
+    def cell(value):
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return {"userEnteredValue": {"numberValue": value}}
+        return {"userEnteredValue": {"stringValue": "" if value is None else str(value)}}
+    requests = [
+        {"appendCells": {"sheetId": ids[tab],
+                         "rows": [{"values": [cell(v) for v in row]} for row in tab_rows],
+                         "fields": "userEnteredValue"}}
+        for tab, tab_rows in ((SUNDAY_TAB, rows), (EVENT_TAB, [event_row]))
+    ]
+    # The unique retry marker and both sets of rows are one atomic commit.
+    reference = "HC_SUNDAY_" + secrets.token_hex(12)
+    requests.append({"addNamedRange": {"namedRange": {
+        "namedRangeId": key, "name": reference,
+        "range": {"sheetId": ids[SUNDAY_TAB], "startRowIndex": 0, "endRowIndex": 1,
+                  "startColumnIndex": 0, "endColumnIndex": 1},
+    }}})
+    try:
+        sheets.batchUpdate(spreadsheetId=SHEET_ID, body={"requests": requests}).execute()
+    except Exception:
+        # A concurrent submission may have won, or only our response was lost.
+        _, saved = status()
+        if not saved:
+            raise
+        return saved == reference
+    return True
+
+
+def append_event_registration(payload):
+    """Save one standalone RSVP. An existing Yes needs staff review, not an overwrite."""
+    sheets = _sheets()
+    if not sheets:
+        raise RuntimeError("Google Sheets credentials or spreadsheet ID missing.")
+    _ensure_tab(sheets, EVENT_TAB)
+    values = sheets.values()
+    headers, responses = values.batchGet(
+        spreadsheetId=SHEET_ID, ranges=[f"'{EVENT_TAB}'!A1:N1", f"'{EVENT_TAB}'!C2:F"],
+    ).execute()["valueRanges"]
+
+    parent = payload["parent"]
+    for row in responses.get("values", []):
+        if (len(row) == 4 and row[2] == payload["eventDate"] and row[3] == "Yes"
+                and str(row[0]).strip().casefold() == parent["name"].casefold()
+                and str(row[1]).strip().casefold() == parent["email"].casefold()):
+            return False
+
+    # Sunday enrollment uses columns A–I. Extend the existing sheet in place,
+    # preserving historical rows and refusing to overwrite unrelated columns.
+    current = (headers.get("values") or [[]])[0]
+    expected = EVENT_HEADERS + EVENT_FORM_HEADERS
+    if current not in ([], EVENT_HEADERS, expected):
+        raise RuntimeError("Unexpected event RSVP column headers.")
+    if current != expected:
+        start = "J1" if current else "A1"
+        values.update(
+            spreadsheetId=SHEET_ID, range=f"'{EVENT_TAB}'!{start}",
+            valueInputOption="RAW", body={"values": [expected[len(current):]]},
+        ).execute()
+
+    children = payload["children"]
+    details = "\n".join(f"{i}. {c['name']} | {c['grade']} | {c['age']}"
+                        for i, c in enumerate(children, 1))
+    row = [
+        datetime.now(timezone.utc).isoformat(), payload["term"], parent["name"],
+        parent["email"], payload["eventDate"], "Yes", payload["adults"],
+        len(children), payload["adults"] + len(children), parent["phone"], details,
+        "Yes" if payload["enrolled"] else "No", payload["admissionDue"], "Event form",
+    ]
+    values.append(
+        spreadsheetId=SHEET_ID, range=f"'{EVENT_TAB}'!A:N", valueInputOption="RAW",
+        insertDataOption="INSERT_ROWS", body={"values": [row]},
+    ).execute()
+    return True
 
 
 def append_sunday_registration(payload):
@@ -142,10 +253,9 @@ def append_sunday_registration(payload):
     a single row reads on its own."""
     sheets = _sheets()
     if not sheets:
-        return
+        raise RuntimeError("Google Sheets credentials or spreadsheet ID missing.")
 
     parent = payload.get("parent") or {}
-    coupon = payload.get("coupon") or {}
     payment = payload.get("payment") or {}
     privacy = payload.get("privacy") or {}
     children = payload.get("children") or []
@@ -153,19 +263,18 @@ def append_sunday_registration(payload):
         return
 
     household = [
-        _num(payload.get("householdSubtotal") or payload.get("standardTuition")),
+        _num(payload.get("householdSubtotal")),
         _num(payload.get("packageSavings")),
         _num(payload.get("siblingDiscount")),
-        _num(payload.get("consistencyBonus")),
-        coupon.get("code", ""),
-        _num(coupon.get("discount")),
+        # Keep the three retired columns aligned with historical rows.
+        0, "", 0,
         _num(payload.get("householdTotal")),
         _num(payload.get("householdSavings")),
         payment.get("method", ""),
         _installments(payment),
         "Yes" if privacy.get("mediaConsent") else "No",
         "Yes" if payload.get("termsAccepted") else "No",
-        _text(payload.get("termsVersion")),
+        payload.get("termsVersion") or "",
     ]
 
     rows = []
@@ -198,8 +307,23 @@ def append_sunday_registration(payload):
             _num(pricing.get("total")),
         ] + household)
 
-    _append(sheets, SUNDAY_TAB, SUNDAY_HEADERS, rows)
-    logger.info("Sheets: appended %s row(s) for %s", len(rows), parent.get("email"))
+    event = payload["eventRsvp"]
+    event_row = [payload.get("submittedAt", ""), payload.get("term", ""),
+                 parent.get("name", ""), parent.get("email", ""),
+                 event["eventDate"], "Yes" if event["attending"] else "No",
+                 event["adults"], event["children"], event["total"]]
+    # The same draft can be retried in a different language. Use ISO due
+    # dates rather than translated labels, keeping financial choices distinct.
+    attempt = dict(payload)
+    attempt.pop("language", None)
+    if payment.get("method") == "plan":
+        attempt["payment"] = {"method": "plan", "installments": [
+            [item.get("iso") or item.get("due"), item["amount"]]
+            for item in payment["installments"]
+        ]}
+    receipt = json.dumps(attempt, sort_keys=True, separators=(",", ":")).encode()
+    key = "hc_sunday_" + hashlib.sha256(receipt).hexdigest()
+    return _append_sunday_and_event(sheets, rows, event_row, key)
 
 
 def append_saturday_interest(payload):
@@ -251,12 +375,34 @@ def append_private_lessons(payload):
     logger.info("Sheets: private lesson row for %s", payload.get("email"))
 
 
+def _ensure_trial_headers(values):
+    """Only extend the known A–K layout. Do not relabel existing staff data."""
+    def read(cells):
+        return values.get(
+            spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!{cells}",
+            valueRenderOption="FORMULA",
+        ).execute().get("values", [])
+
+    current = (read("A1:N1") or [[]])[0]
+    if current == FREE_TRIAL_HEADERS:
+        return
+    if current not in ([], LEGACY_TRIAL_HEADERS):
+        raise RuntimeError("Unexpected free trial headers.")
+    start = "L" if current else "A"
+    if read(f"{start}2:N"):
+        raise RuntimeError("Free trial columns already contain unlabelled data.")
+    values.update(
+        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!{start}1:N1",
+        valueInputOption="RAW", body={"values": [FREE_TRIAL_HEADERS[len(current):]]},
+    ).execute()
+
+
 def append_free_trial(payload):
     """One row per trial request. This form sends no submittedAt, so the row is
     stamped on arrival."""
     sheets = _sheets()
     if not sheets:
-        return
+        raise RuntimeError("No trial spreadsheet connection.")
 
     parent = payload.get("parent") or {}
     child = payload.get("child") or {}
@@ -273,5 +419,19 @@ def append_free_trial(payload):
         payload.get("trialDateLabel") or payload.get("trialDate") or "",
         payload.get("notes") or "",
     ]
-    _append(sheets, FREE_TRIAL_TAB, FREE_TRIAL_HEADERS, [row])
-    logger.info("Sheets: free trial row for %s", parent.get("email"))
+    if payload["type"] == "trial-interest":
+        # Undated inquiries use only A–K, even after the first dated request adds L–N.
+        _append(sheets, FREE_TRIAL_TAB, LEGACY_TRIAL_HEADERS, [row], raw=True)
+        return
+
+    row.extend([
+        child["grade"], consent_label(payload["chinesePlacementConsent"]),
+        consent_label(payload["mathPlacementConsent"] if payload["mathInterest"] == "Yes" else None),
+    ])
+    _ensure_tab(sheets, FREE_TRIAL_TAB)
+    values = sheets.values()
+    _ensure_trial_headers(values)
+    values.append(
+        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!A:N", valueInputOption="RAW",
+        insertDataOption="INSERT_ROWS", body={"values": [row]},
+    ).execute()

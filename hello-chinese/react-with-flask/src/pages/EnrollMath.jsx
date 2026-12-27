@@ -28,8 +28,8 @@ export default function EnrollMath() {
   const level = LEVELS["math"];
   const plan = PLANS[6];
 
-  const childQuery = childNo > 1 ? `&child=${childNo}` : "";
-  const backHref = childNo > 1 ? `/Enroll/Sunday?child=${childNo}` : "/Enroll/Sunday";
+  const childQuery = search.has("child") ? `&child=${childNo}` : "";
+  const backHref = search.has("child") ? `/Enroll/Sunday?child=${childNo}` : "/Enroll/Sunday";
 
   return (
     <>
@@ -47,7 +47,7 @@ export default function EnrollMath() {
           <h1 className="math__title">{t("enrollData.levelName.math")}</h1>
           <p className="math__subtitle">
             <strong>{t("enrollData.levelLabel.math")}</strong> ·{" "}
-            {t("enrollMath.subtitle", { time: level.math, ages: t("enrollData.levelAges.math") })}
+            {t("enrollMath.subtitle", { time: level.math })}
           </p>
         </header>
 

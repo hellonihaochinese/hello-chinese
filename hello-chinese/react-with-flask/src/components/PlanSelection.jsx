@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { LEVELS, PLANS, plansInOrder, planConflictInfo, scheduleFor } from "../data/enrollment";
+import { LEVELS, plansInOrder, planConflictInfo, scheduleFor } from "../data/enrollment";
 import { money } from "../data/enrollmentDraft";
 import { useLanguage } from "../i18n/LanguageContext";
 import { ChineseIcon } from "./EnrollIcons";
@@ -13,7 +13,7 @@ import "./PlanSelection.css";
 export default function PlanSelection({ levelKey: levelKeyProp }) {
   const params = useParams();
   const [search] = useSearchParams();
-  const { t, tList } = useLanguage();
+  const { t } = useLanguage();
   const levelKey = levelKeyProp || params.levelKey;
   const level = LEVELS[levelKey];
   const childNo = Number(search.get("child")) || 1;
@@ -45,8 +45,8 @@ export default function PlanSelection({ levelKey: levelKeyProp }) {
     ...(mathTime ? [{ kind: "math", time: mathTime, labelKey: "optionalMath" }] : []),
   ].sort((a, b) => startMinutes(a.time) - startMinutes(b.time));
 
-  const childQuery = childNo > 1 ? `&child=${childNo}` : "";
-  const backHref = childNo > 1 ? `/enroll/sunday?child=${childNo}` : "/enroll/sunday";
+  const childQuery = search.has("child") ? `&child=${childNo}` : "";
+  const backHref = search.has("child") ? `/enroll/sunday?child=${childNo}` : "/enroll/sunday";
 
   return (
     <main className="plans">
