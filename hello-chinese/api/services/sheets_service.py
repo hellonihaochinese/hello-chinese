@@ -7,7 +7,9 @@ from datetime import datetime, timezone
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
+from services.discovery import SOURCES
 from services.trial_interest import consent_label
 
 logger = logging.getLogger(__name__)
@@ -61,6 +63,9 @@ LEGACY_TRIAL_HEADERS = [
 FREE_TRIAL_HEADERS = LEGACY_TRIAL_HEADERS + [
     "Grade", "Chinese Placement Consent", "Math Placement Consent",
 ]
+
+# A–N remain compatible with pre-referral records (including undated trials).
+DISCOVERY_HEADERS = ["How did you hear about Hello Chinese?", "Referring parent or student", "Other source"]
 
 # payload sends a short key; the sheet should read like the form did.
 BACKGROUND_LABELS = {
@@ -375,26 +380,61 @@ def append_private_lessons(payload):
     logger.info("Sheets: private lesson row for %s", payload.get("email"))
 
 
-def _ensure_trial_headers(values):
-    """Only extend the known A–K layout. Do not relabel existing staff data."""
-    def read(cells):
-        return values.get(
-            spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!{cells}",
-            valueRenderOption="FORMULA",
-        ).execute().get("values", [])
+def _read_trial_cells(values, cells):
+    return values.get(
+        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!{cells}",
+        valueRenderOption="FORMULA",
+    ).execute().get("values", [])
 
-    current = (read("A1:N1") or [[]])[0]
+
+def _trial_headers(sheets, values, discovery):
+    if not discovery:
+        _ensure_tab(sheets, FREE_TRIAL_TAB)
+        return (_read_trial_cells(values, "A1:N1") or [[]])[0]
+    # A successful header read also confirms the tab exists. Only a missing
+    # range needs the slower metadata check. Never retry a write here.
+    try:
+        headers = _read_trial_cells(values, "A1:Q1")
+    except HttpError as exc:
+        if exc.resp.status != 400:
+            raise
+        _ensure_tab(sheets, FREE_TRIAL_TAB)
+        headers = _read_trial_cells(values, "A1:Q1")
+    return (headers or [[]])[0]
+
+
+def _ensure_trial_headers(values, current):
+    """Only extend the known A–K layout. Do not relabel existing staff data."""
+    # A combined read pads empty L–N cells when staff have filled O–Q.
+    while current and current[-1] == "":
+        current.pop()
     if current == FREE_TRIAL_HEADERS:
         return
     if current not in ([], LEGACY_TRIAL_HEADERS):
         raise RuntimeError("Unexpected free trial headers.")
     start = "L" if current else "A"
-    if read(f"{start}2:N"):
+    if _read_trial_cells(values, f"{start}2:N"):
         raise RuntimeError("Free trial columns already contain unlabelled data.")
     values.update(
         spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!{start}1:N1",
         valueInputOption="RAW", body={"values": [FREE_TRIAL_HEADERS[len(current):]]},
     ).execute()
+
+
+def _append_discovery(values, row, discovery, header):
+    # These columns are appended only after checking for conflicting staff data.
+    fields = [SOURCES[discovery["source"]], discovery.get("referrerName", ""), discovery.get("other", "")]
+    if header != DISCOVERY_HEADERS:
+        if header or _read_trial_cells(values, "O2:Q"):
+            # Preserve the source as text for manual review in a customized workbook.
+            row[10] = "[Staff review] Trial source: " + " | ".join(fields) + "\n[Parent] " + row[10]
+            return "N"
+        values.update(
+            spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!O1:Q1",
+            valueInputOption="RAW", body={"values": [DISCOVERY_HEADERS]},
+        ).execute()
+    row.extend(fields)
+    return "Q"
 
 
 def append_free_trial(payload):
@@ -419,19 +459,23 @@ def append_free_trial(payload):
         payload.get("trialDateLabel") or payload.get("trialDate") or "",
         payload.get("notes") or "",
     ]
-    if payload["type"] == "trial-interest":
-        # Undated inquiries use only A–K, even after the first dated request adds L–N.
+    undated = payload["type"] == "trial-interest"
+    if undated and not payload.get("discovery"):
+        # Legacy undated clients still write only A–K.
         _append(sheets, FREE_TRIAL_TAB, LEGACY_TRIAL_HEADERS, [row], raw=True)
         return
 
-    row.extend([
+    row.extend(["", "", ""] if undated else [
         child["grade"], consent_label(payload["chinesePlacementConsent"]),
         consent_label(payload["mathPlacementConsent"] if payload["mathInterest"] == "Yes" else None),
     ])
-    _ensure_tab(sheets, FREE_TRIAL_TAB)
     values = sheets.values()
-    _ensure_trial_headers(values)
+    discovery = payload.get("discovery")
+    headers = _trial_headers(sheets, values, discovery)
+    split = len(FREE_TRIAL_HEADERS)
+    _ensure_trial_headers(values, headers[:split])
+    end = _append_discovery(values, row, discovery, headers[split:]) if discovery else "N"
     values.append(
-        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!A:N", valueInputOption="RAW",
+        spreadsheetId=SHEET_ID, range=f"'{FREE_TRIAL_TAB}'!A:{end}", valueInputOption="RAW",
         insertDataOption="INSERT_ROWS", body={"values": [row]},
     ).execute()

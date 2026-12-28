@@ -1,5 +1,17 @@
 const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
+export function prepareTrialRequest() {
+    if (!API_URL || import.meta.env.MODE === "hc-preview") return;
+    // Reach a sleeping worker while the family fills in the form. A slow or
+    // failed readiness check must never delay submission or trigger a retry.
+    fetch(`${API_URL}/trial-ready`, {
+        cache: "no-store",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        redirect: "error",
+    }).catch(() => {});
+}
+
 export async function apiRequest(endpoint, options = {}) {
     if (!API_URL) {
         throw new Error("VITE_API_URL is not set — rebuild the frontend with it defined.");

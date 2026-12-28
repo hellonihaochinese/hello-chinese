@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {mock} from "node:test";
 import React from "react";
 import {createServer} from "vite";
@@ -407,11 +408,34 @@ try {
     console.log("PASS",path);
   }
   const {trialSubmission} = await server.ssrLoadModule("/src/site/trialData.js");
-  const data = {parentName:"Sample Parent",email:"parent@example.test",phone:"2025550100",childName:"Sample Child",age:"8",experience:"none",notes:"Sample notes"};
+  const {discoveryFields} = await server.ssrLoadModule("/src/data/discovery.js");
+  const {default: DiscoveryFields} = await server.ssrLoadModule("/src/components/DiscoveryFields.jsx");
+  // The final Sunday review step isn't mounted during server rendering.
+  // Guard against accidentally adding the source control or payload back there.
+  for (const form of ["EnrollRegistration", "EnrollPersonalized"]) {
+    const code = readFileSync(new URL(`../src/pages/${form}.jsx`, import.meta.url), "utf8");
+    assert.doesNotMatch(code, /discoveryFields|referrerName|family referral|家庭推荐/i);
+  }
+  const referralUI = /discoverySource|referrerName|sourceOther|family referral|家庭推荐/i;
+  assert.throws(() => discoveryFields({}), TypeError);
+  const name = {source:"family", detail:"  范 Parent  "};
+  const referral = {source:"family", referrerName:"范 Parent"};
+  assert.deepEqual(discoveryFields(name), {discovery:referral});
+  for (const source of ["friend","search","school","social","wechat","event","unknown"]) {
+    assert.deepEqual(discoveryFields({source,detail:"Old"}), {discovery:{source}});
+  }
+  assert.deepEqual(discoveryFields({source:"other",detail:"  Library  "}), {discovery:{source:"other",other:"Library"}});
+  for (const source of ["family","other"]) {
+    for (const detail of ["", "   ", "x".repeat(101)]) assert.throws(() => discoveryFields({source,detail}), TypeError);
+  }
+  for (const source of ["", "none", "invalid"]) assert.throws(() => discoveryFields({source}), TypeError);
+  assert.throws(() => trialSubmission({}, "online-group"), TypeError);
+  const data = {discovery:name,parentName:"Sample Parent",email:"parent@example.test",phone:"2025550100",childName:"Sample Child",age:"8",experience:"none",notes:"Sample notes"};
   const yardData = {...data, grade:"Grade 2", chinesePlacementConsent:"no", math:"yes", mathPlacementConsent:"yes"};
   const submitYard = changes => trialSubmission({...yardData, ...changes},"dc-the-yard","2027-01-24");
   const dated = submitYard({});
   assert.equal(dated.endpoint,"/trial-email");
+  assert.deepEqual(dated.payload.discovery, referral);
   assert.equal(dated.payload.trialDate,"2027-01-24");
   assert.equal(dated.payload.trialPreference,"Chinese Class Trial");
   assert.equal(dated.payload.child.grade, "Grade 2");
@@ -438,6 +462,7 @@ try {
       assert.ok(!("ageMonths" in result.payload));
     }
     assert.equal(result.endpoint,"/trial-interest-email");
+    assert.deepEqual(result.payload.discovery, referral);
     assert.equal(result.payload.program,program);
     for (const field of ["trialDate","experience","grade","chinesePlacementConsent","mathInterest","mathPlacementConsent"]) assert.ok(!(field in result.payload));
   }
@@ -456,6 +481,21 @@ try {
     globalThis.localStorage.getItem = () => lang;
     const page = (path, component) => renderToStaticMarkup(h(LanguageProvider,null,
       h(MemoryRouter,{initialEntries:[path]},h(component))));
+    const field = value => renderToStaticMarkup(h(LanguageProvider,null,
+      h(DiscoveryFields,{value,onChange:()=>{}})));
+    const trialField = field({});
+    assert.match(trialField, /<select name="discoverySource" required/);
+    assert.match(trialField, /How did you hear about Hello Chinese/);
+    assert.match(trialField, /A Hello Chinese family/);
+    assert.match(trialField, /value="unknown"/);
+    assert.doesNotMatch(trialField, /name="referrerName"|name="sourceOther"|value="none"/);
+    const other = field({source:"other"});
+    assert.match(other, /name="sourceOther"/);
+    assert.doesNotMatch(other, /name="referrerName"/);
+    const family = field({source:"family",detail:"Sample Parent"});
+    assert.match(family, /<input (?=[^>]*name="referrerName")(?=[^>]*required)(?=[^>]*maxLength="100")/i);
+    assert.match(family, /Referring parent’s or student’s name/);
+    assert.doesNotMatch(trialField+other+family, /[\u3400-\u9fff]|credit|discount|bonus|enrollment/i);
     const storage = new Map();
     globalThis.sessionStorage = {getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value)};
     for (const level of ["step-in", "step-up", "step-beyond", "math"]) {
@@ -479,6 +519,7 @@ try {
       const url = `/enroll/sundays?level=${child.levelKey}&plan=${child.planId}&child=${i + 1}`;
       for (const html of [page(url, Sundays), page("/enroll/registration?child=" + (i + 1), Registration)]) {
         assert.ok(html.includes(`value="${child.student.grade}" selected=""`));
+        assert.doesNotMatch(html, referralUI);
       }
     }
     for (const [path, component] of [["sunday", Sunday], ["step-in", StepIn], ["math", MathOnly]]) {
@@ -559,6 +600,8 @@ try {
       assert.ok(form.includes(campus.locationTitle) && form.includes('class="personalized-submit"'));
       checkTrialLinks(form, campus.id, 1);
       const trial = page("/free-trial?program=" + campus.id, m.SiteTrial);
+      assert.doesNotMatch(form, referralUI);
+      assert.match(trial, /name="discoverySource" required/);
       for (const html of [form, trial]) {
         assert.equal(html.includes('name="age"'), !infants);
         assert.equal(html.includes('name="ageMonths"'), infants);
@@ -593,6 +636,8 @@ try {
       assert.ok(html.includes(lang === "zh" ? "提交报名申请" : "Submit Enrollment Application"));
       assert.doesNotMatch(html, /mailto:|Continue by Email|personalized-email/);
       assert.equal(html.includes('name="day"'), slug === "online-group");
+      assert.doesNotMatch(html, referralUI);
+      assert.match(page("/free-trial?program=" + slug, m.SiteTrial), /name="discoverySource" required/);
       for (const name of ["parentName","email","studentName","age","plan"]) assert.ok(html.includes('name="' + name + '"'));
     }
     console.log("PASS " + lang + " class-specific tuition, application and separate trial links");

@@ -1,3 +1,4 @@
+import { discoveryFields } from "../data/discovery";
 import { validGrade } from "../data/grades";
 import { campuses, personalized } from "./siteData";
 
@@ -18,8 +19,10 @@ function answer(value) {
 }
 
 export function trialSubmission(data, program, date) {
+  const fields = discoveryFields(data.discovery);
   if (program !== YARD) {
     return { endpoint: "/trial-interest-email", payload: {
+      ...fields,
       parentName:data.parentName, email:data.email, phone:data.phone, childName:data.childName,
       ...(program === "silver-spring" ? {ageMonths:Number(data.ageMonths)} : {age:data.age}),
       program, notes:data.notes,
@@ -28,6 +31,7 @@ export function trialSubmission(data, program, date) {
   if (!validGrade(data.grade)) throw new TypeError("Choose a grade.");
   const mathInterest = answer(data.math);
   return { endpoint: "/trial-email", payload: {
+    ...fields,
     type:"free-trial",
     parent:{name:data.parentName, phone:data.phone, email:data.email},
     child:{name:data.childName, age:data.age, grade:data.grade, experience:data.experience},

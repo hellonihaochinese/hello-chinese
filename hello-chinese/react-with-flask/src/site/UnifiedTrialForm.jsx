@@ -1,15 +1,22 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
-import { apiRequest } from "../api/client";
+import { apiRequest, prepareTrialRequest } from "../api/client";
 import { useSchoolDay } from "../data/useSchoolDay";
 import { TERMS, sundaysByMonth } from "../data/enrollment";
 import { grades } from "../data/grades";
 import { validEmail, validPhone } from "../data/contact";
+import DiscoveryFields from "../components/DiscoveryFields";
 import { YARD, options, experiences, trialSubmission } from "./trialData";
 
 export function UnifiedTrialForm() {
   const [query] = useSearchParams();
+  const prepared = useRef(false);
+  useEffect(() => {
+    if (prepared.current) return;
+    prepared.current = true;
+    prepareTrialRequest();
+  }, []);
   const preselected = options.some(item => item.id === query.get("program")) ? query.get("program") : "";
   return <TrialForm key={preselected} initial={preselected}/>;
 }
@@ -56,8 +63,10 @@ function TrialForm({ initial }) {
   const { lang, t, tDate } = useLanguage();
   const c = (en,zh) => lang === "zh" ? zh : en;
   const [program,setProgram] = useState(initial);
+  const [discovery, setDiscovery] = useState({});
   const [date,setDate] = useState("");
   const [sending,setSending] = useState(false);
+  const inFlight = useRef(false);
   const [status,setStatus] = useState("");
   const [confirmation,setConfirmation] = useState(null);
   const isYard = program === YARD;
@@ -71,7 +80,7 @@ function TrialForm({ initial }) {
   }
   async function submit(e) {
     e.preventDefault();
-    if (sending || yardClosed) return;
+    if (inFlight.current || yardClosed) return;
     if (!options.some(item => item.id === program)) return setStatus("program");
     if (isYard && !eligible.some(day => day.iso === date)) return setStatus("date");
     const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -87,13 +96,15 @@ function TrialForm({ initial }) {
       return setStatus("phone");
     }
     if (preview) { setStatus("preview"); return; }
+    // Lock immediately, including a second submit before React disables the form.
+    inFlight.current = true;
     setSending(true); setStatus("");
     try {
-      const {endpoint,payload} = trialSubmission(data,program,date);
+      const {endpoint,payload} = trialSubmission({...data, discovery},program,date);
       await apiRequest(endpoint,{method:"POST",body:JSON.stringify(payload)});
       setConfirmation({program,date:isYard ? date : ""});
     } catch { setStatus("error"); }
-    finally { setSending(false); }
+    finally { inFlight.current = false; setSending(false); }
   }
   if (confirmation) {
     const choice = options.find(item => item.id === confirmation.program);
@@ -150,9 +161,11 @@ function TrialForm({ initial }) {
           {groups.map(group => <div className="hc-trial-month" key={group.month}><h3>{tDate(group.dates[0].iso,{year:"numeric",month:"long"})}</h3><div className="hc-trial-dates">{group.dates.map(day => <label key={day.iso} className={"hc-date-choice"+(date===day.iso?" hc-date-selected":"")+(day.unavailable?" hc-date-disabled":"")}><input type="radio" name="date" value={day.iso} disabled={!!day.unavailable} checked={date===day.iso} onChange={() => {setDate(day.iso);setStatus("");}}/><span>{tDate(day.iso,{month:"short",day:"numeric"})}{day.unavailable && <small>{t("freeTrial.dateUnavailable")}</small>}</span></label>)}</div></div>)}
         </fieldset>
       </div>}
+      <DiscoveryFields value={discovery} onChange={setDiscovery}/>
       <label>{c("Learning experience / notes (optional)","学习经历或备注（选填）")}<textarea name="notes" maxLength={1000} rows={4}/></label>
       <p className="hc-small hc-muted">{c("We use your information to respond to this request.","我们使用您提供的信息处理本次申请。")} <Link to="/Terms">{c("Terms","条款")}</Link></p>
-      <button className="hc-button" disabled={sending} type="submit">{sending ? c("Submitting…","提交中…") : c("Submit Trial Request","提交试听申请")} →</button>
+      <button className="hc-button" disabled={sending} type="submit">{sending ? c("Submitting…","提交中…") : c("Submit Trial Request →","提交试听申请 →")}</button>
+      {sending && <p role="status" className="hc-notice">{c("Please keep this page open. You only need to submit once.", "请保持页面打开，无需重复提交。")}</p>}
       {status==="date" && <p role="alert" className="hc-error">{t("freeTrial.warnDate")}</p>}
       {status==="program" && <p role="alert" className="hc-error">{c("Please choose a program or location.","请选择课程或教学点。")}</p>}
       {status==="fields" && <p role="alert" className="hc-error">{c("Please complete the required parent and child information.","请填写必填的家长和孩子信息。")}</p>}
