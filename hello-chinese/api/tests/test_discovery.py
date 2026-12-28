@@ -3,6 +3,9 @@ import os
 import unittest
 from unittest.mock import patch
 
+from googleapiclient.errors import HttpError
+from httplib2 import Response
+
 with patch.dict(os.environ, {"RESEND_API_KEY": "local-test"}):
     from api import app
 
@@ -63,7 +66,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_source_columns_for_both_trials_and_raw_strings(self):
         for path, body in [("/trial-email", DATED), ("/trial-interest-email", UNDATED)]:
-            self.read.side_effect = [{"values": [store.FREE_TRIAL_HEADERS]}, {}, {}]
+            self.read.side_effect = [{"values": [store.FREE_TRIAL_HEADERS]}, {}]
             request = body | {"discovery": {"source": "family", "referrerName": "=FAKE()"}}
             response = self.client.post(path, json=request)
             self.assertTrue(response.json["sheetSaved"])
@@ -79,18 +82,79 @@ class DiscoveryTests(unittest.TestCase):
             self.assertNotIn("=FAKE()", str(response.json))
             self.values.batchGet.assert_not_called()
 
-    def test_dont_overwrite_staff_columns(self):
-        self.read.side_effect = [{"values": [store.FREE_TRIAL_HEADERS]}, {"values": [["Manual tracking"]]}]
+    def test_ready_sheet_needs_one_header_read_and_one_append_per_request(self):
+        self.read.return_value = {"values": [store.FREE_TRIAL_HEADERS + store.DISCOVERY_HEADERS]}
+        for path, body in [("/trial-email", DATED), ("/trial-interest-email", UNDATED)]:
+            with self.subTest(path=path):
+                self.sheet.reset_mock()
+                result = self.client.post(path, json=body | {"discovery": FAMILY})
+                self.assertTrue(result.json["sheetSaved"])
+                self.sheet.get.assert_not_called()
+                self.values.get.assert_called_once_with(
+                    spreadsheetId=store.SHEET_ID, range="'Free Trial Requests'!A1:Q1",
+                    valueRenderOption="FORMULA",
+                )
+                self.read.assert_called_once()
+                self.values.update.assert_not_called()
+                self.values.append.return_value.execute.assert_called_once()
+                write = self.values.append.call_args.kwargs
+                self.assertEqual(write["range"], "'Free Trial Requests'!A:Q")
+                self.assertEqual(write["body"]["values"][0][14:], [SOURCES["family"], FAMILY["referrerName"], ""])
+
+    def test_missing_tab_is_created_before_rechecking_headers(self):
+        self.sheet.get.return_value.execute.return_value = {"sheets": []}
+        self.read.side_effect = [HttpError(Response({"status": 400}), b"Unable to parse range"), {}, {}, {}]
+        r = self.client.post("/trial-interest-email", json=UNDATED | {"discovery": FAMILY})
+        self.assertTrue(r.json["sheetSaved"])
+        self.sheet.batchUpdate.assert_called_once()
+        self.assertEqual([call.kwargs["range"] for call in self.values.update.call_args_list],
+                         ["'Free Trial Requests'!A1:N1", "'Free Trial Requests'!O1:Q1"])
+        self.values.append.return_value.execute.assert_called_once()
+
+    def test_append_error_never_repeats_writes(self):
+        self.read.return_value = {"values": [store.FREE_TRIAL_HEADERS + store.DISCOVERY_HEADERS]}
+        self.values.append.return_value.execute.side_effect = HttpError(Response({"status": 400}), b"append failed")
+        with self.assertLogs(app.logger, level="ERROR"):
+            r = self.client.post("/trial-email", json=DATED | {"discovery": FAMILY})
+        self.assertFalse(r.json["sheetSaved"])
+        self.sheet.get.assert_not_called()
+        self.values.append.return_value.execute.assert_called_once()
+        self.send.assert_called_once()
+
+    def test_read_error_is_not_treated_as_an_empty_sheet(self):
+        self.read.side_effect = HttpError(Response({"status": 403}), b"forbidden")
+        with self.assertLogs(app.logger, level="ERROR"):
+            r = self.client.post("/trial-email", json=DATED | {"discovery": FAMILY})
+        self.assertFalse(r.json["sheetSaved"])
+        self.read.assert_called_once()
+        self.sheet.get.assert_not_called()
+        self.sheet.batchUpdate.assert_not_called()
+        self.values.update.assert_not_called()
+        self.values.append.assert_not_called()
+
+    def test_legacy_headers_with_staff_data_after_gap(self):
+        self.read.side_effect = [{"values": [store.LEGACY_TRIAL_HEADERS + ["", "", "", "Staff"]]}, {}]
         r = self.client.post("/trial-email", json=DATED | {"discovery": FAMILY})
         self.assertTrue(r.json["sheetSaved"])
-        self.values.update.assert_not_called()
-        row = self.values.append.call_args.kwargs["body"]["values"][0]
-        self.assertEqual(len(row), 14)
-        self.assertIn("顾小明", row[10])
-        self.assertNotIn("顾小明", str(self.send.call_args_list))
+        self.assertEqual(self.values.get.call_args.kwargs["range"], "'Free Trial Requests'!L2:N")
+        self.values.update.assert_called_once()
+        self.assertEqual(self.values.update.call_args.kwargs["range"], "'Free Trial Requests'!L1:N1")
+        self.assertEqual(self.values.append.call_args.kwargs["range"], "'Free Trial Requests'!A:N")
+
+    def test_dont_overwrite_staff_columns(self):
+        for reads in ([{"values": [store.FREE_TRIAL_HEADERS + ["Manual tracking"]]}],
+                      [{"values": [store.FREE_TRIAL_HEADERS]}, {"values": [["=STAFF()"]]}]):
+            self.read.side_effect = reads
+            r = self.client.post("/trial-email", json=DATED | {"discovery": FAMILY})
+            self.assertTrue(r.json["sheetSaved"])
+            self.values.update.assert_not_called()
+            row = self.values.append.call_args.kwargs["body"]["values"][0]
+            self.assertEqual(len(row), 14)
+            self.assertIn("顾小明", row[10])
+            self.assertNotIn("顾小明", str(self.send.call_args_list))
 
     def test_other_sources_do_not_record_referrers(self):
-        self.read.side_effect = [{"values": [store.FREE_TRIAL_HEADERS]}, {"values": [store.DISCOVERY_HEADERS]}]
+        self.read.return_value = {"values": [store.FREE_TRIAL_HEADERS + store.DISCOVERY_HEADERS]}
         r = self.client.post("/trial-interest-email",
                              json=UNDATED | {"discovery": {"source": "other", "other": "Neighborhood flyer"}})
         self.assertTrue(r.json["sheetSaved"])

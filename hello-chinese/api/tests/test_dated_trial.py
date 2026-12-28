@@ -43,6 +43,17 @@ class DatedTrialTest(unittest.TestCase):
         self.assertEqual(write["insertDataOption"], "INSERT_ROWS")
         return write["body"]["values"][0]
 
+    def test_opening_trial_form_does_not_submit_or_access_sheets(self):
+        origin = "http://localhost:5173"
+        response = self.client.get("/trial-ready", headers={"Origin": origin})
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.data, b"")
+        self.assertEqual(response.headers["Access-Control-Allow-Origin"], origin)
+        self.assertTrue(response.cache_control.no_store)
+        self.assertEqual(self.client.post("/trial-ready").status_code, 405)
+        self.mail.assert_not_called()
+        self.sheets.assert_not_called()
+
     def test_consent_independent_for_every_grade_and_interest(self):
         for grade in GRADES:
             for chinese in (True, False):

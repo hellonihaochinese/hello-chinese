@@ -41,6 +41,13 @@ if FRONTEND_URL:
 app = Flask(__name__)
 CORS(app, origins=allowed_origins, supports_credentials=True)
 
+
+@app.get("/trial-ready")
+def trial_ready():
+    """Let the trial form reach the worker before the family submits any data."""
+    return Response(status=204, headers={"Cache-Control": "no-store"})
+
+
 def _trial_receipt(data, message):
     # A delivered request is already in the team's inbox. Report any sheet
     # failure separately so staff can reconcile it without a second email.
